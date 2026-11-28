@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CardPayment, initMercadoPago } from "@mercadopago/sdk-react";
 import { CheckCircle2, Disc3, ExternalLink, Loader2, X } from "lucide-react";
@@ -58,6 +58,8 @@ export function SubscriptionCheckout() {
   const [loading, setLoading] = useState(true);
   const [redirectingToMercadoPago, setRedirectingToMercadoPago] =
     useState(false);
+  const [ticketCode, setTicketCode] = useState("");
+  const [redeemingTicket, setRedeemingTicket] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<ProducerPlan>("MONTHLY");
   const publicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY;
 
@@ -221,6 +223,40 @@ export function SubscriptionCheckout() {
     }
   }
 
+  async function redeemFreeTicket(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const normalizedCode = ticketCode.replace(/\D/g, "").slice(0, 9);
+    setTicketCode(normalizedCode);
+    if (normalizedCode.length !== 9) {
+      toast.error(t("freeTicketFormatError"));
+      return;
+    }
+
+    setRedeemingTicket(true);
+    try {
+      const response = await fetch(`${apiUrl}/producer/subscription/redeem-ticket`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: normalizedCode, plan: selectedPlan }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = Array.isArray(data?.message)
+          ? data.message.join(", ")
+          : data?.message;
+        throw new Error(message || t("paymentError"));
+      }
+      setTicketCode("");
+      toast.success(t("freeTicketActivated"));
+      await loadStatus();
+    } catch (caught) {
+      toast.error(caught instanceof Error ? caught.message : t("paymentError"));
+    } finally {
+      setRedeemingTicket(false);
+    }
+  }
+
   const selectedPlanPrice = status?.plans?.[selectedPlan]?.price ?? (selectedPlan === "PRO" ? 20000 : 15000);
   const selectedPlanCurrency = status?.plans?.[selectedPlan]?.currency ?? status?.currency ?? "ARS";
   const selectedPlanIsActive = status?.isActive && status.subscriptionPlan === selectedPlan;
@@ -343,6 +379,37 @@ export function SubscriptionCheckout() {
                   )}
                 </span>
               </div>
+              <form
+                onSubmit={redeemFreeTicket}
+                className="mb-6 rounded-2xl border border-[#d8fa6d]/25 bg-[#d8fa6d]/[0.06] p-4"
+              >
+                <p className="text-sm font-bold text-white">{t("freeTicketTitle")}</p>
+                <p className="mt-1 text-xs leading-5 text-white/55">
+                  {t("freeTicketHint")}
+                </p>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    value={ticketCode}
+                    onChange={(event) =>
+                      setTicketCode(event.target.value.replace(/\D/g, "").slice(0, 9))
+                    }
+                    inputMode="numeric"
+                    pattern="[0-9]{9}"
+                    maxLength={9}
+                    placeholder={t("freeTicketPlaceholder")}
+                    aria-label={t("freeTicketPlaceholder")}
+                    className="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/20 px-4 py-3 text-sm tracking-[0.18em] text-white outline-none placeholder:text-white/35 focus:border-[#d8fa6d]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={redeemingTicket}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#d8fa6d] px-4 py-3 text-sm font-black text-[#0b0d0b] transition hover:bg-[#c7eb5b] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {redeemingTicket && <Loader2 size={16} className="animate-spin" />}
+                    {redeemingTicket ? t("redeemingFreeTicket") : t("redeemFreeTicket")}
+                  </button>
+                </div>
+              </form>
               <>
                 {publicKey ? (
                   <CardPayment
