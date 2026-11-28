@@ -462,6 +462,9 @@ Object.assign(translations.es, {
   displayNamePlaceholder: "Tu nombre o nombre artístico",
   password: "Contraseña",
   passwordHint: "Mínimo 8 caracteres",
+  registrationTicketTitle: "Código de acceso para productores (opcional)",
+  registrationTicketHint: "Ingresá el código de 9 dígitos que te compartieron para activar un mes sin pagar.",
+  registrationTicketPlaceholder: "Código de 9 dígitos",
   creatingAccount: "Creando cuenta…",
   createAccountAs: "Crear cuenta de",
   guestCheckoutHint:
@@ -522,6 +525,9 @@ Object.assign(translations.en, {
   displayNamePlaceholder: "Your name or artist name",
   password: "Password",
   passwordHint: "At least 8 characters",
+  registrationTicketTitle: "Producer access code (optional)",
+  registrationTicketHint: "Enter the 9-digit code you received to activate one month without paying.",
+  registrationTicketPlaceholder: "9-digit code",
   creatingAccount: "Creating account…",
   createAccountAs: "Create",
   guestCheckoutHint:
@@ -561,6 +567,9 @@ Object.assign(translations.en, {
 });
 Object.assign(translations.pt, {
   accountCreated: "Conta criada",
+  registrationTicketTitle: "Código de acesso do produtor (opcional)",
+  registrationTicketHint: "Digite o código de 9 dígitos recebido para ativar um mês sem pagar.",
+  registrationTicketPlaceholder: "Código de 9 dígitos",
   welcome: "Bem-vindo, {name}.",
   registeredAs: "Sua conta foi registrada como {role}.",
   producer: "produtor",
@@ -622,6 +631,9 @@ Object.assign(translations.pt, {
 });
 Object.assign(translations.it, {
   accountCreated: "Account creata",
+  registrationTicketTitle: "Codice di accesso produttore (facoltativo)",
+  registrationTicketHint: "Inserisci il codice di 9 cifre ricevuto per attivare un mese senza pagare.",
+  registrationTicketPlaceholder: "Codice di 9 cifre",
   welcome: "Benvenuto, {name}.",
   registeredAs: "Il tuo account è stato registrato come {role}.",
   producer: "produttore",
@@ -683,6 +695,9 @@ Object.assign(translations.it, {
 });
 Object.assign(translations.de, {
   accountCreated: "Konto erstellt",
+  registrationTicketTitle: "Produzenten-Zugangscode (optional)",
+  registrationTicketHint: "Gib den erhaltenen 9-stelligen Code ein, um einen Monat ohne Zahlung zu aktivieren.",
+  registrationTicketPlaceholder: "9-stelliger Code",
   welcome: "Willkommen, {name}.",
   registeredAs: "Dein Konto wurde als {role} registriert.",
   producer: "Produzent",
@@ -785,6 +800,9 @@ Object.assign(translations.fr, {
   loginProducer: "Connectez-vous comme producteur pour continuer.",
   serverTimeout: "Le serveur a mis trop de temps à répondre. Réessayez.",
   loadPlanError: "Impossible de charger votre offre.",
+  registrationTicketTitle: "Code d’accès producteur (facultatif)",
+  registrationTicketHint: "Saisissez le code à 9 chiffres reçu pour activer un mois sans paiement.",
+  registrationTicketPlaceholder: "Code à 9 chiffres",
   checkoutInitError: "Impossible d’initialiser le paiement Mercado Pago.",
   missingPublicKey: "La clé publique Mercado Pago n’est pas configurée.",
   paymentError: "Impossible de traiter le paiement.",

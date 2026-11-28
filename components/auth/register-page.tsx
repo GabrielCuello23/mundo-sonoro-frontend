@@ -30,6 +30,7 @@ export function RegisterPage() {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [subscriptionTicketCode, setSubscriptionTicketCode] = useState("");
   const [musicPreferences, setMusicPreferences] = useState<string[]>([]);
   const [surpriseMe, setSurpriseMe] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -64,6 +65,7 @@ export function RegisterPage() {
     event.preventDefault();
     setLoading(true);
     try {
+      const normalizedTicketCode = subscriptionTicketCode.replace(/\D/g, "").slice(0, 9);
       const apiUrl =
         process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
       const response = await fetch(`${apiUrl}/auth/register`, {
@@ -77,6 +79,9 @@ export function RegisterPage() {
           role: accountType,
           musicPreferences,
           surpriseMe,
+          ...(accountType === "PRODUCER" && normalizedTicketCode
+            ? { subscriptionTicketCode: normalizedTicketCode }
+            : {}),
         }),
       });
       const payload = await response.json().catch(() => ({}));
@@ -284,6 +289,32 @@ export function RegisterPage() {
                 />
               </span>
             </label>
+            {accountType === "PRODUCER" && (
+              <div className="rounded-2xl border border-[#d8fa6d]/25 bg-[#d8fa6d]/[0.06] p-4">
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-white/80">
+                    {t("registrationTicketTitle")}
+                  </span>
+                  <input
+                    value={subscriptionTicketCode}
+                    onChange={(event) =>
+                      setSubscriptionTicketCode(
+                        event.target.value.replace(/\D/g, "").slice(0, 9),
+                      )
+                    }
+                    inputMode="numeric"
+                    pattern="[0-9]{9}"
+                    maxLength={9}
+                    placeholder={t("registrationTicketPlaceholder")}
+                    aria-label={t("registrationTicketPlaceholder")}
+                    className="w-full rounded-xl border border-white/15 bg-black/20 px-4 py-3 text-sm tracking-[0.18em] text-white outline-none placeholder:text-white/35 focus:border-[#d8fa6d]"
+                  />
+                  <span className="mt-2 block text-xs leading-5 text-white/50">
+                    {t("registrationTicketHint")}
+                  </span>
+                </label>
+              </div>
+            )}
             <button
               type="submit"
               disabled={loading}
