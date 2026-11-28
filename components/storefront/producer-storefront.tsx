@@ -106,7 +106,11 @@ type PublicDigitalProduct = {
   description: string | null;
   type: string;
   priceCents: number;
+  soundCount?: number;
+  visibility?: "PUBLIC" | "PRIVATE" | "UNLISTED";
   licenseName: string;
+  licenses: Array<{ id: string; kind: "ROYALTY_FREE" | "FUTURE_PARTICIPATION"; name: string; priceCents: number; deliveryFormat: string; terms: string | null; royaltyFree: boolean; futureParticipation: boolean; profitShareBps: number; publishingShareBps: number; commercialUse: boolean; requiresCredit: boolean; enabled: boolean }>;
+  previews?: Array<{ id: string; label: string | null; audioUrl: string | null }>;
   cover: { imageUrl: string | null } | null;
   preview: { audioUrl: string | null } | null;
 };
@@ -384,9 +388,9 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
     try {
       const result = await toggleProducerFavorite(store.producer.username);
       setProducerFavorited(result.favorited);
-      toast.success(result.favorited ? "Productor guardado en favoritos." : "Productor quitado de favoritos.");
+      toast.success(result.favorited ? t("producerSaved") : t("producerRemoved"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Iniciá sesión para guardar productores favoritos.");
+      toast.error(error instanceof Error ? error.message : t("loginToSaveProducer"));
     }
   }
 
@@ -410,7 +414,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
       },
     ]);
     void trackBeatEvent(beat.id, "ADD_TO_CART", { licenseId: license.id });
-    toast.success(`${beat.title} agregado al carrito.`);
+    toast.success(`${beat.title} ${t("addedToCart")}`);
   }
 
   function removeFromCart(beatId: string) {
@@ -488,7 +492,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             aria-label={`Carrito (${cartItems.length})`}
           >
             <ShoppingCart size={15} />
-            <span className="hidden sm:inline">Carrito</span>
+            <span className="hidden sm:inline">{t("cart")}</span>
             {cartItems.length > 0 && (
               <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d8fa6d] px-1 text-[10px] font-black text-[#0b0d0b]">
                 {cartItems.length}
@@ -596,7 +600,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
               className={`flex items-center gap-2 text-xs uppercase tracking-[0.16em] transition ${producerFavorited ? "text-[#d8fa6d]" : "hover:text-[#d8fa6d]"}`}
             >
               <Heart size={15} fill={producerFavorited ? "currentColor" : "none"} />
-              {producerFavorited ? "Productor favorito" : "Guardar productor"}
+              {producerFavorited ? t("producerFavorite") : t("saveProducer")}
             </button>
             <span className="text-xs uppercase tracking-[0.16em]">
               {formatBeatCount(store.beats.length, t)}
@@ -826,7 +830,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
               <div>
                 <div className="mb-6 flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d8fa6d] text-[#0b0d0b]"><Package size={19} /></span>
-                  <div><h2 className="text-2xl font-black text-white">Sound kits</h2><p className="text-xs text-white/40">Paquetes de sonidos de {store.producer.displayName}.</p></div>
+                  <div><h2 className="text-2xl font-black text-white">{t("soundKits")}</h2><p className="text-xs text-white/40">{t("producerSoundPacks")} {store.producer.displayName}.</p></div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {extras.products.map((product) => (
@@ -836,9 +840,10 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
                         <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur">{product.type.replaceAll("_", " ")}</span>
                       </div>
                       <div className="p-4">
-                        <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-white">{product.title}</h3><span className="text-sm font-bold text-[#d8fa6d]">{formatPrice(product.priceCents)}</span></div>
+                        <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-white">{product.title}</h3><span className="text-sm font-bold text-[#d8fa6d]">Desde {formatPrice(product.licenses?.[0]?.priceCents ?? product.priceCents)}</span></div>
                         <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/45">{product.description ?? product.licenseName}</p>
                         {product.preview?.audioUrl && <audio className="mt-3 h-8 w-full" controls preload="none" src={product.preview.audioUrl}>Tu navegador no soporta audio.</audio>}
+                        {product.soundCount ? <p className="mt-2 text-xs text-white/35">{product.soundCount} sonidos · {product.licenses?.length ?? 0} licencias</p> : null}
                         <button type="button" onClick={() => setSelectedDigitalProduct(product)} className="mt-4 w-full rounded-full bg-[#d8fa6d] px-4 py-2.5 text-xs font-bold text-[#0b0d0b]">Comprar kit</button>
                       </div>
                     </article>
@@ -850,7 +855,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
               <div>
                 <div className="mb-6 flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff846c] text-[#0b0d0b]"><BriefcaseBusiness size={19} /></span>
-                  <div><h2 className="text-2xl font-black text-white">Servicios</h2><p className="text-xs text-white/40">Trabajemos una idea juntos.</p></div>
+                  <div><h2 className="text-2xl font-black text-white">{t("services")}</h2><p className="text-xs text-white/40">{t("workTogether")}</p></div>
                 </div>
                 <div className="space-y-3">
                   {extras.services.map((service) => (
@@ -1012,6 +1017,7 @@ function PublicBeatCard({
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onAddToCart: (license: PublicLicense) => void;
 }) {
+  const { t } = useLanguage();
   const firstLicense = beat.licenses[0];
   const [showLicenses, setShowLicenses] = useState(false);
   const [freeDownloadOpen, setFreeDownloadOpen] = useState(false);
@@ -1153,7 +1159,7 @@ function PublicBeatCard({
             onClick={() => setShowLicenses((current) => !current)}
             className="text-xs font-bold uppercase tracking-[0.14em] text-[#d8fa6d] transition hover:text-white"
           >
-            {showLicenses ? "Ocultar" : "Ver licencias"}
+            {showLicenses ? t("hide") : t("seeLicenses")}
           </button>
         </div>
         {beat.freeDownloadEnabled && (
@@ -1164,8 +1170,8 @@ function PublicBeatCard({
           >
             <Download size={15} />
             {beat.freeDownloadMode === "COMMERCIAL"
-              ? "Licencia comercial gratis"
-              : "Descargar para practicar"}
+              ? t("freeCommercialLicense")
+              : t("freePracticeDownload")}
           </button>
         )}
         {showLicenses && (
@@ -1278,7 +1284,7 @@ function LicenseOption({
       {(license.terms || license.requiresCredit) && (
         <div className="mt-3 px-3 text-[11px] text-white/45">
           {license.requiresCredit && <p className="text-[#d8fa6d]">Requiere acreditar al productor.</p>}
-          {license.terms && <details className="mt-2"><summary className="cursor-pointer text-white/60 hover:text-white">Ver condiciones</summary><p className="mt-2 whitespace-pre-wrap leading-5">{license.terms}</p></details>}
+          {license.terms && <details className="mt-2"><summary className="cursor-pointer text-white/60 hover:text-white">{t("terms")}</summary><p className="mt-2 whitespace-pre-wrap leading-5">{license.terms}</p></details>}
         </div>
       )}
       {checkoutOpen && (
@@ -1532,21 +1538,22 @@ function CartModal({
   onRemove: (beatId: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const totalCents = items.reduce((sum, item) => sum + item.priceCents, 0);
 
   return (
     <>
       {createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Carrito">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={t("cart")}>
       <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">Compra segura</p>
-            <h3 className="mt-2 text-3xl font-black text-white">Tu carrito</h3>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">{t("secureCheckout")}</p>
+            <h3 className="mt-2 text-3xl font-black text-white">{t("cart")}</h3>
             <p className="mt-2 text-sm text-white/45">Podés cambiar la licencia de un beat desde el listado antes de continuar.</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 transition hover:bg-white/10 hover:text-white" aria-label="Cerrar">
+          <button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 transition hover:bg-white/10 hover:text-white" aria-label={t("close")}>
             <X size={20} />
           </button>
         </div>
@@ -1571,7 +1578,7 @@ function CartModal({
               ))}
             </div>
             <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
-              <span className="text-sm text-white/50">Subtotal</span>
+              <span className="text-sm text-white/50">{t("subtotal")}</span>
               <span className="text-2xl font-black text-white">{formatPrice(totalCents)}</span>
             </div>
             <button type="button" onClick={() => setCheckoutOpen(true)} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">
@@ -1703,12 +1710,14 @@ function CheckoutModal({
   } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [rightsAccepted, setRightsAccepted] = useState(false);
+  const [digitalProductLicenseId, setDigitalProductLicenseId] = useState(digitalProduct?.licenses?.[0]?.id ?? "");
   const apiUrl =
     process.env.NEXT_PUBLIC_API_URL ||
     process.env.API_URL ||
     "http://localhost:3001/api/v1";
   const publicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY;
-  const baseAmountCents = cartItems?.reduce((sum, item) => sum + item.priceCents, 0) ?? bundle?.priceCents ?? digitalProduct?.priceCents ?? serviceOrder?.priceCents ?? license?.priceCents ?? 0;
+  const selectedKitLicense = digitalProduct?.licenses?.find((item) => item.id === digitalProductLicenseId) ?? digitalProduct?.licenses?.[0];
+  const baseAmountCents = cartItems?.reduce((sum, item) => sum + item.priceCents, 0) ?? bundle?.priceCents ?? selectedKitLicense?.priceCents ?? digitalProduct?.priceCents ?? serviceOrder?.priceCents ?? license?.priceCents ?? 0;
   const rightsItems = cartItems ?? (digitalProduct ? [{
     title: digitalProduct.title,
     licenseName: digitalProduct.licenseName,
@@ -1738,10 +1747,23 @@ function CheckoutModal({
     requiresCredit: license.requiresCredit ?? true,
     terms: license.terms ?? null,
   }] : []);
+  const digitalRightsItem = digitalProduct && selectedKitLicense ? {
+    title: digitalProduct.title,
+    licenseName: selectedKitLicense.name,
+    deliveryFormat: selectedKitLicense.deliveryFormat,
+    maxStreams: null,
+    maxDownloads: null,
+    maxVideos: null,
+    commercialUse: selectedKitLicense.commercialUse,
+    exclusive: false,
+    requiresCredit: selectedKitLicense.requiresCredit,
+    terms: `${selectedKitLicense.terms ?? ""}${selectedKitLicense.futureParticipation ? ` Participación futura: ${selectedKitLicense.profitShareBps / 100}% profit share y ${selectedKitLicense.publishingShareBps / 100}% publishing share.` : " Licencia royalty-free: sin participación futura."}`,
+  } : null;
+  const checkoutRightsItems = digitalRightsItem ? [digitalRightsItem] : rightsItems;
   const apiContext = serviceOrder
     ? { serviceOrderId: serviceOrder.id }
     : digitalProduct
-    ? { digitalProductId: digitalProduct.id }
+    ? { digitalProductId: digitalProduct.id, ...(selectedKitLicense ? { digitalProductLicenseId: selectedKitLicense.id } : {}) }
     : bundle
     ? { bundleId: bundle.id }
     : cartItems
@@ -1852,6 +1874,14 @@ function CheckoutModal({
                 )}
               </p>
             )}
+            {digitalProduct && digitalProduct.licenses?.length > 0 && (
+              <label className="mt-4 block text-left text-xs font-semibold uppercase tracking-widest text-white/45">
+                Licencia del kit
+                <select value={digitalProductLicenseId} onChange={(event) => setDigitalProductLicenseId(event.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-3 text-sm normal-case tracking-normal text-white outline-none focus:border-[#d8fa6d]">
+                  {digitalProduct.licenses.filter((item) => item.enabled).map((item) => <option key={item.id} value={item.id}>{item.name} · {formatPrice(item.priceCents)} · {item.futureParticipation ? "participación futura" : "royalty-free"}</option>)}
+                </select>
+              </label>
+            )}
           </div>
           <button
             type="button"
@@ -1944,7 +1974,7 @@ function CheckoutModal({
             <div className="mb-5 rounded-2xl border border-[#d8fa6d]/25 bg-[#d8fa6d]/[0.06] p-4">
               <p className="text-sm font-bold text-white">Resumen de derechos antes del pago</p>
               <div className="mt-3 space-y-3 text-xs leading-5 text-white/65">
-                {rightsItems.length > 0 ? rightsItems.map((item) => <div key={`${item.title}-${item.licenseName}`} className="rounded-xl border border-white/10 bg-black/10 p-3"><p className="font-semibold text-white">{item.title} · {item.licenseName}</p><p>Formato: {item.deliveryFormat} · Uso comercial: {item.commercialUse ? "Sí" : "No"} · Exclusiva: {item.exclusive ? "Sí" : "No"}</p><p>Límites: {formatLimit(item.maxStreams, "sin límite")} streams · {formatLimit(item.maxDownloads, "sin límite")} descargas · {formatLimit(item.maxVideos, "sin límite")} videos.</p><p>{item.requiresCredit ? "Requiere acreditar al productor." : "No requiere crédito según esta licencia."}{item.terms ? ` Condiciones: ${item.terms}` : ""}</p></div>) : <p>El paquete se regirá por la licencia incluida y sus condiciones quedan detalladas en el contrato generado.</p>}
+                {checkoutRightsItems.length > 0 ? checkoutRightsItems.map((item) => <div key={`${item.title}-${item.licenseName}`} className="rounded-xl border border-white/10 bg-black/10 p-3"><p className="font-semibold text-white">{item.title} · {item.licenseName}</p><p>Formato: {item.deliveryFormat} · Uso comercial: {item.commercialUse ? "Sí" : "No"} · Exclusiva: {item.exclusive ? "Sí" : "No"}</p><p>Límites: {formatLimit(item.maxStreams, "sin límite")} streams · {formatLimit(item.maxDownloads, "sin límite")} descargas · {formatLimit(item.maxVideos, "sin límite")} videos.</p><p>{item.requiresCredit ? "Requiere acreditar al productor." : "No requiere crédito según esta licencia."}{item.terms ? ` Condiciones: ${item.terms}` : ""}</p></div>) : <p>El paquete se regirá por la licencia incluida y sus condiciones quedan detalladas en el contrato generado.</p>}
                 <p><strong className="text-white">Master:</strong> el alcance del instrumental se rige por la licencia seleccionada y no se transfieren derechos no indicados.</p>
                 <p><strong className="text-white">Composición:</strong> la compra no modifica automáticamente titularidades ni porcentajes de autoría.</p>
                 <p><strong className="text-white">Publishing:</strong> cualquier porcentaje no indicado requiere un acuerdo separado.</p>

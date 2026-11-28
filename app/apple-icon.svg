@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+  <title>Mundo Sonoro</title>
+  <rect width="180" height="180" rx="44" fill="#d8fa6d"/>
+  <circle cx="90" cy="90" r="55" fill="#0b0d0b"/>
+  <circle cx="90" cy="90" r="20" fill="#d8fa6d"/>
+  <path d="M90 35a55 55 0 0 1 55 55" fill="none" stroke="#0b0d0b" stroke-width="9" stroke-linecap="round"/>
+</svg>

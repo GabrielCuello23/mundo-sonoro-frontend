@@ -87,7 +87,7 @@ export function RegisterPage() {
       toast.error(
         submissionError instanceof Error
           ? submissionError.message
-          : "No se pudo crear la cuenta.",
+          : t("accountCreateError"),
       );
     } finally {
       setLoading(false);
@@ -106,16 +106,16 @@ export function RegisterPage() {
           </p>
           <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] text-white">
             {isBackofficeRole(createdUser.role)
-              ? "Abriendo tu backoffice…"
+              ? t("openingBackoffice")
               : t("welcome").replace("{name}", createdUser.displayName)}
           </h1>
           <p className="mt-5 leading-7 text-white/55">
             {isBackofficeRole(createdUser.role)
-              ? "Tu cuenta ya está activa. Te llevamos al panel correspondiente."
+              ? t("accountActiveRedirect")
               : t("registeredAs").replace("{role}", t("buyer"))}
           </p>
           {!isBackofficeRole(createdUser.role) && (
-            <p className="mt-6 text-xs text-white/35">Volviendo a la landing…</p>
+            <p className="mt-6 text-xs text-white/35">{t("returningLanding")}</p>
           )}
         </div>
       </main>
@@ -207,8 +207,8 @@ export function RegisterPage() {
           <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-bold text-white">¿Qué querés escuchar?</p>
-                <p className="mt-1 text-xs leading-5 text-white/45">Elegí todos los estilos que te representan para personalizar tus playlists.</p>
+                <p className="text-sm font-bold text-white">{t("chooseGenres")}</p>
+                <p className="mt-1 text-xs leading-5 text-white/45">{t("chooseGenresHint")}</p>
               </div>
               <WandSparkles className="text-[#d8fa6d]" size={19} />
             </div>
@@ -217,7 +217,7 @@ export function RegisterPage() {
                 const selected = musicPreferences.includes(option);
                 return <button key={option} type="button" onClick={() => { setSurpriseMe(false); setMusicPreferences((current) => selected ? current.filter((item) => item !== option) : [...current, option]); }} className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${selected ? "border-[#d8fa6d] bg-[#d8fa6d] text-[#0b0d0b]" : "border-white/15 text-white/55 hover:border-white/35 hover:text-white"}`}>{option}</button>;
               })}
-              <button type="button" onClick={() => { setSurpriseMe(true); setMusicPreferences([]); }} className={`rounded-full border px-3 py-2 text-xs font-bold transition ${surpriseMe ? "border-[#ff846c] bg-[#ff846c] text-[#0b0d0b]" : "border-[#ff846c]/40 text-[#ff9a82] hover:bg-[#ff846c]/10"}`}><WandSparkles className="mr-1 inline" size={13} /> Sorprendeme</button>
+              <button type="button" onClick={() => { setSurpriseMe(true); setMusicPreferences([]); }} className={`rounded-full border px-3 py-2 text-xs font-bold transition ${surpriseMe ? "border-[#ff846c] bg-[#ff846c] text-[#0b0d0b]" : "border-[#ff846c]/40 text-[#ff9a82] hover:bg-[#ff846c]/10"}`}><WandSparkles className="mr-1 inline" size={13} /> {t("surpriseMe")}</button>
             </div>
           </div>
           <form onSubmit={submit} className="mt-8 space-y-5">
@@ -242,7 +242,7 @@ export function RegisterPage() {
             </label>
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-white/70">
-                Email
+                {t("email")}
               </span>
               <span className="relative block">
                 <Mail

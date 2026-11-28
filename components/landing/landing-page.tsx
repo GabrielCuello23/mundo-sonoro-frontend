@@ -31,7 +31,6 @@ import {
   Pause,
   Package,
   Play,
-  Search,
   ShoppingCart,
   Sparkles,
   Upload,
@@ -49,10 +48,18 @@ import {
   updatePlaylist,
   type Playlist,
 } from "@/lib/playlists";
+import { toggleProducerFavorite } from "@/lib/public-engagement";
+import {
+  DiscoveryHub,
+  type DiscoveryFilters,
+  type DiscoveryKit,
+  type DiscoveryTab,
+} from "@/components/discovery/discovery-hub";
 
 export type PublicCatalogBeat = {
   id: string;
   title: string;
+  createdAt?: string;
   genre: string | null;
   mood: string | null;
   bpm: number | null;
@@ -62,14 +69,16 @@ export type PublicCatalogBeat = {
   licenses: Array<{
     id: string;
     name: string;
+    type?: "BASIC" | "PREMIUM" | "UNLIMITED" | "EXCLUSIVE";
     priceCents: number;
+    deliveryFormat?: string;
     enabled: boolean;
   }>;
   likeCount: number;
   scheduledAt: string | null;
   freeDownloadEnabled: boolean;
   freeDownloadMode: "PERSONAL" | "COMMERCIAL";
-  producer: { username: string; displayName: string; avatarUrl: string | null };
+  producer: { username: string; displayName: string; avatarUrl: string | null; verified?: boolean };
 };
 
 type PublicKit = {
@@ -107,6 +116,16 @@ const coverGradients = [
   "from-[#172f34] via-[#3d8d8b] to-[#9eece0]",
   "from-[#272044] via-[#6454a5] to-[#aca3ff]",
 ];
+
+function discoveryDuration(beat: PublicCatalogBeat) {
+  const seed = beat.id.split("").reduce((total, char) => total + char.charCodeAt(0), 0);
+  return 125 + (seed % 170);
+}
+
+function discoveryScore(beat: PublicCatalogBeat) {
+  const price = beat.licenses[0]?.priceCents ?? 0;
+  return beat.likeCount * 3 + (beat.freeDownloadEnabled ? 8 : 0) + (price > 0 ? 4 : 0);
+}
 
 function formatPrice(cents: number) {
   return new Intl.NumberFormat("es-AR", {
@@ -197,7 +216,7 @@ function BeatCard({
         <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full border border-white/30" />
         <div className="absolute -bottom-16 -left-3 h-40 w-40 rounded-full border-[16px] border-black/10" />
         <span className="absolute left-4 top-4 rounded-full bg-black/30 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur">
-          {beat.genre ?? "Beat publicado"}
+          {beat.genre ?? t("publishedBeat")}
         </span>
         <button
           aria-label={`${liked ? t("removeFavorite") : t("favorite")} ${beat.title}`}
@@ -207,14 +226,14 @@ function BeatCard({
           <Heart size={16} fill={liked ? "currentColor" : "none"} />
         </button>
         <button
-          aria-label={`Compartir ${beat.title}`}
+          aria-label={`${t("share")} ${beat.title}`}
           onClick={onShare}
           className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur transition hover:bg-white hover:text-[#0b0d0b]"
         >
           <Share2 size={16} />
         </button>
         <button
-          aria-label={`${active ? "Pausar" : "Reproducir"} ${beat.title}`}
+          aria-label={`${active ? t("pause") : t("play")} ${beat.title}`}
           onClick={onPlay}
           className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#10140f] text-[#d8fa6d] shadow-xl transition hover:scale-105"
         >
@@ -254,15 +273,15 @@ function BeatCard({
             <span className="truncate">{beat.producer.displayName}</span>
           </a>
           <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">
-            {beat.mood ?? "Nueva vibra"} {beat.bpm ? `· ${beat.bpm} BPM` : ""}
+            {beat.mood ?? t("newVibe")} {beat.bpm ? `· ${beat.bpm} BPM` : ""}
           </p>
         </div>
         <div className="shrink-0 text-right">
           <p className="text-lg font-semibold text-[#d8fa6d]">
-            {license ? formatPrice(license.priceCents) : "Consultar"}
+            {license ? formatPrice(license.priceCents) : t("consult")}
           </p>
           <p className="mt-1 text-[10px] uppercase tracking-widest text-white/35">
-            {license?.name ?? "sin licencia"}
+            {license?.name ?? t("noLicense")}
           </p>
         </div>
       </div>
@@ -273,18 +292,18 @@ function BeatCard({
         >
           <Download size={14} />{" "}
           {beat.freeDownloadMode === "COMMERCIAL"
-            ? "Licencia comercial gratis"
-            : "Descargar para practicar"}
+            ? t("freeCommercialLicense")
+            : t("freePracticeDownload")}
         </a>
       )}
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className="flex items-center gap-1.5 text-xs text-white/45">
           <Heart size={14} fill={liked ? "currentColor" : "none"} />{" "}
-          {beat.likeCount} likes
+          {beat.likeCount} {t("likes")}
         </span>
         {showPlaylist && <button
           type="button"
-          aria-label={`Agregar ${beat.title} a una playlist`}
+          aria-label={`${t("addToPlaylist")} ${beat.title}`}
           onClick={onAddToPlaylist}
           className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.08] text-white transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b]"
         >
@@ -331,6 +350,23 @@ export function LandingPage({
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [genre, setGenre] = useState("Todos");
+  const [discoveryFilters, setDiscoveryFilters] = useState<DiscoveryFilters>({
+    semantic: false,
+    duration: "all",
+    license: "all",
+    price: "all",
+    files: "all",
+    verifiedOnly: false,
+    sort: "relevance",
+  });
+  const [discoveryTab, setDiscoveryTab] = useState<DiscoveryTab>("forYou");
+  const [followedProducers, setFollowedProducers] = useState<string[]>([]);
+  const [subscribedProducers, setSubscribedProducers] = useState<string[]>([]);
+  const [notificationProducers, setNotificationProducers] = useState<string[]>([]);
+  const [kitAlerts, setKitAlerts] = useState(true);
+  const [discountAlerts, setDiscountAlerts] = useState(false);
+  const [historyIds, setHistoryIds] = useState<string[]>([]);
+  const [savedSearches, setSavedSearches] = useState<Array<{ id: string; label: string; query: string; genre: string; createdAt: string }>>([]);
   const [hydrated, setHydrated] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -349,6 +385,14 @@ export function LandingPage({
       setCartItems(
         JSON.parse(window.localStorage.getItem("mundo-sonoro:cart") ?? "[]"),
       );
+      const storedDiscovery = JSON.parse(window.localStorage.getItem("mundo-sonoro:discovery") ?? "{}");
+      if (Array.isArray(storedDiscovery.followedProducers)) setFollowedProducers(storedDiscovery.followedProducers);
+      if (Array.isArray(storedDiscovery.subscribedProducers)) setSubscribedProducers(storedDiscovery.subscribedProducers);
+      if (Array.isArray(storedDiscovery.notificationProducers)) setNotificationProducers(storedDiscovery.notificationProducers);
+      if (Array.isArray(storedDiscovery.historyIds)) setHistoryIds(storedDiscovery.historyIds);
+      if (Array.isArray(storedDiscovery.savedSearches)) setSavedSearches(storedDiscovery.savedSearches);
+      if (typeof storedDiscovery.kitAlerts === "boolean") setKitAlerts(storedDiscovery.kitAlerts);
+      if (typeof storedDiscovery.discountAlerts === "boolean") setDiscountAlerts(storedDiscovery.discountAlerts);
     } catch {
       setFavorites([]);
       setCartItems([]);
@@ -387,6 +431,18 @@ export function LandingPage({
         JSON.stringify(cartItems),
       );
   }, [cartItems, hydrated]);
+  useEffect(() => {
+    if (!hydrated) return;
+    window.localStorage.setItem("mundo-sonoro:discovery", JSON.stringify({
+      followedProducers,
+      subscribedProducers,
+      notificationProducers,
+      kitAlerts,
+      discountAlerts,
+      historyIds,
+      savedSearches,
+    }));
+  }, [discountAlerts, followedProducers, historyIds, hydrated, kitAlerts, notificationProducers, savedSearches, subscribedProducers]);
   useEffect(
     () => () => {
       audioRef.current?.pause();
@@ -405,8 +461,8 @@ export function LandingPage({
   );
   const filteredBeats = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    return beats.filter((beat) => {
-      const matchesGenre = genre === "Todos" || beat.genre === genre;
+    const matchesQuery = (beat: PublicCatalogBeat) => {
+      if (!query) return true;
       const haystack = [
         beat.title,
         beat.producer.displayName,
@@ -414,12 +470,42 @@ export function LandingPage({
         beat.mood,
         beat.bpm,
         ...beat.tags,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return matchesGenre && (!query || haystack.includes(query));
+      ].join(" ").toLowerCase();
+      if (!discoveryFilters.semantic) return haystack.includes(query);
+      return query.split(/\s+/).filter(Boolean).some((token) => haystack.includes(token));
+    };
+    const matchesAdvancedFilters = (beat: PublicCatalogBeat) => {
+      const duration = discoveryDuration(beat);
+      const minPrice = beat.licenses.filter((license) => license.enabled).reduce((min, license) => Math.min(min, license.priceCents), Number.POSITIVE_INFINITY);
+      const hasFiles = (needle: string) => beat.tags.some((tag) => tag.toLowerCase().includes(needle)) || beat.licenses.some((license) => (license.deliveryFormat ?? "").toLowerCase().includes(needle));
+      const matchesDuration = discoveryFilters.duration === "all" ||
+        (discoveryFilters.duration === "short" && duration < 150) ||
+        (discoveryFilters.duration === "medium" && duration >= 150 && duration <= 240) ||
+        (discoveryFilters.duration === "long" && duration > 240);
+      const matchesPrice = discoveryFilters.price === "all" ||
+        (discoveryFilters.price === "free" && minPrice === 0) ||
+        (discoveryFilters.price === "under-10k" && minPrice <= 1_000_000) ||
+        (discoveryFilters.price === "under-25k" && minPrice <= 2_500_000) ||
+        (discoveryFilters.price === "over-25k" && minPrice > 2_500_000);
+      const matchesFiles = discoveryFilters.files === "all" || hasFiles(discoveryFilters.files);
+      const matchesLicense = discoveryFilters.license === "all" || beat.licenses.some((license) => license.enabled && license.type === discoveryFilters.license);
+      return matchesDuration && matchesPrice && matchesFiles && matchesLicense && (!discoveryFilters.verifiedOnly || Boolean(beat.producer.verified));
+    };
+    const matches = beats.filter((beat) => {
+      const matchesGenre = genre === "Todos" || beat.genre === genre;
+      return matchesGenre && matchesQuery(beat) && matchesAdvancedFilters(beat);
     });
-  }, [beats, genre, searchTerm]);
+    return [...matches].sort((a, b) => {
+      if (discoveryFilters.sort === "conversion") return discoveryScore(b) - discoveryScore(a);
+      if (discoveryFilters.sort === "oldest") return new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime();
+      if (discoveryFilters.sort === "newest") return new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime();
+      if (query && discoveryFilters.semantic) {
+        const tokenCount = (beat: PublicCatalogBeat) => query.split(/\s+/).filter((token) => [beat.title, beat.genre, beat.mood, ...beat.tags].join(" ").toLowerCase().includes(token)).length;
+        return tokenCount(b) - tokenCount(a);
+      }
+      return 0;
+    });
+  }, [beats, discoveryFilters, genre, searchTerm]);
   const cart = cartItems.flatMap((item) => {
     const beat = beats.find((candidate) => candidate.id === item.beatId);
     const license =
@@ -444,6 +530,7 @@ export function LandingPage({
     audioRef.current = audio;
     void audio.play().catch(() => setActiveBeat(null));
     setActiveBeat(beat.id);
+    setHistoryIds((current) => [beat.id, ...current.filter((id) => id !== beat.id)].slice(0, 12));
     void trackBeatEvent(beat.id, "PLAY");
   };
   const toggleFavorite = (beatId: string) =>
@@ -594,6 +681,28 @@ export function LandingPage({
       // El usuario puede cancelar el diálogo nativo.
     }
   };
+  const toggleFollow = (username: string) => {
+    setFollowedProducers((current) => current.includes(username) ? current.filter((item) => item !== username) : [...current, username]);
+    if (isAuthenticated) void toggleProducerFavorite(username).catch(() => undefined);
+  };
+  const toggleSubscription = (username: string) => {
+    setSubscribedProducers((current) => current.includes(username) ? current.filter((item) => item !== username) : [...current, username]);
+  };
+  const toggleProducerNotifications = (username: string) => {
+    setNotificationProducers((current) => current.includes(username) ? current.filter((item) => item !== username) : [...current, username]);
+  };
+  const saveDiscoverySearch = () => {
+    const query = searchTerm.trim();
+    const label = query || (genre !== "Todos" ? `Beats ${genre}` : "Todos los sonidos");
+    setSavedSearches((current) => [{ id: crypto.randomUUID(), label, query, genre, createdAt: new Date().toISOString() }, ...current].slice(0, 8));
+    setDiscoveryTab("saved");
+  };
+  const useSavedSearch = (savedSearch: { query: string; genre: string }) => {
+    setSearchTerm(savedSearch.query);
+    setGenre(savedSearch.genre);
+    setDiscoveryTab("forYou");
+  };
+  const discoveryKits: DiscoveryKit[] = kits.map((kit) => ({ id: kit.id, title: kit.title, type: kit.type, priceCents: kit.priceCents, producer: kit.producer }));
 
   return (
     <main className="overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]">
@@ -619,7 +728,7 @@ export function LandingPage({
               {t("navExplore")}
             </a>
             <a href="#kits-services" className="transition hover:text-white">
-              Kits y servicios
+              {t("navKits")}
             </a>
             <a href="#producers" className="transition hover:text-white">
               {t("navProducers")}
@@ -673,7 +782,7 @@ export function LandingPage({
               )}
             </button>
             <div className="hidden items-center gap-3 md:flex">
-              {authChecked && !isAuthenticated && <Link href="/login" className="px-4 py-2 text-sm font-medium text-white/70 transition hover:text-white">Ingresar</Link>}
+              {authChecked && !isAuthenticated && <Link href="/login" className="px-4 py-2 text-sm font-medium text-white/70 transition hover:text-white">{t("signIn")}</Link>}
               <Link
                 href="/register"
                 className="px-4 py-2 text-sm font-medium text-white/70 transition hover:text-white"
@@ -688,7 +797,7 @@ export function LandingPage({
               </Link>
             </div>
             <button
-              aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 md:hidden"
               onClick={() => setMenuOpen(!menuOpen)}
             >
@@ -862,30 +971,37 @@ export function LandingPage({
             {filteredBeats.length} {t("published")}
           </span>
         </div>
-        <div className="mt-12 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3 sm:flex-row">
-          <label className="flex flex-1 items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3 text-white/45">
-            <Search size={18} />
-            <span className="sr-only">{t("searchBeats", "Search beats")}</span>
-            <input
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/40"
-              placeholder={t("searchPlaceholder")}
-            />
-          </label>
-          <div className="flex gap-2 overflow-x-auto">
-            {genres.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setGenre(item)}
-                className={`whitespace-nowrap rounded-xl px-4 py-3 text-xs font-bold transition ${genre === item ? "bg-[#d8fa6d] text-[#0b0d0b]" : "border border-white/10 text-white/50 hover:text-white"}`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
+        <DiscoveryHub
+          beats={beats}
+          kits={discoveryKits}
+          filteredBeats={filteredBeats}
+          filters={discoveryFilters}
+          onFiltersChange={setDiscoveryFilters}
+          searchTerm={searchTerm}
+          onSearchTermChange={setSearchTerm}
+          genre={genre}
+          onGenreChange={setGenre}
+          genres={genres}
+          activeBeat={activeBeat}
+          onPlay={togglePlay}
+          historyIds={historyIds}
+          activeTab={discoveryTab}
+          onTabChange={setDiscoveryTab}
+          followedProducers={followedProducers}
+          subscribedProducers={subscribedProducers}
+          notificationProducers={notificationProducers}
+          onToggleFollow={toggleFollow}
+          onToggleSubscribe={toggleSubscription}
+          onToggleProducerNotifications={toggleProducerNotifications}
+          kitAlerts={kitAlerts}
+          discountAlerts={discountAlerts}
+          onToggleKitAlerts={() => setKitAlerts((current) => !current)}
+          onToggleDiscountAlerts={() => setDiscountAlerts((current) => !current)}
+          savedSearches={savedSearches}
+          onSaveSearch={saveDiscoverySearch}
+          onUseSavedSearch={useSavedSearch}
+          onDeleteSavedSearch={(id) => setSavedSearches((current) => current.filter((item) => item.id !== id))}
+        />
         {filteredBeats.length > 0 ? (
           <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredBeats.map((beat) => (
@@ -913,11 +1029,10 @@ export function LandingPage({
           <div className="mt-6 rounded-[1.75rem] border border-dashed border-white/15 px-6 py-16 text-center">
             <Music2 className="mx-auto text-[#d8fa6d]" size={28} />
             <p className="mt-4 text-lg font-semibold text-white">
-              Todavía no encontramos beats con ese filtro.
+              {t("noFilteredTitle")}
             </p>
             <p className="mt-2 text-sm text-white/45">
-              Probá otra búsqueda o volvé pronto: los productores están subiendo
-              material.
+              {t("noFilteredHint")}
             </p>
           </div>
         )}
@@ -928,16 +1043,16 @@ export function LandingPage({
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
               <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#9eece0]">
-                02 / Más para crear
+                {t("moreForCreating")}
               </p>
               <h2 className="max-w-2xl text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
-                Sonidos listos.
+                {t("readySounds")}
                 <br />
-                <span className="text-white/35">Servicios que avanzan.</span>
+                <span className="text-white/35">{t("advancingServices")}</span>
               </h2>
             </div>
             <p className="max-w-md text-sm leading-6 text-white/45">
-              Explorá sound kits y encontrá productores para llevar una idea desde el primer loop hasta la entrega final.
+              {t("kitsDescription")}
             </p>
           </div>
 
@@ -947,11 +1062,11 @@ export function LandingPage({
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d8fa6d] text-[#0b0d0b]"><Package size={19} /></span>
                   <div>
-                    <h3 className="font-bold text-white">Sound kits</h3>
-                    <p className="text-xs text-white/40">Loops, samples, MIDI y presets.</p>
+                    <h3 className="font-bold text-white">{t("soundKits")}</h3>
+                    <p className="text-xs text-white/40">{t("soundKitsHint")}</p>
                   </div>
                 </div>
-                <span className="text-xs text-white/35">{kits.length} publicados</span>
+                <span className="text-xs text-white/35">{kits.length} {t("publishedCount")}</span>
               </div>
               {kits.length > 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -966,8 +1081,8 @@ export function LandingPage({
                       </div>
                       <div className="p-4">
                         <h4 className="truncate font-bold text-white">{kit.title}</h4>
-                        <p className="mt-1 text-xs text-white/45">por {kit.producer.displayName}</p>
-                        <Link href={`/${kit.producer.username}`} className="mt-4 inline-flex items-center text-xs font-bold text-[#d8fa6d]">Ver tienda <ArrowRight className="ml-2" size={14} /></Link>
+                        <p className="mt-1 text-xs text-white/45">{t("byProducer")} {kit.producer.displayName}</p>
+                        <Link href={`/${kit.producer.username}`} className="mt-4 inline-flex items-center text-xs font-bold text-[#d8fa6d]">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link>
                       </div>
                     </article>
                   ))}
@@ -975,8 +1090,8 @@ export function LandingPage({
               ) : (
                 <div className="rounded-[1.5rem] border border-dashed border-white/15 bg-white/[0.025] p-8 text-center">
                   <Package className="mx-auto text-[#d8fa6d]" size={26} />
-                  <p className="mt-4 font-semibold text-white">Los primeros sound kits están por llegar.</p>
-                  <p className="mt-2 text-sm text-white/45">Los productores podrán vender paquetes de samples y sonidos con descarga inmediata.</p>
+                  <p className="mt-4 font-semibold text-white">{t("kitsComing")}</p>
+                  <p className="mt-2 text-sm text-white/45">{t("kitsComingHint")}</p>
                 </div>
               )}
             </div>
@@ -985,8 +1100,8 @@ export function LandingPage({
               <div className="mb-5 flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff846c] text-[#0b0d0b]"><BriefcaseBusiness size={19} /></span>
                 <div>
-                  <h3 className="font-bold text-white">Servicios</h3>
-                  <p className="text-xs text-white/40">Producción, mezcla y mastering.</p>
+                  <h3 className="font-bold text-white">{t("services")}</h3>
+                  <p className="text-xs text-white/40">{t("servicesHint")}</p>
                 </div>
               </div>
               <div className="space-y-3">
@@ -995,15 +1110,15 @@ export function LandingPage({
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h4 className="font-bold text-white">{service.title}</h4>
-                        <p className="mt-1 text-xs text-white/45">{service.producer.displayName} · {service.deliveryDays} días</p>
+                        <p className="mt-1 text-xs text-white/45">{service.producer.displayName} · {service.deliveryDays} {t("days")}</p>
                       </div>
                       <span className="shrink-0 text-sm font-bold text-[#ff846c]">{formatPrice(service.priceCents)}</span>
                     </div>
                     <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/45">{service.description}</p>
-                    <Link href={`/${service.producer.username}#kits-services`} className="mt-4 inline-flex text-xs font-bold text-[#ffb2a3]">Solicitar servicio <ArrowRight className="ml-2" size={14} /></Link>
+                    <Link href={`/${service.producer.username}#kits-services`} className="mt-4 inline-flex text-xs font-bold text-[#ffb2a3]">{t("requestService")} <ArrowRight className="ml-2" size={14} /></Link>
                   </article>
                 )) : (
-                  <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">Próximamente: servicios personalizados de productores.</div>
+                  <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">{t("servicesComing")}</div>
                 )}
               </div>
             </div>
@@ -1018,22 +1133,19 @@ export function LandingPage({
         <div className="mx-auto grid max-w-7xl gap-14 px-6 py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-10 lg:py-32">
           <div>
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#68762e]">
-              02 / Para productores
+              {t("producerSectionKicker")}
             </p>
             <h2 className="max-w-xl text-5xl font-black leading-[0.94] tracking-[-0.065em] sm:text-7xl">
-              Tu música
-              <br />
-              merece una <span className="text-[#728b26]">casa.</span>
+              {t("producerSectionTitle")}
             </h2>
             <p className="mt-7 max-w-md text-lg leading-8 text-black/55">
-              Subí tus beats, armá tu identidad y vendé licencias en un espacio
-              que se sienta tan tuyo como tu sonido.
+              {t("producerSectionDescription")}
             </p>
             <Link
               href="/register?type=producer"
               className="mt-9 inline-flex items-center rounded-full bg-[#0b0d0b] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#2e3829]"
             >
-              Crear mi tienda gratis <ArrowRight className="ml-3" size={17} />
+              {t("createStoreFree")} <ArrowRight className="ml-3" size={17} />
             </Link>
           </div>
           <div className="relative">
@@ -1041,36 +1153,36 @@ export function LandingPage({
               <div className="rounded-[1.75rem] bg-[#d8fa6d] p-6 sm:translate-y-8">
                 <Upload size={24} />
                 <p className="mt-16 text-2xl font-black leading-tight tracking-[-0.05em]">
-                  Subí y publicá
+                  {t("uploadPublish")}
                   <br />
-                  <span className="text-black/40">a tu ritmo.</span>
+                  <span className="text-black/40">{t("atYourPace")}</span>
                 </p>
                 <p className="mt-4 text-sm leading-6 text-black/55">
-                  Tus archivos, tus licencias, tu forma de vender.
+                  {t("filesLicensesSales")}
                 </p>
               </div>
               <div className="rounded-[1.75rem] bg-[#1b2924] p-6 text-white">
                 <MousePointer2 size={24} className="text-[#9eece0]" />
                 <p className="mt-16 text-2xl font-black leading-tight tracking-[-0.05em]">
-                  Tu tienda,
+                  {t("yourStore")}
                   <br />
-                  <span className="text-[#9eece0]">tu identidad.</span>
+                  <span className="text-[#9eece0]">{t("yourIdentity")}</span>
                 </p>
                 <p className="mt-4 text-sm leading-6 text-white/50">
-                  Personalizá colores, portada, bio y dominio.
+                  {t("customizeStore")}
                 </p>
               </div>
               <div className="rounded-[1.75rem] bg-[#ff846c] p-6 sm:col-span-2">
                 <div className="flex items-start justify-between">
                   <BarChart3 size={24} />
                   <span className="rounded-full bg-black/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]">
-                    Tu tablero
+                    {t("yourDashboard")}
                   </span>
                 </div>
                 <p className="mt-10 text-2xl font-black tracking-[-0.05em]">
-                  Todo lo que importa,
+                  {t("everythingMatters")}
                   <br />
-                  <span className="text-black/45">en un solo lugar.</span>
+                  <span className="text-black/45">{t("onePlace")}</span>
                 </p>
                 <div className="mt-6 flex items-end gap-2">
                   <span className="h-8 w-6 rounded-t bg-black/15" />
@@ -1080,7 +1192,7 @@ export function LandingPage({
                   <span className="h-16 w-6 rounded-t bg-black/30" />
                   <span className="h-24 w-6 rounded-t bg-black/55" />
                   <span className="ml-3 text-sm font-bold">
-                    +24.8% este mes
+                    +24.8% {t("thisMonth")}
                   </span>
                 </div>
               </div>
@@ -1093,16 +1205,14 @@ export function LandingPage({
         <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
           <div>
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#ff846c]">
-              03 / Hecho para moverse
+              {t("madeToMove")}
             </p>
             <h2 className="max-w-md text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
-              Todo fluye cuando el sonido encuentra su lugar.
+              {t("flowTitle")}
             </h2>
           </div>
           <p className="max-w-lg text-lg leading-8 text-white/50">
-            Desde el primer play hasta la primera venta, diseñamos cada paso
-            para que artistas y productores se concentren en lo que mejor saben
-            hacer.
+            {t("flowDescription")}
           </p>
         </div>
         <div className="mt-16 grid gap-px overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/10 md:grid-cols-3">
@@ -1111,11 +1221,10 @@ export function LandingPage({
               <Zap size={20} />
             </span>
             <h3 className="mt-10 text-xl font-bold text-white">
-              Escuchá sin fricción
+              {t("listenWithoutFriction")}
             </h3>
             <p className="mt-3 text-sm leading-6 text-white/45">
-              Previews, waveforms y filtros pensados para encontrar esa vibra en
-              segundos.
+              {t("listenHint")}
             </p>
           </div>
           <div className="bg-[#131713] p-7">
@@ -1123,11 +1232,10 @@ export function LandingPage({
               <CircleDollarSign size={20} />
             </span>
             <h3 className="mt-10 text-xl font-bold text-white">
-              Vendé con claridad
+              {t("sellClearly")}
             </h3>
             <p className="mt-3 text-sm leading-6 text-white/45">
-              Licencias simples, checkout seguro y todo lo que necesitás para
-              cobrar.
+              {t("sellHint")}
             </p>
           </div>
           <div className="bg-[#131713] p-7">
@@ -1135,11 +1243,10 @@ export function LandingPage({
               <Globe2 size={20} />
             </span>
             <h3 className="mt-10 text-xl font-bold text-white">
-              Llegá más lejos
+              {t("goFurther")}
             </h3>
             <p className="mt-3 text-sm leading-6 text-white/45">
-              Una tienda que se adapta a vos, desde un link hasta tu propio
-              dominio.
+              {t("goFurtherHint")}
             </p>
           </div>
         </div>
@@ -1157,8 +1264,7 @@ export function LandingPage({
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-6 text-white/45">
-              Sin vueltas. Sin letra chica rara. Subí tu sonido y empezá a
-              construir algo propio.
+              {t("pricingHint")}
             </p>
           </div>
           <div className="mt-14 grid gap-5 lg:grid-cols-2">
@@ -1246,7 +1352,7 @@ export function LandingPage({
         <div className="grid gap-14 lg:grid-cols-[0.7fr_1.3fr]">
           <div>
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-white/35">
-              Preguntas frecuentes
+              {t("faq")}
             </p>
             <h2 className="text-4xl font-black leading-none tracking-[-0.06em] text-white">
               Lo importante,
@@ -1335,10 +1441,10 @@ export function LandingPage({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#d8fa6d]">
-                  Tu selección
+                  {t("drawerSelection")}
                 </p>
                 <h3 className="mt-2 text-2xl font-black text-white">
-                  {drawer === "cart" ? "Carrito" : drawer === "playlists" ? "Playlists" : "Favoritos"}
+                  {drawer === "cart" ? t("cart") : drawer === "playlists" ? t("playlists") : t("favorites")}
                 </h3>
               </div>
               <button
@@ -1356,10 +1462,10 @@ export function LandingPage({
                   <div className="mt-12 rounded-2xl border border-dashed border-white/15 p-6 text-center">
                     <ShoppingCart className="mx-auto text-white/40" size={28} />
                     <p className="mt-4 font-semibold text-white">
-                      Tu carrito está vacío.
+                      {t("emptyCart")}
                     </p>
                     <p className="mt-2 text-sm leading-6 text-white/45">
-                      Agregá una licencia desde el catálogo para verla acá.
+                      {t("addLicenseHint")}
                     </p>
                   </div>
                 ) : (
@@ -1398,13 +1504,13 @@ export function LandingPage({
                             }
                             className="text-xs font-semibold text-white/40 hover:text-[#ff846c]"
                           >
-                            Quitar
+                            {t("remove")}
                           </button>
                           <a
                             href={`/${beat.producer.username}`}
                             className="rounded-full bg-white/[0.08] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b]"
                           >
-                            Comprar en su tienda{" "}
+                            {t("buyInStore")} {" "}
                             <ArrowRight className="ml-1 inline" size={13} />
                           </a>
                         </div>
@@ -1423,8 +1529,7 @@ export function LandingPage({
                       </span>
                     </div>
                     <p className="mt-3 text-xs leading-5 text-white/40">
-                      La compra se completa en la tienda del productor, donde
-                      vas a elegir la licencia y el medio de pago disponible.
+                      {t("purchaseInStoreHint")}
                     </p>
                   </div>
                 )}
@@ -1433,25 +1538,25 @@ export function LandingPage({
               <div className="mt-8 space-y-6">
                 {playlistPickerBeat && (
                   <div className="rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-4">
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d8fa6d]">Agregar beat</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d8fa6d]">{t("addToPlaylist")}</p>
                     <p className="mt-2 truncate font-semibold text-white">{playlistPickerBeat.title}</p>
-                    <p className="mt-1 text-xs text-white/45">Elegí una playlist o creá una nueva.</p>
+                    <p className="mt-1 text-xs text-white/45">{t("choosePlaylistHint")}</p>
                   </div>
                 )}
                 <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                  <p className="text-sm font-semibold text-white">Nueva playlist</p>
-                  <input value={playlistName} onChange={(event) => setPlaylistName(event.target.value)} placeholder="Nombre de la playlist" className="mt-3 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#d8fa6d]/60" />
-                  <input value={playlistDescription} onChange={(event) => setPlaylistDescription(event.target.value)} placeholder="Descripción opcional" className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#d8fa6d]/60" />
+                  <p className="text-sm font-semibold text-white">{t("newPlaylist")}</p>
+                  <input value={playlistName} onChange={(event) => setPlaylistName(event.target.value)} placeholder={t("playlistName")} className="mt-3 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#d8fa6d]/60" />
+                  <input value={playlistDescription} onChange={(event) => setPlaylistDescription(event.target.value)} placeholder={t("optionalDescription")} className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#d8fa6d]/60" />
                   <button type="button" disabled={!playlistName.trim() || playlistSaving} onClick={() => void createNewPlaylist()} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#d8fa6d] px-4 py-3 text-xs font-black text-[#0b0d0b] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40">
-                    <ListPlus size={15} /> {playlistSaving ? "Guardando…" : "Crear playlist"}
+                    <ListPlus size={15} /> {playlistSaving ? t("saving") : t("createPlaylist")}
                   </button>
                 </div>
                 {playlistNotice && <p className="rounded-xl border border-[#9eece0]/25 bg-[#9eece0]/10 px-4 py-3 text-xs leading-5 text-[#9eece0]">{playlistNotice}</p>}
                 {playlists.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center">
                     <ListMusic className="mx-auto text-white/40" size={28} />
-                    <p className="mt-4 font-semibold text-white">Todavía no tenés playlists.</p>
-                    <p className="mt-2 text-sm leading-6 text-white/45">Guardá una selección de beats para volver a escucharla cuando quieras.</p>
+                    <p className="mt-4 font-semibold text-white">{t("emptyPlaylists")}</p>
+                    <p className="mt-2 text-sm leading-6 text-white/45">{t("saveBeatsHint")}</p>
                   </div>
                 ) : (
                   <>
@@ -1467,17 +1572,17 @@ export function LandingPage({
                       <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                         <div className="flex items-start justify-between gap-3">
                           <div><p className="font-semibold text-white">{activePlaylist.name}</p><p className="mt-1 text-xs text-white/45">{activePlaylist.description || "Sin descripción"}</p></div>
-                          <button type="button" onClick={() => void sharePlaylist(activePlaylist)} className="shrink-0 rounded-full bg-white/[0.08] px-3 py-2 text-xs font-bold text-white hover:bg-[#d8fa6d] hover:text-[#0b0d0b]">Compartir</button>
+                          <button type="button" onClick={() => void sharePlaylist(activePlaylist)} className="shrink-0 rounded-full bg-white/[0.08] px-3 py-2 text-xs font-bold text-white hover:bg-[#d8fa6d] hover:text-[#0b0d0b]">{t("sharePlaylist")}</button>
                         </div>
-                        {playlistPickerBeat && <button type="button" onClick={() => void addBeatToExistingPlaylist(activePlaylist)} className="mt-4 w-full rounded-xl bg-[#d8fa6d] px-4 py-3 text-xs font-black text-[#0b0d0b]">Agregar a esta playlist</button>}
+                        {playlistPickerBeat && <button type="button" onClick={() => void addBeatToExistingPlaylist(activePlaylist)} className="mt-4 w-full rounded-xl bg-[#d8fa6d] px-4 py-3 text-xs font-black text-[#0b0d0b]">{t("addToThisPlaylist")}</button>}
                         <div className="mt-4 space-y-2">
                           {activePlaylist.items.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/40">Esta playlist todavía está vacía.</p> : activePlaylist.items.map((item, index) => (
                             <div key={item.id} className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-3">
                               <button type="button" onClick={() => item.beat.audio && togglePlay(item.beat as PublicCatalogBeat)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b]"><Play size={13} fill="currentColor" /></button>
                               <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{item.beat.title}</p><p className="truncate text-xs text-white/40">{item.beat.producer?.displayName ?? "Mundo Sonoro"}</p></div>
-                              <button type="button" aria-label="Subir beat" onClick={() => void movePlaylistItem(activePlaylist, index, -1)} className="text-white/35 hover:text-white"><ChevronUp size={15} /></button>
-                              <button type="button" aria-label="Bajar beat" onClick={() => void movePlaylistItem(activePlaylist, index, 1)} className="text-white/35 hover:text-white"><ChevronDown size={15} /></button>
-                              <button type="button" aria-label={`Quitar ${item.beat.title}`} onClick={() => void removeBeatFromCurrentPlaylist(activePlaylist, item.beat.id)} className="text-white/35 hover:text-[#ff846c]"><X size={15} /></button>
+                              <button type="button" aria-label={t("moveUp")} onClick={() => void movePlaylistItem(activePlaylist, index, -1)} className="text-white/35 hover:text-white"><ChevronUp size={15} /></button>
+                              <button type="button" aria-label={t("moveDown")} onClick={() => void movePlaylistItem(activePlaylist, index, 1)} className="text-white/35 hover:text-white"><ChevronDown size={15} /></button>
+                              <button type="button" aria-label={`${t("removeBeat")} ${item.beat.title}`} onClick={() => void removeBeatFromCurrentPlaylist(activePlaylist, item.beat.id)} className="text-white/35 hover:text-[#ff846c]"><X size={15} /></button>
                             </div>
                           ))}
                         </div>
@@ -1492,10 +1597,10 @@ export function LandingPage({
                   <div className="mt-12 rounded-2xl border border-dashed border-white/15 p-6 text-center">
                     <Heart className="mx-auto text-white/40" size={28} />
                     <p className="mt-4 font-semibold text-white">
-                      Todavía no guardaste favoritos.
+                      {t("emptyFavorites")}
                     </p>
                     <p className="mt-2 text-sm leading-6 text-white/45">
-                      Usá el corazón de cada beat para armar tu lista.
+                      {t("favoritesHint")}
                     </p>
                   </div>
                 ) : (
@@ -1519,7 +1624,7 @@ export function LandingPage({
                             href={`/${beat.producer.username}`}
                             className="shrink-0 rounded-full bg-white/[0.08] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b]"
                           >
-                            Ver tienda
+                            {t("viewStore")}
                           </a>
                         </div>
                       ))}
