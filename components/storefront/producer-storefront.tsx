@@ -213,6 +213,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [extras, setExtras] = useState<{ products: PublicDigitalProduct[]; services: PublicServiceOffering[] }>({ products: [], services: [] });
   const [selectedDigitalProduct, setSelectedDigitalProduct] = useState<PublicDigitalProduct | null>(null);
+  const [selectedService, setSelectedService] = useState<PublicServiceOffering | null>(null);
   const initials = store.producer.displayName.slice(0, 1).toUpperCase();
   const cartStorageKey = `mundo-sonoro:cart:${store.producer.username}`;
 
@@ -857,7 +858,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
                       <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white">{service.title}</h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[#ff846c]">Desde {formatPrice(service.priceCents)}</span></div>
                       <p className="mt-3 text-sm leading-6 text-white/45">{service.description}</p>
                       <p className="mt-3 text-xs text-white/40">Entrega en {service.deliveryDays} días · {service.revisionsIncluded} revisión{service.revisionsIncluded === 1 ? "" : "es"}</p>
-                      <button type="button" className="mt-4 w-full rounded-full border border-[#ff846c]/50 px-4 py-2.5 text-xs font-bold text-[#ffb2a3]">Solicitar servicio</button>
+                      <button type="button" onClick={() => setSelectedService(service)} className="mt-4 w-full rounded-full border border-[#ff846c]/50 px-4 py-2.5 text-xs font-bold text-[#ffb2a3]">Solicitar servicio</button>
                     </article>
                   ))}
                 </div>
@@ -902,6 +903,15 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
           paypalEmail={store.producer.paypalEmail}
           paymentMethods={store.producer.paymentMethods}
           onClose={() => setSelectedDigitalProduct(null)}
+        />
+      )}
+      {selectedService && (
+        <ServiceRequestModal
+          service={selectedService}
+          contactEmail={store.producer.email}
+          paypalEmail={store.producer.paypalEmail}
+          paymentMethods={store.producer.paymentMethods}
+          onClose={() => setSelectedService(null)}
         />
       )}
     </main>
@@ -1589,12 +1599,74 @@ function CartModal({
   );
 }
 
+function ServiceRequestModal({
+  service,
+  contactEmail,
+  paypalEmail,
+  paymentMethods,
+  onClose,
+}: {
+  service: PublicServiceOffering;
+  contactEmail: string;
+  paypalEmail?: string | null;
+  paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
+  onClose: () => void;
+}) {
+  const [email, setEmail] = useState("");
+  const [brief, setBrief] = useState("");
+  const [reference, setReference] = useState<File | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [order, setOrder] = useState<{ id: string; title: string; priceCents: number } | null>(null);
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
+
+  async function uploadReference(file: File) {
+    const kind = file.type.startsWith("audio/") ? "AUDIO" : "DOCUMENT";
+    const intent = await fetch(`${apiUrl}/files/upload-intents`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ originalName: file.name, contentType: file.type || "application/octet-stream", sizeBytes: file.size, kind }) });
+    const data = await intent.json();
+    if (!intent.ok) throw new Error(data?.message || "No se pudo preparar el archivo.");
+    const upload = await fetch(data.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file });
+    if (!upload.ok) throw new Error("No se pudo subir la referencia.");
+    const completed = await fetch(`${apiUrl}/files/${data.file.id}/complete`, { method: "POST", credentials: "include" });
+    const asset = await completed.json();
+    if (!completed.ok) throw new Error(asset?.message || "No se pudo completar la referencia.");
+    return asset.id as string;
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!email.trim() || !brief.trim()) { toast.error("Completá tu email y el briefing."); return; }
+    setSubmitting(true);
+    try {
+      const referenceAssetIds = reference ? [await uploadReference(reference)] : [];
+      const response = await fetch(`${apiUrl}/service-orders`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offeringId: service.id, buyerEmail: email.trim(), brief: brief.trim(), priceCents: service.priceCents, referenceAssetIds }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.message || "Necesitás iniciar sesión para solicitar un servicio.");
+      setOrder({ id: data.id, title: service.title, priceCents: data.agreedPriceCents ?? service.priceCents });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo crear el pedido.");
+    } finally { setSubmitting(false); }
+  }
+
+  if (order) return <CheckoutModal serviceOrder={order} contactEmail={contactEmail} paypalEmail={paypalEmail} paymentMethods={paymentMethods} onClose={onClose} />;
+  return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`Solicitar ${service.title}`}>
+    <form onSubmit={submit} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-8">
+      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff846c]">Solicitud personalizada</p><h3 className="mt-2 text-2xl font-black text-white">{service.title}</h3><p className="mt-2 text-sm text-white/50">Desde {formatPrice(service.priceCents)} · entrega en {service.deliveryDays} días · {service.revisionsIncluded} revisión{service.revisionsIncluded === 1 ? "" : "es"}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10" aria-label="Cerrar"><X size={20} /></button></div>
+      <label className="mt-6 block text-sm font-semibold text-white/70">Email de contacto<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="tu@email.com" className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#ff846c]" /></label>
+      <label className="mt-5 block text-sm font-semibold text-white/70">Briefing<textarea required value={brief} onChange={(event) => setBrief(event.target.value)} placeholder="Contá referencias, género, BPM, tonalidad, fecha y qué necesitás recibir…" className="mt-2 min-h-36 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#ff846c]" /></label>
+      <label className="mt-5 block text-sm font-semibold text-white/70">Archivo de referencia <span className="font-normal text-white/35">(opcional)</span><input type="file" accept="audio/*,.pdf,.doc,.docx,.zip" onChange={(event) => setReference(event.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm text-white/55 file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white" /></label>
+      <div className="mt-6 rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-4 text-sm leading-6 text-white/60">Después de enviar el briefing vas a poder pagar el pedido con Mercado Pago. El productor podrá aceptar, entregar archivos y recibir solicitudes de revisión desde su panel.</div>
+      <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={onClose} className="rounded-full border border-white/15 px-5 py-3 text-sm font-bold text-white/70">Cancelar</button><button disabled={submitting} className="flex items-center gap-2 rounded-full bg-[#ff846c] px-5 py-3 text-sm font-bold text-[#0b0d0b]">{submitting && <Loader2 size={16} className="animate-spin" />}Crear pedido</button></div>
+    </form>
+  </div>, document.body);
+}
+
 function CheckoutModal({
   beat,
   license,
   bundle,
   cartItems,
   digitalProduct,
+  serviceOrder,
   contactEmail,
   paypalEmail,
   paymentMethods,
@@ -1605,6 +1677,7 @@ function CheckoutModal({
   bundle?: PublicBundle;
   cartItems?: StoreCartItem[];
   digitalProduct?: PublicDigitalProduct;
+  serviceOrder?: { id: string; title: string; priceCents: number };
   contactEmail: string;
   paypalEmail?: string | null;
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
@@ -1623,7 +1696,10 @@ function CheckoutModal({
   const [couponMessage, setCouponMessage] = useState<string | null>(null);
   const [result, setResult] = useState<{
     status: string;
-    orderId: string;
+    orderId?: string;
+    serviceOrderId?: string;
+    digitalProductPurchaseId?: string;
+    purchaseAccessToken?: string;
   } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [rightsAccepted, setRightsAccepted] = useState(false);
@@ -1632,7 +1708,7 @@ function CheckoutModal({
     process.env.API_URL ||
     "http://localhost:3001/api/v1";
   const publicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY;
-  const baseAmountCents = cartItems?.reduce((sum, item) => sum + item.priceCents, 0) ?? bundle?.priceCents ?? digitalProduct?.priceCents ?? license?.priceCents ?? 0;
+  const baseAmountCents = cartItems?.reduce((sum, item) => sum + item.priceCents, 0) ?? bundle?.priceCents ?? digitalProduct?.priceCents ?? serviceOrder?.priceCents ?? license?.priceCents ?? 0;
   const rightsItems = cartItems ?? (digitalProduct ? [{
     title: digitalProduct.title,
     licenseName: digitalProduct.licenseName,
@@ -1644,6 +1720,12 @@ function CheckoutModal({
     exclusive: false,
     requiresCredit: false,
     terms: null,
+  }] : serviceOrder ? [{
+    title: serviceOrder.title,
+    licenseName: "Servicio personalizado",
+    deliveryFormat: "Entrega privada dentro de Mundo Sonoro",
+    maxStreams: null, maxDownloads: null, maxVideos: null,
+    commercialUse: true, exclusive: false, requiresCredit: false, terms: null,
   }] : license && beat ? [{
     title: beat.title,
     licenseName: license.name,
@@ -1656,7 +1738,9 @@ function CheckoutModal({
     requiresCredit: license.requiresCredit ?? true,
     terms: license.terms ?? null,
   }] : []);
-  const apiContext = digitalProduct
+  const apiContext = serviceOrder
+    ? { serviceOrderId: serviceOrder.id }
+    : digitalProduct
     ? { digitalProductId: digitalProduct.id }
     : bundle
     ? { bundleId: bundle.id }
@@ -1723,8 +1807,9 @@ function CheckoutModal({
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.message || t("paymentError"));
-      toast.success(t("orderNumber").replace("{orderId}", data.orderId));
-      setResult({ status: data.status, orderId: data.orderId });
+      const reference = data.orderId ?? data.serviceOrderId ?? data.digitalProductPurchaseId ?? "";
+      toast.success(t("orderNumber").replace("{orderId}", reference));
+      setResult({ status: data.status, orderId: data.orderId, serviceOrderId: data.serviceOrderId, digitalProductPurchaseId: data.digitalProductPurchaseId, purchaseAccessToken: data.purchaseAccessToken });
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : t("paymentError"));
     } finally {
@@ -1742,7 +1827,7 @@ function CheckoutModal({
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label={`${t("buy")} ${digitalProduct?.title ?? bundle?.name ?? beat?.title ?? "beats seleccionados"}`}
+      aria-label={`${t("buy")} ${serviceOrder?.title ?? digitalProduct?.title ?? bundle?.name ?? beat?.title ?? "beats seleccionados"}`}
     >
       <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-8">
         <div className="flex items-start justify-between gap-4">
@@ -1751,7 +1836,7 @@ function CheckoutModal({
               {t("secureCheckout")}
             </p>
             <h3 className="mt-2 text-2xl font-black text-white">
-              {digitalProduct ? digitalProduct.title : bundle ? bundle.name : cartItems ? `${cartItems.length} beats seleccionados` : `${license?.name} · ${beat?.title}`}
+              {serviceOrder ? serviceOrder.title : digitalProduct ? digitalProduct.title : bundle ? bundle.name : cartItems ? `${cartItems.length} beats seleccionados` : `${license?.name} · ${beat?.title}`}
             </h3>
             <p className="mt-2 text-sm text-white/45">
               {t("total", "Total")}:{" "}
@@ -1786,8 +1871,17 @@ function CheckoutModal({
             <p className="mt-2 text-sm text-white/55">
               {t("paymentStatus")
                 .replace("{status}", result.status)
-                .replace("{orderId}", result.orderId)}
+                .replace("{orderId}", result.orderId ?? result.serviceOrderId ?? result.digitalProductPurchaseId ?? "")}
             </p>
+            {result.digitalProductPurchaseId && (
+              <button type="button" className="mt-4 rounded-full border border-[#d8fa6d]/50 px-4 py-2 text-sm font-bold text-[#d8fa6d]" onClick={async () => {
+                const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
+                const query = result.purchaseAccessToken ? `?accessToken=${encodeURIComponent(result.purchaseAccessToken)}` : "";
+                const response = await fetch(`${api}/digital-purchases/${result.digitalProductPurchaseId}/downloads${query}`, { credentials: "include", headers: result.purchaseAccessToken ? { "x-purchase-access-token": result.purchaseAccessToken } : undefined });
+                const data = await response.json();
+                (data.files ?? []).filter((file: { downloadUrl?: string | null }) => file.downloadUrl).forEach((file: { downloadUrl: string }) => window.open(file.downloadUrl, "_blank", "noopener,noreferrer"));
+              }}>Descargar kit</button>
+            )}
             <button
               type="button"
               onClick={onClose}

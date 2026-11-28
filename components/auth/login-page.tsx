@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Disc3, LockKeyhole, Mail } from "lucide-react";
 import { toast } from "sonner";
+import { getBackofficeUrl, isBackofficeRole } from "@/lib/auth-redirect";
 
 export function LoginPage() {
   const router = useRouter();
@@ -20,7 +21,11 @@ export function LoginPage() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(Array.isArray(payload.message) ? payload.message.join(", ") : payload.message || "Email o contraseña inválidos.");
       toast.success("Sesión iniciada");
-      router.replace("/");
+      if (isBackofficeRole(payload.user?.role)) {
+        window.location.replace(getBackofficeUrl());
+      } else {
+        router.replace("/");
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "No se pudo iniciar sesión.");
     } finally { setLoading(false); }

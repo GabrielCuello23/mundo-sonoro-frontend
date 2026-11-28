@@ -13,12 +13,16 @@ import {
 
 type SubscriptionStatus = {
   status: "TRIAL" | "ACTIVE" | "EXPIRED" | "PAST_DUE" | "CANCELLED";
+  plan: "FREE" | "MONTHLY";
+  planActive: boolean;
   isTrial: boolean;
   isActive: boolean;
+  isFree: boolean;
   canUpload: boolean;
   beatCount: number;
   beatLimit: number | null;
   trialEndsAt: string;
+  freeAccessEndsAt: string | null;
   currentPeriodEndsAt: string | null;
   monthlyPrice: number;
   currency: string;
@@ -232,6 +236,26 @@ export function SubscriptionCheckout() {
             <div className="mt-8 flex items-center gap-2 text-sm text-white/50">
               <Loader2 size={17} className="animate-spin" />
               {t("loadingPlan")}
+            </div>
+          ) : status?.planActive && (status.isTrial || status.isFree) ? (
+            <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-5">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="text-[#d8fa6d]" size={23} />
+                <div>
+                  <p className="font-bold text-white">Plan gratuito activo</p>
+                  <p className="mt-1 text-sm text-white/55">
+                    {status.isTrial
+                      ? `Podés usarlo hasta el ${new Intl.DateTimeFormat(language === "es" ? "es-AR" : language).format(new Date(status.trialEndsAt))}.`
+                      : `Acceso gratuito hasta el ${new Intl.DateTimeFormat(language === "es" ? "es-AR" : language).format(new Date(status.freeAccessEndsAt ?? ""))}.`}
+                  </p>
+                </div>
+              </div>
+              <a
+                href={backofficeUrl}
+                className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-[#d8fa6d] px-5 py-3 text-sm font-black text-[#0b0d0b] transition hover:bg-[#c7eb5b]"
+              >
+                {t("goToBackoffice")}
+              </a>
             </div>
           ) : status?.isActive ? (
             <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-5">

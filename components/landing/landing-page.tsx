@@ -1000,6 +1000,7 @@ export function LandingPage({
                       <span className="shrink-0 text-sm font-bold text-[#ff846c]">{formatPrice(service.priceCents)}</span>
                     </div>
                     <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/45">{service.description}</p>
+                    <Link href={`/${service.producer.username}#kits-services`} className="mt-4 inline-flex text-xs font-bold text-[#ffb2a3]">Solicitar servicio <ArrowRight className="ml-2" size={14} /></Link>
                   </article>
                 )) : (
                   <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">Próximamente: servicios personalizados de productores.</div>

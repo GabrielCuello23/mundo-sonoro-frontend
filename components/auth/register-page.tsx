@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  Check,
   Disc3,
   Headphones,
   LockKeyhole,
@@ -17,8 +16,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/components/i18n/language-provider";
+import { getBackofficeUrl, isBackofficeRole } from "@/lib/auth-redirect";
 
 type AccountType = "BUYER" | "PRODUCER";
+type RegisteredRole = AccountType | "STAFF" | "ADMIN" | "SUPERADMIN";
 
 const musicOptions = ["Rap", "Trap", "Hip Hop", "Boom Bap", "Lo-fi", "R&B", "Reggaetón", "Pop", "Rock", "Electrónica", "House", "Techno", "Afrobeat", "Dancehall", "Jazz", "Soul", "Drill", "Instrumental", "Experimental"];
 
@@ -35,12 +36,16 @@ export function RegisterPage() {
   const [createdUser, setCreatedUser] = useState<{
     displayName: string;
     username: string | null;
-    role: AccountType;
+    role: RegisteredRole;
   } | null>(null);
 
   useEffect(() => {
-    if (createdUser?.role !== "PRODUCER") return;
-    router.replace("/subscribe?plan=producer-monthly&trial=true");
+    if (!createdUser) return;
+    if (isBackofficeRole(createdUser.role)) {
+      window.location.replace(getBackofficeUrl());
+      return;
+    }
+    router.replace("/");
   }, [createdUser, router]);
 
   useEffect(() => {
@@ -90,52 +95,28 @@ export function RegisterPage() {
   };
 
   if (createdUser) {
-    if (createdUser.role === "PRODUCER") {
-      return (
-        <main className="flex min-h-screen items-center justify-center bg-[#0b0d0b] px-6 py-12 text-[#f4f3ec]">
-          <div className="w-full max-w-lg rounded-[2rem] border border-white/10 bg-[#151b16] p-8 text-center shadow-2xl sm:p-12">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#d8fa6d] text-[#0b0d0b]">
-              <Loader2 size={30} className="animate-spin" />
-            </div>
-            <p className="mt-8 text-xs font-bold uppercase tracking-[0.22em] text-[#d8fa6d]">
-              {t("accountCreated")}
-            </p>
-            <h1 className="mt-3 text-3xl font-black tracking-[-0.06em] text-white">
-              {t("redirectingToCheckout")}
-            </h1>
-            <p className="mt-5 leading-7 text-white/55">
-              {t("redirectingToCheckoutHint")}
-            </p>
-          </div>
-        </main>
-      );
-    }
-
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0b0d0b] px-6 py-12 text-[#f4f3ec]">
         <div className="w-full max-w-lg rounded-[2rem] border border-white/10 bg-[#151b16] p-8 text-center shadow-2xl sm:p-12">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#d8fa6d] text-[#0b0d0b]">
-            <Check size={30} strokeWidth={3} />
+            <Loader2 size={30} className="animate-spin" />
           </div>
           <p className="mt-8 text-xs font-bold uppercase tracking-[0.22em] text-[#d8fa6d]">
             {t("accountCreated")}
           </p>
           <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] text-white">
-            {t("welcome").replace("{name}", createdUser.displayName)}
+            {isBackofficeRole(createdUser.role)
+              ? "Abriendo tu backoffice…"
+              : t("welcome").replace("{name}", createdUser.displayName)}
           </h1>
           <p className="mt-5 leading-7 text-white/55">
-            {t("registeredAs").replace(
-              "{role}",
-              t("buyer"),
-            )}
+            {isBackofficeRole(createdUser.role)
+              ? "Tu cuenta ya está activa. Te llevamos al panel correspondiente."
+              : t("registeredAs").replace("{role}", t("buyer"))}
           </p>
-          <Link
-            href="/#explore"
-            className="mt-8 inline-flex items-center rounded-full bg-[#d8fa6d] px-6 py-3.5 text-sm font-bold text-[#0b0d0b]"
-          >
-            {t("heroExplore")} <ArrowRight className="ml-2" size={16} />
-          </Link>
-          <p className="mt-6 text-xs text-white/35">{t("guestPurchaseHint")}</p>
+          {!isBackofficeRole(createdUser.role) && (
+            <p className="mt-6 text-xs text-white/35">Volviendo a la landing…</p>
+          )}
         </div>
       </main>
     );
