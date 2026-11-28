@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #0b0d0b;
+  --cream: #f4f3ec;
+  --muted: #8d928a;
+  --lime: #d8fa6d;
+  --line: rgba(244, 243, 236, 0.13);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+
+.hero-grid {
+  background-image: linear-gradient(rgba(244, 243, 236, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 243, 236, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black 15%, transparent 92%);
+}
+
+.ambient {
+  animation: ambient 9s ease-in-out infinite alternate;
+}
+
+.ambient-delay {
+  animation: ambient 11s ease-in-out -3s infinite alternate-reverse;
+}
+
+.float-card {
+  animation: float-card 6s ease-in-out infinite;
+}
+
+.wave-bar {
+  transform-origin: center;
+  animation: wave 1.25s ease-in-out infinite alternate;
+}
+
+.wave-bar:nth-child(2n) {
+  animation-delay: -0.7s;
+}
+
+.wave-bar:nth-child(3n) {
+  animation-delay: -0.3s;
+}
+
+.marquee-track {
+  animation: marquee 26s linear infinite;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@keyframes ambient {
+  from { transform: translate3d(-4%, -2%, 0) scale(0.98); }
+  to { transform: translate3d(5%, 4%, 0) scale(1.06); }
+}
+
+@keyframes float-card {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-11px) rotate(1deg); }
+}
+
+@keyframes wave {
+  from { transform: scaleY(0.38); opacity: 0.45; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,1945 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { createPortal } from "react-dom";
+import {
+  LanguageSwitcher,
+  mercadoPagoLocale,
+  useLanguage,
+} from "@/components/i18n/language-provider";
+import { CardPayment, initMercadoPago } from "@mercadopago/sdk-react";
+import { toast } from "sonner";
+import {
+  ArrowLeft,
+  BriefcaseBusiness,
+  CheckCircle2,
+  Disc3,
+  Download,
+  ExternalLink,
+  Headphones,
+  Heart,
+  Instagram,
+  Link2,
+  Loader2,
+  Mail,
+  MessageCircle,
+  Music2,
+  Play,
+  Package,
+  Share2,
+  ShoppingBag,
+  ShoppingCart,
+  Search,
+  Sparkles,
+  SlidersHorizontal,
+  RotateCcw,
+  Twitter,
+  X,
+  Youtube,
+} from "lucide-react";
+import {
+  requestFreeDownload,
+  toggleBeatLike,
+  toggleProducerFavorite,
+  trackBeatEvent,
+} from "@/lib/public-engagement";
+
+type PublicLicense = {
+  id: string;
+  type: "BASIC" | "PREMIUM" | "UNLIMITED" | "EXCLUSIVE";
+  name: string;
+  priceCents: number;
+  deliveryFormat: string;
+  maxStreams: number | null;
+  maxDownloads: number | null;
+  maxVideos: number | null;
+  commercialUse: boolean;
+  exclusive: boolean;
+  terms?: string | null;
+  requiresCredit?: boolean;
+  enabled: boolean;
+  sortOrder: number;
+};
+
+type PublicBeat = {
+  id: string;
+  title: string;
+  description: string | null;
+  tags: string[];
+  genre: string | null;
+  mood: string | null;
+  bpm: number | null;
+  musicalKey: string | null;
+  status: "PUBLISHED";
+  scheduledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  freeDownloadEnabled: boolean;
+  freeDownloadMode: "PERSONAL" | "COMMERCIAL";
+  freeDownloadLicense: PublicLicense | null;
+  likeCount: number;
+  audio: {
+    id: string;
+    originalName: string;
+    extension: string;
+    sizeBytes: number;
+    audioUrl: string;
+  };
+  cover: { id: string; originalName: string; imageUrl: string } | null;
+  licenses: PublicLicense[];
+};
+
+type PublicBundle = {
+  id: string;
+  name: string;
+  description: string | null;
+  licenseType: PublicLicense["type"];
+  priceCents: number;
+  items: Array<{ beatId: string; title: string }>;
+};
+
+type PublicDigitalProduct = {
+  id: string;
+  title: string;
+  description: string | null;
+  type: string;
+  priceCents: number;
+  licenseName: string;
+  cover: { imageUrl: string | null } | null;
+  preview: { audioUrl: string | null } | null;
+};
+
+type PublicServiceOffering = {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  priceCents: number;
+  deliveryDays: number;
+  revisionsIncluded: number;
+  includes: string[];
+};
+
+type StoreCartItem = {
+  beatId: string;
+  licenseId: string;
+  title: string;
+  licenseName: string;
+  priceCents: number;
+  deliveryFormat: string;
+  maxStreams: number | null;
+  maxDownloads: number | null;
+  maxVideos: number | null;
+  commercialUse: boolean;
+  exclusive: boolean;
+  requiresCredit: boolean;
+  terms: string | null;
+};
+
+export type PublicProducerStore = {
+  producer: {
+    id: string;
+    email: string;
+    username: string;
+    displayName: string;
+    storeName?: string | null;
+    bio?: string | null;
+    avatarUrl?: string | null;
+    socialLinks?: Record<string, string> | null;
+    paypalEmail?: string | null;
+    paymentMethods: { mercadopago: boolean; paypal: boolean };
+  };
+  beats: PublicBeat[];
+  bundles: PublicBundle[];
+};
+
+function socialIcon(label: string) {
+  const normalized = label.toLowerCase();
+  if (normalized.includes("youtube")) return <Youtube size={17} />;
+  if (normalized.includes("instagram")) return <Instagram size={17} />;
+  if (normalized.includes("twitter") || normalized === "x")
+    return <Twitter size={17} />;
+  return <Link2 size={17} />;
+}
+
+function formatPrice(cents: number): string {
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    maximumFractionDigits: 0,
+  }).format(cents / 100);
+}
+
+function formatBeatCount(
+  count: number,
+  translate: (key: string, fallback?: string) => string,
+): string {
+  return `${count} ${count === 1 ? translate("publishedBeat", "published beat") : translate("publishedBeats", "published beats")}`;
+}
+
+function formatLimit(value: number | null, unlimited: string): string {
+  return value === null ? unlimited : value.toLocaleString();
+}
+
+type BeatSort = "newest" | "oldest" | "likes" | "priceAsc" | "priceDesc";
+
+function beatStartingPrice(beat: PublicBeat): number {
+  const prices = beat.licenses
+    .filter((license) => license.enabled)
+    .map((license) => license.priceCents);
+  return prices.length > 0 ? Math.min(...prices) : Number.POSITIVE_INFINITY;
+}
+
+export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
+  const { language, t } = useLanguage();
+  const [activeBeat, setActiveBeat] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [likedBeats, setLikedBeats] = useState<string[]>([]);
+  const [producerFavorited, setProducerFavorited] = useState(false);
+  const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
+  const [searchTerm, setSearchTerm] = useState("");
+  const [genreFilter, setGenreFilter] = useState("");
+  const [moodFilter, setMoodFilter] = useState("");
+  const [keyFilter, setKeyFilter] = useState("");
+  const [minBpm, setMinBpm] = useState("");
+  const [maxBpm, setMaxBpm] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sort, setSort] = useState<BeatSort>("newest");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [cartItems, setCartItems] = useState<StoreCartItem[]>([]);
+  const [cartHydrated, setCartHydrated] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [extras, setExtras] = useState<{ products: PublicDigitalProduct[]; services: PublicServiceOffering[] }>({ products: [], services: [] });
+  const [selectedDigitalProduct, setSelectedDigitalProduct] = useState<PublicDigitalProduct | null>(null);
+  const initials = store.producer.displayName.slice(0, 1).toUpperCase();
+  const cartStorageKey = `mundo-sonoro:cart:${store.producer.username}`;
+
+  const filterOptions = useMemo(
+    () => ({
+      genres: Array.from(
+        new Set(
+          store.beats
+            .map((beat) => beat.genre)
+            .filter((value): value is string => Boolean(value)),
+        ),
+      ).sort((a, b) => a.localeCompare(b, language)),
+      moods: Array.from(
+        new Set(
+          store.beats
+            .map((beat) => beat.mood)
+            .filter((value): value is string => Boolean(value)),
+        ),
+      ).sort((a, b) => a.localeCompare(b, language)),
+      keys: Array.from(
+        new Set(
+          store.beats
+            .map((beat) => beat.musicalKey)
+            .filter((value): value is string => Boolean(value)),
+        ),
+      ).sort((a, b) => a.localeCompare(b, language)),
+    }),
+    [language, store.beats],
+  );
+
+  const filteredBeats = useMemo(() => {
+    const normalizedSearch = searchTerm.trim().toLocaleLowerCase(language);
+    const minBpmValue = Number(minBpm);
+    const maxBpmValue = Number(maxBpm);
+    const maxPriceValue = Number(maxPrice) * 100;
+    const matches = store.beats.filter((beat) => {
+      const searchable = [
+        beat.title,
+        beat.description ?? "",
+        beat.genre ?? "",
+        beat.mood ?? "",
+        beat.musicalKey ?? "",
+        ...beat.tags,
+      ]
+        .join(" ")
+        .toLocaleLowerCase(language);
+      const startingPrice = beatStartingPrice(beat);
+      return (
+        (!normalizedSearch || searchable.includes(normalizedSearch)) &&
+        (!genreFilter || beat.genre === genreFilter) &&
+        (!moodFilter || beat.mood === moodFilter) &&
+        (!keyFilter || beat.musicalKey === keyFilter) &&
+        (!minBpm || (beat.bpm !== null && beat.bpm >= minBpmValue)) &&
+        (!maxBpm || (beat.bpm !== null && beat.bpm <= maxBpmValue)) &&
+        (!maxPrice || startingPrice <= maxPriceValue)
+      );
+    });
+    return matches.sort((a, b) => {
+      if (sort === "oldest")
+        return (
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        );
+      if (sort === "likes")
+        return (
+          b.likeCount - a.likeCount ||
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      if (sort === "priceAsc")
+        return beatStartingPrice(a) - beatStartingPrice(b);
+      if (sort === "priceDesc")
+        return beatStartingPrice(b) - beatStartingPrice(a);
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [
+    genreFilter,
+    keyFilter,
+    language,
+    maxBpm,
+    maxPrice,
+    minBpm,
+    moodFilter,
+    searchTerm,
+    sort,
+    store.beats,
+  ]);
+
+  const activeFilterCount = [
+    genreFilter,
+    moodFilter,
+    keyFilter,
+    minBpm,
+    maxBpm,
+    maxPrice,
+    searchTerm,
+  ].filter(Boolean).length;
+  const clearFilters = () => {
+    setSearchTerm("");
+    setGenreFilter("");
+    setMoodFilter("");
+    setKeyFilter("");
+    setMinBpm("");
+    setMaxBpm("");
+    setMaxPrice("");
+    setSort("newest");
+  };
+
+  useEffect(() => {
+    setCartHydrated(false);
+    try {
+      setLikedBeats(
+        JSON.parse(
+          window.localStorage.getItem("mundo-sonoro:liked-beats") ?? "[]",
+        ),
+      );
+    } catch {
+      setLikedBeats([]);
+    }
+  }, []);
+  useEffect(() => {
+    window.localStorage.setItem(
+      "mundo-sonoro:liked-beats",
+      JSON.stringify(likedBeats),
+    );
+  }, [likedBeats]);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(cartStorageKey);
+      setCartItems(stored ? (JSON.parse(stored) as StoreCartItem[]) : []);
+    } catch {
+      setCartItems([]);
+    } finally {
+      setCartHydrated(true);
+    }
+  }, [cartStorageKey]);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+    window.localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
+  }, [cartHydrated, cartItems, cartStorageKey]);
+
+  useEffect(() => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
+    fetch(`${apiUrl}/public/producers/${encodeURIComponent(store.producer.username)}/extras`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => data && setExtras({ products: data.products ?? [], services: data.services ?? [] }))
+      .catch(() => undefined);
+  }, [store.producer.username]);
+
+  useEffect(() => () => audioRef.current?.pause(), []);
+
+  async function handleLike(beat: PublicBeat) {
+    try {
+      const result = await toggleBeatLike(beat.id);
+      setLikedBeats((current) =>
+        result.liked
+          ? [...new Set([...current, beat.id])]
+          : current.filter((id) => id !== beat.id),
+      );
+      setLikeCounts((current) => ({ ...current, [beat.id]: result.likeCount }));
+      void trackBeatEvent(beat.id, "FAVORITE", { liked: result.liked });
+    } catch {
+      toast.error(t("likeError", "Could not update the like."));
+    }
+  }
+
+  async function handleProducerFavorite() {
+    try {
+      const result = await toggleProducerFavorite(store.producer.username);
+      setProducerFavorited(result.favorited);
+      toast.success(result.favorited ? "Productor guardado en favoritos." : "Productor quitado de favoritos.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Iniciá sesión para guardar productores favoritos.");
+    }
+  }
+
+  function addToCart(beat: PublicBeat, license: PublicLicense) {
+    setCartItems((current) => [
+      ...current.filter((item) => item.beatId !== beat.id),
+      {
+        beatId: beat.id,
+        licenseId: license.id,
+        title: beat.title,
+        licenseName: license.name,
+        priceCents: license.priceCents,
+        deliveryFormat: license.deliveryFormat,
+        maxStreams: license.maxStreams,
+        maxDownloads: license.maxDownloads,
+        maxVideos: license.maxVideos,
+        commercialUse: license.commercialUse,
+        exclusive: license.exclusive,
+        requiresCredit: license.requiresCredit ?? true,
+        terms: license.terms ?? null,
+      },
+    ]);
+    void trackBeatEvent(beat.id, "ADD_TO_CART", { licenseId: license.id });
+    toast.success(`${beat.title} agregado al carrito.`);
+  }
+
+  function removeFromCart(beatId: string) {
+    setCartItems((current) => current.filter((item) => item.beatId !== beatId));
+  }
+
+  async function handleShare(beat: PublicBeat) {
+    const url = `${window.location.origin}/${store.producer.username}#beat-${beat.id}`;
+    const canShare = typeof navigator.share === "function";
+    try {
+      if (canShare)
+        await navigator.share({
+          title: beat.title,
+          text: `Escuchá ${beat.title} de ${store.producer.displayName}`,
+          url,
+        });
+      else await navigator.clipboard.writeText(url);
+      toast.success(
+        canShare
+          ? t("beatShared", "Beat shared.")
+          : t("linkCopied", "Link copied."),
+      );
+      void trackBeatEvent(beat.id, "SHARE");
+    } catch {
+      // El usuario puede cancelar el diálogo nativo.
+    }
+  }
+
+  function togglePlay(beat: PublicBeat) {
+    if (activeBeat === beat.id) {
+      audioRef.current?.pause();
+      setActiveBeat(null);
+      return;
+    }
+    audioRef.current?.pause();
+    const audio = new Audio(beat.audio.audioUrl);
+    audio.onended = () => setActiveBeat(null);
+    audioRef.current = audio;
+    void audio.play().catch(() => setActiveBeat(null));
+    setActiveBeat(beat.id);
+    void trackBeatEvent(beat.id, "PLAY");
+  }
+
+  useEffect(() => {
+    const publicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY;
+    if (publicKey) {
+      try {
+        initMercadoPago(publicKey, { locale: mercadoPagoLocale(language) });
+      } catch {
+        toast.error(t("checkoutInitError"));
+      }
+    }
+  }, [language, t]);
+
+  return (
+    <main className="min-h-screen overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]">
+      <div className="pointer-events-none fixed inset-0 opacity-60 [background-image:linear-gradient(rgba(244,243,236,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(244,243,236,.035)_1px,transparent_1px)] [background-size:48px_48px]" />
+      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
+        <Link
+          href="/"
+          className="flex items-center gap-3 text-white transition hover:text-[#d8fa6d]"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#d8fa6d] text-[#0b0d0b]">
+            <Disc3 size={19} strokeWidth={2.6} />
+          </span>
+          <span className="text-sm font-black uppercase tracking-[0.22em]">
+            Mundo Sonoro
+          </span>
+        </Link>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="relative flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-bold text-white/75 transition hover:border-[#d8fa6d] hover:text-[#d8fa6d]"
+            aria-label={`Carrito (${cartItems.length})`}
+          >
+            <ShoppingCart size={15} />
+            <span className="hidden sm:inline">Carrito</span>
+            {cartItems.length > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d8fa6d] px-1 text-[10px] font-black text-[#0b0d0b]">
+                {cartItems.length}
+              </span>
+            )}
+          </button>
+          <LanguageSwitcher dark />
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45 transition hover:text-white"
+          >
+            <ArrowLeft size={15} /> {t("backHome")}
+          </Link>
+        </div>
+      </header>
+
+      <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 pt-14 lg:px-10 lg:pb-28 lg:pt-20">
+        <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="flex items-end gap-5">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[1.75rem] bg-[#d8fa6d] text-5xl font-black text-[#0b0d0b] shadow-[0_0_80px_rgba(216,250,109,.16)] sm:h-32 sm:w-32 sm:text-6xl">
+              {store.producer.avatarUrl ? (
+                <Image
+                  src={store.producer.avatarUrl}
+                  alt={`Avatar de ${store.producer.displayName}`}
+                  width={128}
+                  height={128}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                initials
+              )}
+            </div>
+            <div>
+              <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#d8fa6d]">
+                <Sparkles size={13} /> {t("producerProfile")}
+              </p>
+              <h1 className="text-5xl font-black leading-none tracking-[-0.07em] text-white sm:text-7xl">
+                {store.producer.storeName || store.producer.displayName}
+              </h1>
+              <p className="mt-3 text-sm text-white/40">
+                @{store.producer.username}
+              </p>
+              {store.producer.bio && (
+                <p className="mt-4 max-w-2xl text-sm leading-6 text-white/55">
+                  {store.producer.bio}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex gap-8 border-l border-white/10 pl-6 text-sm text-white/55">
+            <div>
+              <p className="text-2xl font-bold text-white">
+                {store.beats.length}
+              </p>
+              <p className="mt-1 text-xs uppercase tracking-[0.16em]">
+                {store.beats.length === 1 ? "Beat" : "Beats"}
+              </p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-white">
+                {store.beats.reduce(
+                  (total, beat) => total + beat.licenses.length,
+                  0,
+                )}
+              </p>
+              <p className="mt-1 text-xs uppercase tracking-[0.16em]">
+                Licencias
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-white/10 py-5">
+          <p className="text-sm text-white/50">
+            Escuchá la selección de {store.producer.displayName} y elegí cómo
+            querés licenciar cada sonido.
+          </p>
+          <div className="flex items-center gap-4 text-white/35">
+            {Object.entries(store.producer.socialLinks ?? {}).map(
+              ([label, url]) => (
+                <a
+                  key={`${label}-${url}`}
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className="transition hover:text-[#d8fa6d]"
+                >
+                  {socialIcon(label)}
+                </a>
+              ),
+            )}
+            {store.producer.email && (
+              <a
+                href={`mailto:${store.producer.email}?subject=${encodeURIComponent(`Consulta sobre ${store.producer.storeName || store.producer.displayName}`)}`}
+                className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] transition hover:text-[#d8fa6d]"
+              >
+                <Mail size={15} /> {t("contact")}
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleProducerFavorite()}
+              className={`flex items-center gap-2 text-xs uppercase tracking-[0.16em] transition ${producerFavorited ? "text-[#d8fa6d]" : "hover:text-[#d8fa6d]"}`}
+            >
+              <Heart size={15} fill={producerFavorited ? "currentColor" : "none"} />
+              {producerFavorited ? "Productor favorito" : "Guardar productor"}
+            </button>
+            <span className="text-xs uppercase tracking-[0.16em]">
+              {formatBeatCount(store.beats.length, t)}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff846c]">
+              {t("catalog")}
+            </p>
+            <h2 className="text-3xl font-black tracking-[-0.05em] text-white sm:text-5xl">
+              {t("availableBeats")}
+            </h2>
+          </div>
+          <div className="hidden items-center gap-2 text-xs uppercase tracking-[0.16em] text-white/35 sm:flex">
+            <Headphones size={16} /> {t("fullPreview")}
+          </div>
+        </div>
+        <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.035] p-3 sm:p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3 text-white/45">
+              <Search size={18} />
+              <span className="sr-only">{t("searchStoreBeats")}</span>
+              <input
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+                placeholder={t("searchStoreBeats")}
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((current) => !current)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-xs font-bold text-white/70 transition hover:border-white/25 hover:text-white sm:hidden"
+            >
+              <SlidersHorizontal size={16} /> {t("filters")}
+              {activeFilterCount > 0 && (
+                <span className="rounded-full bg-[#d8fa6d] px-2 py-0.5 text-[#0b0d0b]">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+          <div
+            className={`${filtersOpen ? "grid" : "hidden"} mt-3 gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8`}
+          >
+            <label className="text-xs font-semibold text-white/55">
+              {t("genre")}
+              <select
+                value={genreFilter}
+                onChange={(event) => setGenreFilter(event.target.value)}
+                className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-[#151b16] px-3 text-sm font-normal text-white outline-none focus:border-[#d8fa6d]"
+              >
+                <option value="">{t("allGenres")}</option>
+                {filterOptions.genres.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs font-semibold text-white/55">
+              {t("mood")}
+              <select
+                value={moodFilter}
+                onChange={(event) => setMoodFilter(event.target.value)}
+                className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-[#151b16] px-3 text-sm font-normal text-white outline-none focus:border-[#d8fa6d]"
+              >
+                <option value="">{t("allMoods")}</option>
+                {filterOptions.moods.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs font-semibold text-white/55">
+              {t("musicalKey")}
+              <select
+                value={keyFilter}
+                onChange={(event) => setKeyFilter(event.target.value)}
+                className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-[#151b16] px-3 text-sm font-normal text-white outline-none focus:border-[#d8fa6d]"
+              >
+                <option value="">{t("allKeys")}</option>
+                {filterOptions.keys.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs font-semibold text-white/55">
+              {t("minBpm")}
+              <input
+                type="number"
+                min="1"
+                max="300"
+                value={minBpm}
+                onChange={(event) => setMinBpm(event.target.value)}
+                placeholder="80"
+                className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-[#151b16] px-3 text-sm font-normal text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
+              />
+            </label>
+            <label className="text-xs font-semibold text-white/55">
+              {t("maxBpm")}
+              <input
+                type="number"
+                min="1"
+                max="300"
+                value={maxBpm}
+                onChange={(event) => setMaxBpm(event.target.value)}
+                placeholder="180"
+                className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-[#151b16] px-3 text-sm font-normal text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
+              />
+            </label>
+            <label className="text-xs font-semibold text-white/55">
+              {t("maxPrice")}
+              <input
+                type="number"
+                min="0"
+                value={maxPrice}
+                onChange={(event) => setMaxPrice(event.target.value)}
+                placeholder="10000"
+                className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-[#151b16] px-3 text-sm font-normal text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
+              />
+            </label>
+            <label className="text-xs font-semibold text-white/55 xl:col-span-2">
+              {t("sortBy")}
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as BeatSort)}
+                className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-[#151b16] px-3 text-sm font-normal text-white outline-none focus:border-[#d8fa6d]"
+              >
+                <option value="newest">{t("newest")}</option>
+                <option value="oldest">{t("oldest")}</option>
+                <option value="likes">{t("mostLiked")}</option>
+                <option value="priceAsc">{t("lowestPrice")}</option>
+                <option value="priceDesc">{t("highestPrice")}</option>
+              </select>
+            </label>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-white/45">
+            <span>
+              {filteredBeats.length} {t("results")}
+            </span>
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex items-center gap-2 font-bold text-[#d8fa6d] hover:text-white"
+              >
+                <RotateCcw size={14} /> {t("clearFilters")}
+              </button>
+            )}
+          </div>
+        </div>
+        {store.bundles.length > 0 && (
+          <div className="mb-10 grid gap-5 md:grid-cols-2">
+            {store.bundles.map((bundle) => (
+              <BundleCard
+                key={bundle.id}
+                bundle={bundle}
+                contactEmail={store.producer.email}
+                paypalEmail={store.producer.paypalEmail}
+                paymentMethods={store.producer.paymentMethods}
+              />
+            ))}
+          </div>
+        )}
+        {store.beats.length === 0 ? (
+          <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] px-6 py-20 text-center">
+            <Music2 className="mx-auto text-white/25" size={36} />
+            <p className="mt-4 text-lg font-semibold text-white/70">
+              Este productor todavía no publicó beats.
+            </p>
+            <p className="mt-2 text-sm text-white/35">
+              Volvé pronto para descubrir nuevos sonidos.
+            </p>
+          </div>
+        ) : filteredBeats.length === 0 ? (
+          <div className="rounded-[1.75rem] border border-dashed border-white/15 bg-white/[0.03] px-6 py-20 text-center">
+            <Search className="mx-auto text-white/25" size={36} />
+            <p className="mt-4 text-lg font-semibold text-white/70">
+              {t("noFilteredBeats")}
+            </p>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-5 rounded-full bg-[#d8fa6d] px-5 py-2.5 text-sm font-bold text-[#0b0d0b]"
+            >
+              {t("clearFilters")}
+            </button>
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {filteredBeats.map((beat) => (
+              <PublicBeatCard
+                key={beat.id}
+                beat={{
+                  ...beat,
+                  likeCount: likeCounts[beat.id] ?? beat.likeCount,
+                }}
+                active={activeBeat === beat.id}
+                liked={likedBeats.includes(beat.id)}
+                onLike={() => void handleLike(beat)}
+                onShare={() => void handleShare(beat)}
+                onPlay={() => togglePlay(beat)}
+                producerAvatarUrl={store.producer.avatarUrl ?? null}
+                contactEmail={store.producer.email}
+                paypalEmail={store.producer.paypalEmail}
+                paymentMethods={store.producer.paymentMethods}
+                onAddToCart={(license) => addToCart(beat, license)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {(extras.products.length > 0 || extras.services.length > 0) && (
+        <section className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
+          <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+            {extras.products.length > 0 && (
+              <div>
+                <div className="mb-6 flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d8fa6d] text-[#0b0d0b]"><Package size={19} /></span>
+                  <div><h2 className="text-2xl font-black text-white">Sound kits</h2><p className="text-xs text-white/40">Paquetes de sonidos de {store.producer.displayName}.</p></div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {extras.products.map((product) => (
+                    <article key={product.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045]">
+                      <div className="relative aspect-[1.6] bg-gradient-to-br from-[#d8fa6d] via-[#718c35] to-[#1b2924]">
+                        {product.cover?.imageUrl && <Image src={product.cover.imageUrl} alt={`Portada de ${product.title}`} fill unoptimized className="object-cover opacity-75" />}
+                        <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur">{product.type.replaceAll("_", " ")}</span>
+                      </div>
+                      <div className="p-4">
+                        <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-white">{product.title}</h3><span className="text-sm font-bold text-[#d8fa6d]">{formatPrice(product.priceCents)}</span></div>
+                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/45">{product.description ?? product.licenseName}</p>
+                        {product.preview?.audioUrl && <audio className="mt-3 h-8 w-full" controls preload="none" src={product.preview.audioUrl}>Tu navegador no soporta audio.</audio>}
+                        <button type="button" onClick={() => setSelectedDigitalProduct(product)} className="mt-4 w-full rounded-full bg-[#d8fa6d] px-4 py-2.5 text-xs font-bold text-[#0b0d0b]">Comprar kit</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+            {extras.services.length > 0 && (
+              <div>
+                <div className="mb-6 flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff846c] text-[#0b0d0b]"><BriefcaseBusiness size={19} /></span>
+                  <div><h2 className="text-2xl font-black text-white">Servicios</h2><p className="text-xs text-white/40">Trabajemos una idea juntos.</p></div>
+                </div>
+                <div className="space-y-3">
+                  {extras.services.map((service) => (
+                    <article key={service.id} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
+                      <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white">{service.title}</h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[#ff846c]">Desde {formatPrice(service.priceCents)}</span></div>
+                      <p className="mt-3 text-sm leading-6 text-white/45">{service.description}</p>
+                      <p className="mt-3 text-xs text-white/40">Entrega en {service.deliveryDays} días · {service.revisionsIncluded} revisión{service.revisionsIncluded === 1 ? "" : "es"}</p>
+                      <button type="button" className="mt-4 w-full rounded-full border border-[#ff846c]/50 px-4 py-2.5 text-xs font-bold text-[#ffb2a3]">Solicitar servicio</button>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      <footer className="relative z-10 border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-8 lg:px-10">
+          <Link href="/" className="flex items-center gap-3">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#d8fa6d] text-[#0b0d0b]">
+              <Music2 size={17} />
+            </span>
+            <span className="text-xs font-black uppercase tracking-[0.2em] text-white">
+              Mundo Sonoro
+            </span>
+          </Link>
+          <Link
+            href="/"
+            className="text-xs font-bold uppercase tracking-[0.16em] text-white/35 transition hover:text-white"
+          >
+            {t("createStore")}
+          </Link>
+        </div>
+      </footer>
+      {cartOpen && (
+        <CartModal
+          items={cartItems}
+          contactEmail={store.producer.email}
+          paypalEmail={store.producer.paypalEmail}
+          paymentMethods={store.producer.paymentMethods}
+          onRemove={removeFromCart}
+          onClose={() => setCartOpen(false)}
+        />
+      )}
+      {selectedDigitalProduct && (
+        <CheckoutModal
+          digitalProduct={selectedDigitalProduct}
+          contactEmail={store.producer.email}
+          paypalEmail={store.producer.paypalEmail}
+          paymentMethods={store.producer.paymentMethods}
+          onClose={() => setSelectedDigitalProduct(null)}
+        />
+      )}
+    </main>
+  );
+}
+
+function BundleCard({
+  bundle,
+  contactEmail,
+  paypalEmail,
+  paymentMethods,
+}: {
+  bundle: PublicBundle;
+  contactEmail: string;
+  paypalEmail?: string | null;
+  paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
+}) {
+  const { t } = useLanguage();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  return (
+    <>
+      <article className="rounded-[1.75rem] border border-[#d8fa6d]/25 bg-[#d8fa6d]/[0.07] p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">
+              {t("producerBundle")}
+            </p>
+            <h3 className="mt-2 text-2xl font-black text-white">
+              {bundle.name}
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-white/55">
+              {bundle.description ||
+                `${bundle.items.length} ${t("beats") || "beats"} ${t("withLicense", "with license")} ${bundle.licenseType.toLowerCase()}.`}
+            </p>
+          </div>
+          <div className="shrink-0 text-right">
+            <p className="text-2xl font-black text-[#d8fa6d]">
+              {formatPrice(bundle.priceCents)}
+            </p>
+            <p className="text-[10px] uppercase tracking-widest text-white/35">
+              {t("fixedPrice")}
+            </p>
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {bundle.items.map((item) => (
+            <span
+              key={item.beatId}
+              className="rounded-full bg-white/[0.08] px-3 py-1.5 text-xs text-white/70"
+            >
+              {item.title}
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setCheckoutOpen(true)}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white"
+        >
+          <ShoppingBag size={16} /> {t("buyBundle")}
+        </button>
+      </article>
+      {checkoutOpen && (
+        <CheckoutModal
+          bundle={bundle}
+          contactEmail={contactEmail}
+          paypalEmail={paypalEmail}
+          paymentMethods={paymentMethods}
+          onClose={() => setCheckoutOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+function PublicBeatCard({
+  beat,
+  active,
+  liked,
+  onLike,
+  onShare,
+  onPlay,
+  producerAvatarUrl,
+  contactEmail,
+  paypalEmail,
+  paymentMethods,
+  onAddToCart,
+}: {
+  beat: PublicBeat;
+  active: boolean;
+  liked: boolean;
+  onLike: () => void;
+  onShare: () => void;
+  onPlay: () => void;
+  producerAvatarUrl: string | null;
+  contactEmail: string;
+  paypalEmail?: string | null;
+  paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
+  onAddToCart: (license: PublicLicense) => void;
+}) {
+  const firstLicense = beat.licenses[0];
+  const [showLicenses, setShowLicenses] = useState(false);
+  const [freeDownloadOpen, setFreeDownloadOpen] = useState(false);
+  return (
+    <article className="group overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045] transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]">
+      <div className="relative aspect-[1.25] overflow-hidden bg-[#202820]">
+        {beat.cover ? (
+          <Image
+            src={beat.cover.imageUrl}
+            alt={`Portada de ${beat.title}`}
+            fill
+            unoptimized
+            className="object-cover transition duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#d8fa6d,transparent_25%),linear-gradient(135deg,#2f4426,#121713_65%,#ff846c)]" />
+        )}
+        <div className="absolute inset-0 bg-black/20" />
+        <span className="absolute left-4 top-4 rounded-full bg-black/30 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur">
+          {beat.genre ?? "Beat"}
+        </span>
+        <div className="absolute right-4 top-4 flex gap-2">
+          <button
+            type="button"
+            aria-label={`${liked ? "Quitar like" : "Dar like"} a ${beat.title}`}
+            onClick={onLike}
+            className={`flex h-9 w-9 items-center justify-center rounded-full backdrop-blur transition ${liked ? "bg-[#d8fa6d] text-[#0b0d0b]" : "bg-black/30 text-white hover:bg-white hover:text-[#0b0d0b]"}`}
+          >
+            <Heart size={16} fill={liked ? "currentColor" : "none"} />
+          </button>
+          <button
+            type="button"
+            aria-label={`Compartir ${beat.title}`}
+            onClick={onShare}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur transition hover:bg-white hover:text-[#0b0d0b]"
+          >
+            <Share2 size={16} />
+          </button>
+        </div>
+        <button
+          aria-label={`${active ? "Pausar" : "Reproducir"} ${beat.title}`}
+          onClick={onPlay}
+          className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b] shadow-xl transition hover:scale-105"
+        >
+          {active ? (
+            <span className="text-xs font-black">||</span>
+          ) : (
+            <Play size={18} fill="currentColor" className="ml-0.5" />
+          )}
+        </button>
+        <div className="absolute bottom-5 left-20 right-4">
+          <div className="flex h-7 items-center gap-[3px]" aria-hidden="true">
+            {[
+              18, 34, 24, 48, 38, 62, 30, 52, 22, 44, 66, 28, 46, 36, 58, 26,
+              44, 20, 36, 54, 29, 42,
+            ].map((height, index) => (
+              <span
+                className="block w-[3px] rounded-full bg-white/80"
+                style={{
+                  height: `${Math.max(8, height * 0.55)}%`,
+                  opacity: active ? 1 : 0.75,
+                }}
+                key={`${height}-${index}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="truncate text-xl font-bold tracking-[-0.03em] text-white">
+              {beat.title}
+            </h3>
+            <div className="mt-2 flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-white/35">
+              {producerAvatarUrl ? (
+                <Image
+                  src={producerAvatarUrl}
+                  alt=""
+                  width={20}
+                  height={20}
+                  unoptimized
+                  className="h-5 w-5 rounded-full object-cover"
+                />
+              ) : (
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-[10px]">
+                  {contactEmail.slice(0, 1).toUpperCase()}
+                </span>
+              )}
+              <span>
+                {beat.bpm ? `${beat.bpm} BPM` : "Instrumental"}
+                {beat.musicalKey ? ` · ${beat.musicalKey}` : ""}
+                {beat.mood ? ` · ${beat.mood}` : ""}
+              </span>
+            </div>
+          </div>
+          {firstLicense && (
+            <div className="shrink-0 text-right">
+              <p className="text-lg font-semibold text-[#d8fa6d]">
+                Desde {formatPrice(firstLicense.priceCents)}
+              </p>
+              <p className="mt-1 text-[10px] uppercase tracking-widest text-white/35">
+                {firstLicense.name}
+              </p>
+            </div>
+          )}
+        </div>
+        {beat.tags.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {beat.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] text-white/50"
+              >
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
+        <audio
+          className="mt-5 h-9 w-full"
+          controls
+          preload="none"
+          src={beat.audio.audioUrl}
+        >
+          Tu navegador no soporta reproducción de audio.
+        </audio>
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+          <span className="flex items-center gap-2 text-xs text-white/45">
+            <Heart size={14} fill={liked ? "currentColor" : "none"} />{" "}
+            {beat.likeCount} likes · <ShoppingBag size={14} />{" "}
+            {beat.licenses.length}{" "}
+            {beat.licenses.length === 1
+              ? "licencia disponible"
+              : "licencias disponibles"}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowLicenses((current) => !current)}
+            className="text-xs font-bold uppercase tracking-[0.14em] text-[#d8fa6d] transition hover:text-white"
+          >
+            {showLicenses ? "Ocultar" : "Ver licencias"}
+          </button>
+        </div>
+        {beat.freeDownloadEnabled && (
+          <button
+            type="button"
+            onClick={() => setFreeDownloadOpen(true)}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#d8fa6d]/40 px-4 py-3 text-xs font-bold text-[#d8fa6d] transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b]"
+          >
+            <Download size={15} />
+            {beat.freeDownloadMode === "COMMERCIAL"
+              ? "Licencia comercial gratis"
+              : "Descargar para practicar"}
+          </button>
+        )}
+        {showLicenses && (
+          <div className="mt-4 space-y-2">
+            {beat.licenses.map((license) => (
+              <LicenseOption
+                key={license.id}
+                beat={beat}
+                license={license}
+                contactEmail={contactEmail}
+                paypalEmail={paypalEmail}
+                paymentMethods={paymentMethods}
+                onAddToCart={onAddToCart}
+              />
+            ))}
+          </div>
+        )}
+        {freeDownloadOpen && (
+          <FreeDownloadModal
+            beat={beat}
+            onClose={() => setFreeDownloadOpen(false)}
+          />
+        )}
+      </div>
+    </article>
+  );
+}
+
+function LicenseOption({
+  beat,
+  license,
+  contactEmail,
+  paypalEmail,
+  paymentMethods,
+  onAddToCart,
+}: {
+  beat: PublicBeat;
+  license: PublicLicense;
+  contactEmail: string;
+  paypalEmail?: string | null;
+  paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
+  onAddToCart: (license: PublicLicense) => void;
+}) {
+  const { t } = useLanguage();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [offerOpen, setOfferOpen] = useState(false);
+  return (
+    <>
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.05] px-3 py-2 text-xs">
+        <span className="min-w-0 text-white/65">
+          {license.name}{" "}
+          {license.exclusive && (
+            <span className="ml-2 rounded-full bg-[#ff846c]/20 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#ffb2a3]">
+              {t("exclusive")}
+            </span>
+          )}
+          <span className="ml-2 text-white/30">{license.deliveryFormat}</span>
+        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="font-semibold text-[#d8fa6d]">
+            {formatPrice(license.priceCents)}
+          </span>
+          <button
+            type="button"
+            onClick={() => onAddToCart(license)}
+            className="rounded-full border border-[#d8fa6d]/50 px-3 py-1.5 font-bold text-[#d8fa6d] transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b]"
+          >
+            Agregar
+          </button>
+          <button
+            type="button"
+            onClick={() => setCheckoutOpen(true)}
+            className="rounded-full bg-[#d8fa6d] px-3 py-1.5 font-bold text-[#0b0d0b] transition hover:bg-white"
+          >
+            {t("buy")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOfferOpen(true)}
+            className="rounded-full border border-white/20 px-3 py-1.5 font-bold text-white/70 transition hover:border-[#d8fa6d] hover:text-[#d8fa6d]"
+          >
+            <MessageCircle className="mr-1 inline" size={13} />
+            Hacer oferta
+          </button>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 px-3 pt-2 text-[11px] text-white/45 sm:grid-cols-4">
+        <span>
+          {t("streams")}:{" "}
+          <strong className="text-white/70">
+            {formatLimit(license.maxStreams, t("unlimited"))}
+          </strong>
+        </span>
+        <span>
+          {t("copies")}:{" "}
+          <strong className="text-white/70">
+            {formatLimit(license.maxDownloads, t("unlimited"))}
+          </strong>
+        </span>
+        <span>
+          {t("videos")}:{" "}
+          <strong className="text-white/70">
+            {formatLimit(license.maxVideos, t("unlimited"))}
+          </strong>
+        </span>
+        <span>
+          {license.commercialUse ? t("commercialUse") : t("nonCommercialUse")}
+        </span>
+      </div>
+      {(license.terms || license.requiresCredit) && (
+        <div className="mt-3 px-3 text-[11px] text-white/45">
+          {license.requiresCredit && <p className="text-[#d8fa6d]">Requiere acreditar al productor.</p>}
+          {license.terms && <details className="mt-2"><summary className="cursor-pointer text-white/60 hover:text-white">Ver condiciones</summary><p className="mt-2 whitespace-pre-wrap leading-5">{license.terms}</p></details>}
+        </div>
+      )}
+      {checkoutOpen && (
+        <CheckoutModal
+          beat={beat}
+          license={license}
+          contactEmail={contactEmail}
+          paypalEmail={paypalEmail}
+          paymentMethods={paymentMethods}
+          onClose={() => setCheckoutOpen(false)}
+        />
+      )}
+      {offerOpen && <OfferModal beat={beat} license={license} onClose={() => setOfferOpen(false)} />}
+    </>
+  );
+}
+
+function OfferModal({
+  beat,
+  license,
+  onClose,
+}: {
+  beat: PublicBeat;
+  license: PublicLicense;
+  onClose: () => void;
+}) {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [amount, setAmount] = useState(String(Math.max(1, Math.round(license.priceCents / 100))));
+  const [message, setMessage] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
+  const backofficeUrl = process.env.NEXT_PUBLIC_BACKOFFICE_URL || "http://localhost:5173";
+
+  useEffect(() => {
+    fetch(`${apiUrl}/auth/me`, { credentials: "include" })
+      .then((response) => setAuthenticated(response.ok))
+      .catch(() => setAuthenticated(false))
+      .finally(() => setAuthChecked(true));
+  }, [apiUrl]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    try {
+      const response = await fetch(`${apiUrl}/offers`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          beatId: beat.id,
+          licenseId: license.id,
+          amountCents: Math.round(Number(amount) * 100),
+          ...(message.trim() ? { message: message.trim() } : {}),
+          ...(expiresAt ? { expiresAt: new Date(expiresAt).toISOString() } : {}),
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data?.message || "No se pudo enviar la oferta.");
+      setSent(true);
+      toast.success("Oferta enviada al productor.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo enviar la oferta.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`Oferta para ${beat.title}`}>
+    <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#151b16] p-6 text-white shadow-2xl sm:p-8">
+      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">Negociación privada</p><h3 className="mt-2 text-2xl font-black">Hacer una oferta</h3><p className="mt-2 text-sm text-white/50">{beat.title} · {license.name}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white" aria-label="Cerrar"><X size={20} /></button></div>
+      {!authChecked ? <div className="py-12 text-center text-sm text-white/55"><Loader2 className="mx-auto mb-3 animate-spin" size={20} />Verificando sesión…</div> : !authenticated ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-5"><p className="font-bold">Necesitás iniciar sesión</p><p className="mt-2 text-sm leading-6 text-white/55">Las ofertas y conversaciones quedan asociadas a tu cuenta.</p><Link href="/login" className="mt-4 inline-flex rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">Iniciar sesión</Link></div> : sent ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-6 text-center"><CheckCircle2 className="mx-auto text-[#d8fa6d]" size={38} /><h4 className="mt-3 text-xl font-bold">Oferta enviada</h4><p className="mt-2 text-sm leading-6 text-white/55">Podés seguir la conversación desde el módulo Ofertas del backoffice.</p><div className="mt-5 flex flex-wrap justify-center gap-2"><Link href={backofficeUrl + "/offers"} className="rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">Ver negociación</Link><button type="button" onClick={onClose} className="rounded-full border border-white/20 px-4 py-2.5 text-sm font-bold text-white">Cerrar</button></div></div> : <form onSubmit={submit} className="mt-7 space-y-5"><div className="rounded-xl bg-white/[0.05] p-4 text-sm text-white/65">Precio publicado: <strong className="text-white">{formatPrice(license.priceCents)}</strong></div><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">Tu oferta en ARS</span><input required min="1" step="1" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">Mensaje <span className="font-normal text-white/35">(opcional)</span></span><textarea maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Contale al productor qué necesitás…" className="min-h-24 w-full resize-y rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">Vence el <span className="font-normal text-white/35">(opcional, máximo 30 días)</span></span><input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]" /></label><button type="submit" disabled={submitting} className="flex w-full items-center justify-center rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] disabled:opacity-60">{submitting ? "Enviando…" : "Enviar oferta"}</button></form>}
+    </div>
+  </div>, document.body);
+}
+
+function FreeDownloadModal({
+  beat,
+  onClose,
+}: {
+  beat: PublicBeat;
+  onClose: () => void;
+}) {
+  const { t } = useLanguage();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const isCommercial = beat.freeDownloadMode === "COMMERCIAL";
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    try {
+      const result = await requestFreeDownload(beat.id, name, email);
+      setMessage(result.message);
+      if (result.downloadUrl) window.location.href = result.downloadUrl;
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t("downloadError", "Could not prepare the download."),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${t("beatDownloadAria")} ${beat.title}`}
+    >
+      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">
+              {isCommercial
+                ? t("freeCommercialLicense")
+                : t("freePracticeDownload")}
+            </p>
+            <h3 className="mt-2 text-2xl font-black text-white">
+              {beat.title}
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-white/50">
+              {isCommercial
+                ? t("freeCommercialDownloadHint")
+                : t("freePracticeDownloadHint")}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white"
+            aria-label={t("close")}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-xs leading-5 text-white/60">
+          {isCommercial && beat.freeDownloadLicense ? (
+            <>
+              <p className="font-bold text-[#d8fa6d]">{t("rightsIncluded")}</p>
+              <p className="mt-1">
+                {t("commercialUse")} {t("nonExclusiveUse").toLowerCase()} ·{" "}
+                {t("streams")}:{" "}
+                {formatLimit(
+                  beat.freeDownloadLicense.maxStreams,
+                  t("unlimited"),
+                )}{" "}
+                · {t("copies")}:{" "}
+                {formatLimit(
+                  beat.freeDownloadLicense.maxDownloads,
+                  t("unlimited"),
+                )}{" "}
+                · {t("videos")}:{" "}
+                {formatLimit(
+                  beat.freeDownloadLicense.maxVideos,
+                  t("unlimited"),
+                )}
+                .
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-bold text-[#ffb2a3]">{t("personalUse")}</p>
+              <p className="mt-1">{t("personalUseFullHint")}</p>
+            </>
+          )}
+        </div>
+        {message ? (
+          <div className="mt-6 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-5 text-sm leading-6 text-white/70">
+            {message}
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-4 block rounded-full bg-[#d8fa6d] px-4 py-2 font-bold text-[#0b0d0b]"
+            >
+              {t("close")}
+            </button>
+          </div>
+        ) : (
+          <form className="mt-6 space-y-4" onSubmit={submit}>
+            <label
+              className="block text-sm font-semibold text-white/70"
+              htmlFor="free-download-name"
+            >
+              {t("name")}
+              <input
+                id="free-download-name"
+                required
+                maxLength={120}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 font-normal text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
+                placeholder={t("displayNamePlaceholder")}
+              />
+            </label>
+            <label
+              className="block text-sm font-semibold text-white/70"
+              htmlFor="free-download-email"
+            >
+              Email
+              <input
+                id="free-download-email"
+                required
+                type="email"
+                maxLength={320}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 font-normal text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
+                placeholder="you@email.com"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] disabled:opacity-60"
+            >
+              {submitting ? (
+                <Loader2 className="animate-spin" size={16} />
+              ) : (
+                <Download size={16} />
+              )}{" "}
+              {submitting ? t("prepare") : t("download")}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function CartModal({
+  items,
+  contactEmail,
+  paypalEmail,
+  paymentMethods,
+  onRemove,
+  onClose,
+}: {
+  items: StoreCartItem[];
+  contactEmail: string;
+  paypalEmail?: string | null;
+  paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
+  onRemove: (beatId: string) => void;
+  onClose: () => void;
+}) {
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const totalCents = items.reduce((sum, item) => sum + item.priceCents, 0);
+
+  return (
+    <>
+      {createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Carrito">
+      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">Compra segura</p>
+            <h3 className="mt-2 text-3xl font-black text-white">Tu carrito</h3>
+            <p className="mt-2 text-sm text-white/45">Podés cambiar la licencia de un beat desde el listado antes de continuar.</p>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 transition hover:bg-white/10 hover:text-white" aria-label="Cerrar">
+            <X size={20} />
+          </button>
+        </div>
+        {items.length === 0 ? (
+          <div className="mt-8 rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-white/50">Tu carrito está vacío.</div>
+        ) : (
+          <>
+            <div className="mt-6 space-y-3">
+              {items.map((item) => (
+                <div key={`${item.beatId}-${item.licenseId}`} className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-white">{item.title}</p>
+                    <p className="mt-1 text-xs text-white/45">{item.licenseName} · {item.deliveryFormat}{item.exclusive ? " · Exclusiva" : ""}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className="font-bold text-[#d8fa6d]">{formatPrice(item.priceCents)}</span>
+                    <button type="button" onClick={() => onRemove(item.beatId)} className="rounded-full p-2 text-white/40 hover:bg-white/10 hover:text-[#ffb2a3]" aria-label={`Quitar ${item.title}`}>
+                      <X size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
+              <span className="text-sm text-white/50">Subtotal</span>
+              <span className="text-2xl font-black text-white">{formatPrice(totalCents)}</span>
+            </div>
+            <button type="button" onClick={() => setCheckoutOpen(true)} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">
+              <ShoppingCart size={16} /> Continuar al pago
+            </button>
+          </>
+        )}
+      </div>
+    </div>,
+    document.body,
+      )}
+      {checkoutOpen && items.length > 0 && (
+        <CheckoutModal
+          cartItems={items}
+          contactEmail={contactEmail}
+          paypalEmail={paypalEmail}
+          paymentMethods={paymentMethods}
+          onClose={() => {
+            setCheckoutOpen(false);
+            onClose();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function CheckoutModal({
+  beat,
+  license,
+  bundle,
+  cartItems,
+  digitalProduct,
+  contactEmail,
+  paypalEmail,
+  paymentMethods,
+  onClose,
+}: {
+  beat?: PublicBeat;
+  license?: PublicLicense;
+  bundle?: PublicBundle;
+  cartItems?: StoreCartItem[];
+  digitalProduct?: PublicDigitalProduct;
+  contactEmail: string;
+  paypalEmail?: string | null;
+  paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
+  onClose: () => void;
+}) {
+  const { t } = useLanguage();
+  const [email, setEmail] = useState("");
+  const error = null;
+  const [couponCode, setCouponCode] = useState("");
+  const [referralCode, setReferralCode] = useState("");
+  const [quote, setQuote] = useState<{
+    subtotalCents: number;
+    discountCents: number;
+    totalCents: number;
+  } | null>(null);
+  const [couponMessage, setCouponMessage] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    status: string;
+    orderId: string;
+  } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [rightsAccepted, setRightsAccepted] = useState(false);
+  const apiUrl =
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.API_URL ||
+    "http://localhost:3001/api/v1";
+  const publicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY;
+  const baseAmountCents = cartItems?.reduce((sum, item) => sum + item.priceCents, 0) ?? bundle?.priceCents ?? digitalProduct?.priceCents ?? license?.priceCents ?? 0;
+  const rightsItems = cartItems ?? (digitalProduct ? [{
+    title: digitalProduct.title,
+    licenseName: digitalProduct.licenseName,
+    deliveryFormat: "ZIP / archivos digitales",
+    maxStreams: null,
+    maxDownloads: null,
+    maxVideos: null,
+    commercialUse: true,
+    exclusive: false,
+    requiresCredit: false,
+    terms: null,
+  }] : license && beat ? [{
+    title: beat.title,
+    licenseName: license.name,
+    deliveryFormat: license.deliveryFormat,
+    maxStreams: license.maxStreams,
+    maxDownloads: license.maxDownloads,
+    maxVideos: license.maxVideos,
+    commercialUse: license.commercialUse,
+    exclusive: license.exclusive,
+    requiresCredit: license.requiresCredit ?? true,
+    terms: license.terms ?? null,
+  }] : []);
+  const apiContext = digitalProduct
+    ? { digitalProductId: digitalProduct.id }
+    : bundle
+    ? { bundleId: bundle.id }
+    : cartItems
+      ? { items: cartItems.map((item) => ({ beatId: item.beatId, licenseId: item.licenseId })) }
+      : { beatId: beat!.id, licenseId: license!.id };
+
+  async function applyCoupon() {
+    if (!couponCode.trim()) return;
+    try {
+      const response = await fetch(`${apiUrl}/payments/mercadopago/quote`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...apiContext, couponCode, ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}) }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.message || t("invalidCoupon"));
+      setQuote(data);
+      setCouponMessage(
+        t("discountApplied").replace(
+          "{amount}",
+          formatPrice(data.discountCents),
+        ),
+      );
+    } catch (caught) {
+      setQuote(null);
+      setCouponMessage(
+        caught instanceof Error ? caught.message : t("invalidCoupon"),
+      );
+    }
+  }
+
+  async function submitPayment(formData: {
+    token: string;
+    issuer_id?: string;
+    payment_method_id: string;
+    installments: number;
+  }) {
+    if (!email.trim()) {
+      toast.error(t("emailRequired"));
+      return;
+    }
+    if (!rightsAccepted) {
+      toast.error("Aceptá el resumen de derechos antes de continuar.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const response = await fetch(`${apiUrl}/payments/mercadopago`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...apiContext,
+          ...(couponCode.trim() ? { couponCode: couponCode.trim() } : {}),
+          ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
+          buyerEmail: email,
+          acceptLicenseTerms: rightsAccepted,
+          token: formData.token,
+          paymentMethodId: formData.payment_method_id,
+          installments: formData.installments,
+          issuerId: formData.issuer_id ? Number(formData.issuer_id) : undefined,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.message || t("paymentError"));
+      toast.success(t("orderNumber").replace("{orderId}", data.orderId));
+      setResult({ status: data.status, orderId: data.orderId });
+    } catch (caught) {
+      toast.error(caught instanceof Error ? caught.message : t("paymentError"));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  useEffect(() => {
+    if (paymentMethods.mercadopago && !publicKey)
+      toast.error(t("paymentSetup"));
+  }, [paymentMethods.mercadopago, publicKey, t]);
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${t("buy")} ${digitalProduct?.title ?? bundle?.name ?? beat?.title ?? "beats seleccionados"}`}
+    >
+      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">
+              {t("secureCheckout")}
+            </p>
+            <h3 className="mt-2 text-2xl font-black text-white">
+              {digitalProduct ? digitalProduct.title : bundle ? bundle.name : cartItems ? `${cartItems.length} beats seleccionados` : `${license?.name} · ${beat?.title}`}
+            </h3>
+            <p className="mt-2 text-sm text-white/45">
+              {t("total", "Total")}:{" "}
+              <span className="font-semibold text-white">
+                {formatPrice(quote?.totalCents ?? baseAmountCents)}
+              </span>
+            </p>
+            {quote && (
+              <p className="mt-1 text-xs text-[#d8fa6d]">
+                {t("discountApplied").replace(
+                  "{amount}",
+                  formatPrice(quote.discountCents),
+                )}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full p-2 text-white/50 transition hover:bg-white/10 hover:text-white"
+            aria-label={t("close")}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        {result ? (
+          <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-6 text-center">
+            <CheckCircle2 className="mx-auto text-[#d8fa6d]" size={40} />
+            <h4 className="mt-4 text-xl font-bold text-white">
+              {t("receivedPayment")}
+            </h4>
+            <p className="mt-2 text-sm text-white/55">
+              {t("paymentStatus")
+                .replace("{status}", result.status)
+                .replace("{orderId}", result.orderId)}
+            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-6 rounded-full bg-[#d8fa6d] px-5 py-2.5 text-sm font-bold text-[#0b0d0b]"
+            >
+              {t("close")}
+            </button>
+          </div>
+        ) : (
+          <div className="mt-6">
+            <label
+              className="mb-2 block text-sm font-semibold text-white/70"
+              htmlFor="buyer-email"
+            >
+              {t("confirmationEmail")}
+            </label>
+            <input
+              id="buyer-email"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@email.com"
+              className="mb-5 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
+            />
+            <div className="mb-5 flex gap-2">
+              <input
+                value={couponCode}
+                onChange={(event) =>
+                  setCouponCode(event.target.value.toUpperCase())
+                }
+                placeholder={t("couponPlaceholder")}
+                className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm uppercase text-white outline-none placeholder:normal-case placeholder:text-white/25 focus:border-[#d8fa6d]"
+              />
+              <button
+                type="button"
+                onClick={() => void applyCoupon()}
+                className="rounded-xl border border-[#d8fa6d]/40 px-4 text-xs font-bold text-[#d8fa6d] hover:bg-[#d8fa6d] hover:text-[#0b0d0b]"
+              >
+                {t("apply")}
+              </button>
+            </div>
+            {couponMessage && (
+              <p
+                className={`-mt-3 mb-4 text-xs ${quote ? "text-[#d8fa6d]" : "text-[#ffb2a3]"}`}
+              >
+                {couponMessage}
+              </p>
+            )}
+            <label className="mb-2 mt-5 block text-sm font-semibold text-white/70" htmlFor="referral-code">
+              Código de invitación <span className="font-normal text-white/40">(opcional)</span>
+            </label>
+            <input
+              id="referral-code"
+              value={referralCode}
+              onChange={(event) => setReferralCode(event.target.value.toUpperCase())}
+              placeholder="MSXXXXXXXX"
+              className="mb-5 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm uppercase text-white outline-none placeholder:normal-case placeholder:text-white/25 focus:border-[#d8fa6d]"
+            />
+            <div className="mb-5 rounded-2xl border border-[#d8fa6d]/25 bg-[#d8fa6d]/[0.06] p-4">
+              <p className="text-sm font-bold text-white">Resumen de derechos antes del pago</p>
+              <div className="mt-3 space-y-3 text-xs leading-5 text-white/65">
+                {rightsItems.length > 0 ? rightsItems.map((item) => <div key={`${item.title}-${item.licenseName}`} className="rounded-xl border border-white/10 bg-black/10 p-3"><p className="font-semibold text-white">{item.title} · {item.licenseName}</p><p>Formato: {item.deliveryFormat} · Uso comercial: {item.commercialUse ? "Sí" : "No"} · Exclusiva: {item.exclusive ? "Sí" : "No"}</p><p>Límites: {formatLimit(item.maxStreams, "sin límite")} streams · {formatLimit(item.maxDownloads, "sin límite")} descargas · {formatLimit(item.maxVideos, "sin límite")} videos.</p><p>{item.requiresCredit ? "Requiere acreditar al productor." : "No requiere crédito según esta licencia."}{item.terms ? ` Condiciones: ${item.terms}` : ""}</p></div>) : <p>El paquete se regirá por la licencia incluida y sus condiciones quedan detalladas en el contrato generado.</p>}
+                <p><strong className="text-white">Master:</strong> el alcance del instrumental se rige por la licencia seleccionada y no se transfieren derechos no indicados.</p>
+                <p><strong className="text-white">Composición:</strong> la compra no modifica automáticamente titularidades ni porcentajes de autoría.</p>
+                <p><strong className="text-white">Publishing:</strong> cualquier porcentaje no indicado requiere un acuerdo separado.</p>
+              </div>
+              <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-white/80"><input type="checkbox" checked={rightsAccepted} onChange={(event) => setRightsAccepted(event.target.checked)} className="mt-1 h-4 w-4 accent-[#d8fa6d]" /><span>Acepto el resumen de derechos y las condiciones de la licencia. Esta aceptación quedará registrada junto con la compra.</span></label>
+            </div>
+            {!paymentMethods.mercadopago && !paymentMethods.paypal ? (
+              <div className="rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-5">
+                <div className="flex items-start gap-3">
+                  <Mail className="mt-0.5 shrink-0 text-[#d8fa6d]" size={20} />
+                  <div>
+                    <h4 className="font-bold text-white">
+                      {t("coordinatePurchase")}
+                    </h4>
+                    <p className="mt-2 text-sm leading-6 text-white/55">
+                      {t("noPaymentMethodsHint")}
+                    </p>
+                    <a
+                      href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Consulta por ${bundle?.name ?? beat?.title ?? "beats seleccionados"} · ${license?.name ?? "Paquete"}`)}`}
+                      className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]"
+                    >
+                      <Mail size={15} />
+                      {contactEmail}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {paymentMethods.mercadopago ? (
+                  publicKey ? (
+                    <fieldset disabled={!rightsAccepted} className={!rightsAccepted ? "opacity-50" : ""}>
+                      <CardPayment
+                        initialization={{
+                          amount: (quote?.totalCents ?? baseAmountCents) / 100,
+                        }}
+                        onSubmit={submitPayment}
+                      />
+                    </fieldset>
+                  ) : (
+                    <p className="rounded-xl bg-[#ff846c]/10 p-4 text-sm text-[#ffb2a3]">
+                      {t("paymentSetup")}
+                    </p>
+                  )
+                ) : null}
+                {paymentMethods.paypal && (
+                  <div className="rounded-2xl border border-[#003087]/30 bg-[#003087]/[0.06] p-5">
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded bg-[#003087] text-[9px] font-black text-white">
+                        PP
+                      </span>
+                      <div>
+                        <h4 className="font-bold text-white">
+                          {t("paypalAvailable")}
+                        </h4>
+                        <p className="mt-2 text-sm leading-6 text-white/55">
+                          {t("paypalHint")}
+                        </p>
+                        {paypalEmail && (
+                          <a
+                            href={`mailto:${paypalEmail}?subject=${encodeURIComponent(`Pago PayPal · ${bundle?.name ?? beat?.title ?? "beats seleccionados"} · ${license?.name ?? "Paquete"}`)}`}
+                            onClick={(event) => { if (!rightsAccepted) { event.preventDefault(); toast.error("Aceptá el resumen de derechos antes de continuar."); } }}
+                            className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#9ebcff] hover:text-white"
+                          >
+                            {paypalEmail}
+                            <ExternalLink size={14} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            {submitting && (
+              <div className="mt-4 flex items-center gap-2 text-sm text-white/55">
+                <Loader2 size={16} className="animate-spin" />{" "}
+                {t("processingPayment")}
+              </div>
+            )}
+            {error && (
+              <p className="mt-4 rounded-xl bg-[#ff846c]/10 p-4 text-sm text-[#ffb2a3]">
+                {error}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
