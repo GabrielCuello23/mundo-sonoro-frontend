@@ -498,6 +498,7 @@ Object.assign(translations.es, {
   redeemingFreeTicket: "Validando código…",
   freeTicketFormatError: "El código debe tener exactamente 9 dígitos.",
   freeTicketActivated: "Código válido. Tu plan quedó activo por un mes.",
+  freeTicketRedeemError: "No pudimos activar el código gratuito.",
   redirectingToMercadoPago: "Abriendo Mercado Pago…",
   mercadoPagoCheckoutHint:
     "Serás redirigido al checkout oficial para pagar con tu cuenta o saldo de Mercado Pago.",
@@ -561,6 +562,7 @@ Object.assign(translations.en, {
   redeemingFreeTicket: "Validating code…",
   freeTicketFormatError: "The code must contain exactly 9 digits.",
   freeTicketActivated: "Valid code. Your plan is active for one month.",
+  freeTicketRedeemError: "We could not activate the free code.",
   redirectingToMercadoPago: "Opening Mercado Pago…",
   mercadoPagoCheckoutHint:
     "You will be redirected to the official checkout to pay with your Mercado Pago account or balance.",
@@ -625,6 +627,7 @@ Object.assign(translations.pt, {
   redeemingFreeTicket: "Validando código…",
   freeTicketFormatError: "O código deve ter exatamente 9 dígitos.",
   freeTicketActivated: "Código válido. Seu plano ficou ativo por um mês.",
+  freeTicketRedeemError: "Não foi possível ativar o código gratuito.",
   redirectingToMercadoPago: "Abrindo o Mercado Pago…",
   mercadoPagoCheckoutHint:
     "Você será redirecionado ao checkout oficial para pagar com sua conta ou saldo do Mercado Pago.",
@@ -689,6 +692,7 @@ Object.assign(translations.it, {
   redeemingFreeTicket: "Codice in verifica…",
   freeTicketFormatError: "Il codice deve contenere esattamente 9 cifre.",
   freeTicketActivated: "Codice valido. Il tuo piano è attivo per un mese.",
+  freeTicketRedeemError: "Non è stato possibile attivare il codice gratuito.",
   redirectingToMercadoPago: "Apertura di Mercado Pago…",
   mercadoPagoCheckoutHint:
     "Sarai reindirizzato al checkout ufficiale per pagare con il tuo account o saldo Mercado Pago.",
@@ -754,6 +758,7 @@ Object.assign(translations.de, {
   redeemingFreeTicket: "Code wird geprüft…",
   freeTicketFormatError: "Der Code muss genau 9 Ziffern enthalten.",
   freeTicketActivated: "Gültiger Code. Dein Plan ist einen Monat aktiv.",
+  freeTicketRedeemError: "Der kostenlose Code konnte nicht aktiviert werden.",
   redirectingToMercadoPago: "Mercado Pago wird geöffnet…",
   mercadoPagoCheckoutHint:
     "Du wirst zum offiziellen Checkout weitergeleitet, um mit deinem Mercado-Pago-Konto oder Guthaben zu bezahlen.",
@@ -819,6 +824,7 @@ Object.assign(translations.fr, {
   redeemingFreeTicket: "Vérification du code…",
   freeTicketFormatError: "Le code doit contenir exactement 9 chiffres.",
   freeTicketActivated: "Code valide. Votre forfait est actif pendant un mois.",
+  freeTicketRedeemError: "Impossible d’activer le code gratuit.",
   redirectingToMercadoPago: "Ouverture de Mercado Pago…",
   mercadoPagoCheckoutHint:
     "Vous serez redirigé vers le paiement officiel pour payer avec votre compte ou solde Mercado Pago.",

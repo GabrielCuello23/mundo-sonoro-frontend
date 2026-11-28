@@ -244,14 +244,19 @@ export function SubscriptionCheckout() {
       if (!response.ok) {
         const message = Array.isArray(data?.message)
           ? data.message.join(", ")
-          : data?.message;
-        throw new Error(message || t("paymentError"));
+          : data?.message ??
+            (typeof data?.error === "string"
+              ? data.error
+              : data?.error?.message);
+        throw new Error(message || t("freeTicketRedeemError"));
       }
       setTicketCode("");
       toast.success(t("freeTicketActivated"));
       await loadStatus();
     } catch (caught) {
-      toast.error(caught instanceof Error ? caught.message : t("paymentError"));
+      toast.error(
+        caught instanceof Error ? caught.message : t("freeTicketRedeemError"),
+      );
     } finally {
       setRedeemingTicket(false);
     }
