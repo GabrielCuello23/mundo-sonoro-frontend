@@ -15,6 +15,7 @@ import {
   ArrowLeft,
   BriefcaseBusiness,
   CheckCircle2,
+  Crown,
   Disc3,
   Download,
   ExternalLink,
@@ -22,6 +23,7 @@ import {
   Heart,
   Instagram,
   Link2,
+  LockKeyhole,
   Loader2,
   Mail,
   MessageCircle,
@@ -45,10 +47,11 @@ import {
   toggleProducerFavorite,
   trackBeatEvent,
 } from "@/lib/public-engagement";
+import { LandingBlocks, type LandingDocument } from "@/components/storefront/landing-blocks";
 
 type PublicLicense = {
   id: string;
-  type: "BASIC" | "PREMIUM" | "UNLIMITED" | "EXCLUSIVE";
+  type: "BASIC" | "PREMIUM" | "UNLIMITED" | "EXCLUSIVE" | "CUSTOM";
   name: string;
   priceCents: number;
   deliveryFormat: string;
@@ -126,6 +129,26 @@ type PublicServiceOffering = {
   includes: string[];
 };
 
+type PublicMemberships = {
+  plans: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    priceCents: number;
+    currency: string;
+    monthlyDownloads: number;
+    benefits: string[];
+  }>;
+  contents: Array<{
+    id: string;
+    title: string;
+    description: string | null;
+    type: "AUDIO" | "VIDEO" | "DOWNLOAD" | "POST";
+    publishedAt: string;
+    requiredPlan: { id: string; name: string } | null;
+  }>;
+};
+
 type StoreCartItem = {
   beatId: string;
   licenseId: string;
@@ -145,7 +168,7 @@ type StoreCartItem = {
 export type PublicProducerStore = {
   producer: {
     id: string;
-    email: string;
+    email: string | null;
     username: string;
     displayName: string;
     storeName?: string | null;
@@ -165,6 +188,7 @@ export type PublicProducerStore = {
     secondaryColor: string;
     seoTitle: string | null;
     seoDescription: string | null;
+    document?: LandingDocument | null;
   } | null;
   beats: PublicBeat[];
   bundles: PublicBundle[];
@@ -183,6 +207,14 @@ function formatPrice(cents: number): string {
   return new Intl.NumberFormat("es-AR", {
     style: "currency",
     currency: "ARS",
+    maximumFractionDigits: 0,
+  }).format(cents / 100);
+}
+
+function formatMembershipPrice(cents: number, currency: string, language: string): string {
+  return new Intl.NumberFormat(language, {
+    style: "currency",
+    currency,
     maximumFractionDigits: 0,
   }).format(cents / 100);
 }
@@ -227,6 +259,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const [cartHydrated, setCartHydrated] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [extras, setExtras] = useState<{ products: PublicDigitalProduct[]; services: PublicServiceOffering[] }>({ products: [], services: [] });
+  const [memberships, setMemberships] = useState<PublicMemberships>({ plans: [], contents: [] });
   const [selectedDigitalProduct, setSelectedDigitalProduct] = useState<PublicDigitalProduct | null>(null);
   const [selectedService, setSelectedService] = useState<PublicServiceOffering | null>(null);
   const initials = store.producer.displayName.slice(0, 1).toUpperCase();
@@ -383,6 +416,10 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => data && setExtras({ products: data.products ?? [], services: data.services ?? [] }))
       .catch(() => undefined);
+    fetch(`${apiUrl}/public/producers/${encodeURIComponent(store.producer.username)}/memberships`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => data && setMemberships({ plans: data.plans ?? [], contents: data.contents ?? [] }))
+      .catch(() => undefined);
   }, [store.producer.username]);
 
   useEffect(() => () => audioRef.current?.pause(), []);
@@ -527,6 +564,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
         </div>
       </header>
 
+      {landing?.document?.blocks?.length ? <LandingBlocks document={landing.document} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} /> : <>
       <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 pt-14 lg:px-10 lg:pb-28 lg:pt-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="flex items-end gap-5">
@@ -635,8 +673,9 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
           </div>
         </div>
       </section>
+      </>}
 
-      <section className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
+      <section id="store-catalog-grid" className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff846c]">
@@ -850,6 +889,26 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
         )}
       </section>
 
+      {(memberships.plans.length > 0 || memberships.contents.length > 0) && (
+        <section className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
+          <div className="mb-8">
+            <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#d8fa6d]"><Crown size={14} /> {t("membershipKicker")}</p>
+            <h2 className="text-3xl font-black tracking-[-0.05em] text-white sm:text-5xl">{t("membershipTitle")}</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/50">{t("membershipDescription")}</p>
+          </div>
+          {memberships.plans.length > 0 && <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {memberships.plans.map((plan, index) => <article key={plan.id} className={`rounded-[1.75rem] border p-6 ${index === memberships.plans.length - 1 ? "border-[#d8fa6d]/45 bg-[#d8fa6d]/[0.08]" : "border-white/10 bg-white/[0.045]"}`}>
+              <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">{t("membershipLevel")}</p><h3 className="mt-2 text-2xl font-black text-white">{plan.name}</h3></div><Crown className="text-[#d8fa6d]" size={22} /></div>
+              <p className="mt-4 text-sm leading-6 text-white/55">{plan.description || t("membershipDefaultDescription")}</p>
+              <p className="mt-6 text-3xl font-black text-white">{formatMembershipPrice(plan.priceCents, plan.currency, language)}<span className="ml-1 text-sm font-semibold text-white/40">{t("perMonth")}</span></p>
+              <ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm text-white/70">{plan.benefits.map((benefit) => <li key={benefit} className="flex gap-2"><span className="mt-1 text-[#d8fa6d]">✓</span>{benefit}</li>)}{plan.monthlyDownloads > 0 && <li className="flex gap-2"><Download size={15} className="mt-0.5 text-[#d8fa6d]" />{plan.monthlyDownloads} {t("monthlyDownloads")}</li>}</ul>
+              {store.producer.email ? <a href={`mailto:${store.producer.email}?subject=${encodeURIComponent(`${t("membershipInquirySubject")} · ${plan.name}`)}`} className="mt-7 flex w-full items-center justify-center rounded-full bg-[#d8fa6d] px-4 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">{t("joinMembership")}</a> : <p className="mt-7 rounded-xl border border-white/10 px-4 py-3 text-center text-xs text-white/45">{t("membershipContactHint")}</p>}
+            </article>)}
+          </div>}
+          {memberships.contents.length > 0 && <div className="mt-10 rounded-[1.75rem] border border-white/10 bg-white/[0.03] p-6 sm:p-8"><div className="mb-5 flex items-center gap-3"><LockKeyhole size={19} className="text-[#ff846c]" /><h3 className="text-xl font-black text-white">{t("exclusiveLibrary")}</h3></div><div className="grid gap-3 md:grid-cols-2">{memberships.contents.map((content) => <article key={content.id} className="flex items-start gap-4 rounded-2xl border border-white/10 bg-black/10 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ff846c]/15 text-[#ffb2a3]"><LockKeyhole size={17} /></span><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h4 className="font-bold text-white">{content.title}</h4>{content.requiredPlan && <span className="rounded-full bg-white/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white/55">{content.requiredPlan.name}</span>}</div><p className="mt-1 text-sm leading-6 text-white/45">{content.description || t("exclusiveContentHint")}</p><p className="mt-3 text-[11px] uppercase tracking-[0.16em] text-white/30">{t("membersOnly")}</p></div></article>)}</div></div>}
+        </section>
+      )}
+
       {(extras.products.length > 0 || extras.services.length > 0) && (
         <section className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
           <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr]">
@@ -957,7 +1016,7 @@ function BundleCard({
   paymentMethods,
 }: {
   bundle: PublicBundle;
-  contactEmail: string;
+  contactEmail: string | null;
   paypalEmail?: string | null;
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
 }) {
@@ -1039,7 +1098,7 @@ function PublicBeatCard({
   onShare: () => void;
   onPlay: () => void;
   producerAvatarUrl: string | null;
-  contactEmail: string;
+  contactEmail: string | null;
   paypalEmail?: string | null;
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onAddToCart: (license: PublicLicense) => void;
@@ -1131,7 +1190,7 @@ function PublicBeatCard({
                 />
               ) : (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-[10px]">
-                  {contactEmail.slice(0, 1).toUpperCase()}
+                  {contactEmail?.slice(0, 1).toUpperCase() ?? ""}
                 </span>
               )}
               <span>
@@ -1237,7 +1296,7 @@ function LicenseOption({
 }: {
   beat: PublicBeat;
   license: PublicLicense;
-  contactEmail: string;
+  contactEmail: string | null;
   paypalEmail?: string | null;
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onAddToCart: (license: PublicLicense) => void;
@@ -1559,7 +1618,7 @@ function CartModal({
   onClose,
 }: {
   items: StoreCartItem[];
-  contactEmail: string;
+  contactEmail: string | null;
   paypalEmail?: string | null;
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onRemove: (beatId: string) => void;
@@ -1641,7 +1700,7 @@ function ServiceRequestModal({
   onClose,
 }: {
   service: PublicServiceOffering;
-  contactEmail: string;
+  contactEmail: string | null;
   paypalEmail?: string | null;
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onClose: () => void;
@@ -1661,8 +1720,15 @@ function ServiceRequestModal({
     const upload = await fetch(data.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file });
     if (!upload.ok) throw new Error("No se pudo subir la referencia.");
     const completed = await fetch(`${apiUrl}/files/${data.file.id}/complete`, { method: "POST", credentials: "include" });
-    const asset = await completed.json();
+    let asset = await completed.json();
     if (!completed.ok) throw new Error(asset?.message || "No se pudo completar la referencia.");
+    for (let attempt = 0; attempt < 240 && asset.status !== "READY"; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const statusResponse = await fetch(`${apiUrl}/files/${data.file.id}`, { credentials: "include" });
+      asset = await statusResponse.json();
+      if (!statusResponse.ok) throw new Error(asset?.message || "No se pudo completar la referencia.");
+    }
+    if (asset.status !== "READY") throw new Error("No se pudo completar la referencia.");
     return asset.id as string;
   }
 
@@ -1712,7 +1778,7 @@ function CheckoutModal({
   cartItems?: StoreCartItem[];
   digitalProduct?: PublicDigitalProduct;
   serviceOrder?: { id: string; title: string; priceCents: number };
-  contactEmail: string;
+  contactEmail: string | null;
   paypalEmail?: string | null;
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onClose: () => void;
@@ -1936,8 +2002,7 @@ function CheckoutModal({
             {result.digitalProductPurchaseId && (
               <button type="button" className="mt-4 rounded-full border border-[#d8fa6d]/50 px-4 py-2 text-sm font-bold text-[#d8fa6d]" onClick={async () => {
                 const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
-                const query = result.purchaseAccessToken ? `?accessToken=${encodeURIComponent(result.purchaseAccessToken)}` : "";
-                const response = await fetch(`${api}/digital-purchases/${result.digitalProductPurchaseId}/downloads${query}`, { credentials: "include", headers: result.purchaseAccessToken ? { "x-purchase-access-token": result.purchaseAccessToken } : undefined });
+                const response = await fetch(`${api}/digital-purchases/${result.digitalProductPurchaseId}/downloads`, { credentials: "include", headers: result.purchaseAccessToken ? { "x-purchase-access-token": result.purchaseAccessToken } : undefined });
                 const data = await response.json();
                 (data.files ?? []).filter((file: { downloadUrl?: string | null }) => file.downloadUrl).forEach((file: { downloadUrl: string }) => window.open(file.downloadUrl, "_blank", "noopener,noreferrer"));
               }}>Descargar kit</button>

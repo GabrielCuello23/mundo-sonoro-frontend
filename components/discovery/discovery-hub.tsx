@@ -41,7 +41,7 @@ export type DiscoveryTab = "forYou" | "following" | "history" | "saved";
 export type DiscoveryFilters = {
   semantic: boolean;
   duration: "all" | "short" | "medium" | "long";
-  license: "all" | "BASIC" | "PREMIUM" | "UNLIMITED" | "EXCLUSIVE";
+  license: "all" | "BASIC" | "PREMIUM" | "UNLIMITED" | "EXCLUSIVE" | "CUSTOM";
   price: "all" | "free" | "under-10k" | "under-25k" | "over-25k";
   files: "all" | "wav" | "stems" | "midi";
   verifiedOnly: boolean;

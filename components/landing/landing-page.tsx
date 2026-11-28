@@ -69,7 +69,7 @@ export type PublicCatalogBeat = {
   licenses: Array<{
     id: string;
     name: string;
-    type?: "BASIC" | "PREMIUM" | "UNLIMITED" | "EXCLUSIVE";
+    type?: "BASIC" | "PREMIUM" | "UNLIMITED" | "EXCLUSIVE" | "CUSTOM";
     priceCents: number;
     deliveryFormat?: string;
     enabled: boolean;
@@ -110,6 +110,7 @@ type PublicService = {
 
 type CartItem = { beatId: string; licenseId: string };
 type Drawer = "cart" | "favorites" | "playlists" | null;
+const MAX_LANDING_BEATS = 8;
 const coverGradients = [
   "from-[#27371b] via-[#718c35] to-[#d8fa6d]",
   "from-[#35212f] via-[#b75867] to-[#ff9a82]",
@@ -506,6 +507,7 @@ export function LandingPage({
       return 0;
     });
   }, [beats, discoveryFilters, genre, searchTerm]);
+  const visibleBeats = filteredBeats.slice(0, MAX_LANDING_BEATS);
   const cart = cartItems.flatMap((item) => {
     const beat = beats.find((candidate) => candidate.id === item.beatId);
     const license =
@@ -968,7 +970,7 @@ export function LandingPage({
             </h2>
           </div>
           <span className="text-sm font-semibold text-white/45">
-            {filteredBeats.length} {t("published")}
+            {visibleBeats.length} {t("published")}
           </span>
         </div>
         <DiscoveryHub
@@ -1002,9 +1004,9 @@ export function LandingPage({
           onUseSavedSearch={useSavedSearch}
           onDeleteSavedSearch={(id) => setSavedSearches((current) => current.filter((item) => item.id !== id))}
         />
-        {filteredBeats.length > 0 ? (
+        {visibleBeats.length > 0 ? (
           <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filteredBeats.map((beat) => (
+            {visibleBeats.map((beat) => (
               <BeatCard
                 key={beat.id}
                 beat={{
