@@ -59,7 +59,7 @@ export function OfferCheckoutPage({ offerId }: { offerId: string }) {
     if (!email.trim()) { toast.error("Necesitamos tu email de confirmación."); return; }
     if (!rightsAccepted) { toast.error("Aceptá el resumen de derechos antes de pagar."); return; }
     try {
-      const response = await fetch(`${apiUrl}/payments/mercadopago`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offerId, buyerEmail: email, acceptLicenseTerms: rightsAccepted, token: formData.token, paymentMethodId: formData.payment_method_id, installments: formData.installments, issuerId: formData.issuer_id ? Number(formData.issuer_id) : undefined }) });
+      const response = await fetch(`${apiUrl}/payments/mercadopago`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() }, body: JSON.stringify({ offerId, buyerEmail: email, acceptLicenseTerms: rightsAccepted, token: formData.token, paymentMethodId: formData.payment_method_id, installments: formData.installments, issuerId: formData.issuer_id ? Number(formData.issuer_id) : undefined }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.message || "Mercado Pago no pudo procesar el pago.");
       setResult({ orderId: data.orderId, status: data.status });

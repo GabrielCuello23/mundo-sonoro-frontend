@@ -417,6 +417,27 @@ const translations: Record<Language, Record<string, string>> = {
   },
 };
 
+const warnedMissingTranslations = new Set<string>();
+
+function resolveTranslation(language: Language, key: string, fallback?: string): string {
+  const translated = translations[language][key];
+  if (translated) return translated;
+
+  const spanish = translations.es[key];
+  if (spanish) {
+    if (language !== "es" && process.env.NODE_ENV !== "production") {
+      const warningKey = `${language}:${key}`;
+      if (!warnedMissingTranslations.has(warningKey)) {
+        warnedMissingTranslations.add(warningKey);
+        console.warn(`[i18n] Falta traducción ${warningKey}; se usa español como fallback.`);
+      }
+    }
+    return spanish;
+  }
+
+  return fallback ?? key;
+}
+
 Object.assign(translations.es, {
   accountCreated: "Cuenta creada",
   welcome: "Bienvenido, {name}.",
@@ -1534,8 +1555,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     () => ({
       language,
       setLanguage,
-      t: (key: string, fallback?: string) =>
-        translations[language][key] ?? fallback ?? key,
+      t: (key: string, fallback?: string) => resolveTranslation(language, key, fallback),
     }),
     [language],
   );

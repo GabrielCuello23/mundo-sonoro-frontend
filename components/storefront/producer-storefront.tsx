@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createPortal } from "react-dom";
@@ -155,6 +155,17 @@ export type PublicProducerStore = {
     paypalEmail?: string | null;
     paymentMethods: { mercadopago: boolean; paypal: boolean };
   };
+  landing: {
+    enabled: boolean;
+    heroTitle: string | null;
+    heroSubtitle: string | null;
+    logoUrl: string | null;
+    coverUrl: string | null;
+    primaryColor: string;
+    secondaryColor: string;
+    seoTitle: string | null;
+    seoDescription: string | null;
+  } | null;
   beats: PublicBeat[];
   bundles: PublicBundle[];
 };
@@ -219,6 +230,13 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const [selectedDigitalProduct, setSelectedDigitalProduct] = useState<PublicDigitalProduct | null>(null);
   const [selectedService, setSelectedService] = useState<PublicServiceOffering | null>(null);
   const initials = store.producer.displayName.slice(0, 1).toUpperCase();
+  const landing = store.landing;
+  const themeStyle = landing
+    ? ({
+        "--store-primary": landing.primaryColor,
+        "--store-secondary": landing.secondaryColor,
+      } as CSSProperties)
+    : undefined;
   const cartStorageKey = `mundo-sonoro:cart:${store.producer.username}`;
 
   const filterOptions = useMemo(
@@ -470,14 +488,14 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   }, [language, t]);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]">
+    <main className="min-h-screen overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]" style={themeStyle}>
       <div className="pointer-events-none fixed inset-0 opacity-60 [background-image:linear-gradient(rgba(244,243,236,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(244,243,236,.035)_1px,transparent_1px)] [background-size:48px_48px]" />
       <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
         <Link
           href="/"
           className="flex items-center gap-3 text-white transition hover:text-[#d8fa6d]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#d8fa6d] text-[#0b0d0b]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--store-primary,#d8fa6d)] text-[#0b0d0b]">
             <Disc3 size={19} strokeWidth={2.6} />
           </span>
           <span className="text-sm font-black uppercase tracking-[0.22em]">
@@ -512,10 +530,13 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
       <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 pt-14 lg:px-10 lg:pb-28 lg:pt-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="flex items-end gap-5">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[1.75rem] bg-[#d8fa6d] text-5xl font-black text-[#0b0d0b] shadow-[0_0_80px_rgba(216,250,109,.16)] sm:h-32 sm:w-32 sm:text-6xl">
-              {store.producer.avatarUrl ? (
+            <div
+              className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[1.75rem] bg-[var(--store-primary,#d8fa6d)] text-5xl font-black text-[#0b0d0b] shadow-[0_0_80px_rgba(216,250,109,.16)] sm:h-32 sm:w-32 sm:text-6xl"
+              style={landing?.coverUrl ? { backgroundImage: `url(${landing.coverUrl})`, backgroundSize: "cover" } : undefined}
+            >
+              {landing?.logoUrl || store.producer.avatarUrl ? (
                 <Image
-                  src={store.producer.avatarUrl}
+                  src={landing?.logoUrl || store.producer.avatarUrl || ""}
                   alt={`Avatar de ${store.producer.displayName}`}
                   width={128}
                   height={128}
@@ -527,16 +548,22 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
               )}
             </div>
             <div>
-              <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#d8fa6d]">
+              <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[var(--store-primary,#d8fa6d)]">
                 <Sparkles size={13} /> {t("producerProfile")}
+                {landing && <span className="rounded-full border border-white/15 px-2 py-1 text-[9px] tracking-[0.18em] text-white/50">PRO</span>}
               </p>
               <h1 className="text-5xl font-black leading-none tracking-[-0.07em] text-white sm:text-7xl">
-                {store.producer.storeName || store.producer.displayName}
+                {landing?.heroTitle || store.producer.storeName || store.producer.displayName}
               </h1>
               <p className="mt-3 text-sm text-white/40">
                 @{store.producer.username}
               </p>
-              {store.producer.bio && (
+              {landing?.heroSubtitle && (
+                <p className="mt-4 max-w-2xl text-base leading-7 text-white/65">
+                  {landing.heroSubtitle}
+                </p>
+              )}
+              {!landing?.heroSubtitle && store.producer.bio && (
                 <p className="mt-4 max-w-2xl text-sm leading-6 text-white/55">
                   {store.producer.bio}
                 </p>
@@ -1814,7 +1841,10 @@ function CheckoutModal({
       const response = await fetch(`${apiUrl}/payments/mercadopago`, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": crypto.randomUUID(),
+        },
         body: JSON.stringify({
           ...apiContext,
           ...(couponCode.trim() ? { couponCode: couponCode.trim() } : {}),

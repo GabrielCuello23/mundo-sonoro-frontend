@@ -1,4 +1,5 @@
-import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
+import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ProducerStorefront, type PublicProducerStore } from '@/components/storefront/producer-storefront';
 
@@ -9,22 +10,33 @@ async function getStore(handle: string): Promise<PublicProducerStore> {
   return response.json() as Promise<PublicProducerStore>;
 }
 
+function storeUrl(handle: string) {
+  const domain = process.env.NEXT_PUBLIC_STORE_DOMAIN;
+  if (!domain) return null;
+  const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
+  return `${protocol}://${handle}.${domain.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
   const { handle } = await params;
+  const isStoreHost = (await headers()).get('x-mundo-sonoro-store-host') === '1';
   const store = await getStore(handle);
+  if (isStoreHost && !store.landing) notFound();
   const name = store.producer.storeName || store.producer.displayName;
   const description =
+    store.landing?.seoDescription ||
     store.producer.bio ||
     `Escuchá y comprá beats de ${store.producer.displayName} en Mundo Sonoro.`;
+  const ownUrl = storeUrl(handle);
 
   return {
-    title: `${name} · Mundo Sonoro`,
+    title: store.landing?.seoTitle || `${name} · Mundo Sonoro`,
     description,
-    alternates: { canonical: `/${encodeURIComponent(handle)}` },
+    alternates: { canonical: isStoreHost && ownUrl ? ownUrl : `/${encodeURIComponent(handle)}` },
     openGraph: {
       title: `${name} · Mundo Sonoro`,
       description,
@@ -42,7 +54,13 @@ export async function generateMetadata({
 
 export default async function ProducerPage({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
+  const isStoreHost = (await headers()).get('x-mundo-sonoro-store-host') === '1';
   const store = await getStore(handle);
+  if (isStoreHost && !store.landing) notFound();
+  if (!isStoreHost && store.landing && store.landing.enabled) {
+    const ownUrl = storeUrl(handle);
+    if (ownUrl) redirect(ownUrl);
+  }
   return <ProducerStorefront store={store} />;
 }
 

@@ -1267,7 +1267,7 @@ export function LandingPage({
               {t("pricingHint")}
             </p>
           </div>
-          <div className="mt-14 grid gap-5 lg:grid-cols-2">
+          <div className="mt-14 grid gap-5 lg:grid-cols-3">
             <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-7 sm:p-9">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-bold text-white">{t("starter")}</h3>
@@ -1342,6 +1342,26 @@ export function LandingPage({
                 className="relative mt-9 inline-flex w-full items-center justify-center rounded-full bg-[#0b0d0b] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#263020]"
               >
                 {t("activate")} <ArrowRight className="ml-3" size={16} />
+              </Link>
+            </div>
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-[#9eece0]/40 bg-[#142321] p-7 text-white sm:p-9">
+              <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[32px] border-[#9eece0]/10" />
+              <div className="relative flex items-center justify-between">
+                <h3 className="text-xl font-bold">Plan Pro</h3>
+                <span className="rounded-full bg-[#9eece0] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#0b0d0b]">Tu web</span>
+              </div>
+              <div className="relative mt-8 flex items-baseline gap-2">
+                <span className="text-5xl font-black tracking-[-0.07em]">$20.000 ARS</span>
+                <span className="text-sm text-white/45">{t("perMonth")}</span>
+              </div>
+              <p className="relative mt-4 max-w-sm text-sm leading-6 text-white/55">Todo lo del plan mensual y una landing propia en tu subdominio de Mundo Sonoro.</p>
+              <ul className="relative mt-8 space-y-3 text-sm text-white/75">
+                <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> Web propia: tu-nombre.mundo-sonoro.com</li>
+                <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> Logo, portada, colores y presentación</li>
+                <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> SEO y catálogo destacado</li>
+              </ul>
+              <Link href="/register?type=producer&plan=PRO" className="relative mt-9 inline-flex w-full items-center justify-center rounded-full bg-[#9eece0] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">
+                Crear mi web Pro <ArrowRight className="ml-3" size={16} />
               </Link>
             </div>
           </div>

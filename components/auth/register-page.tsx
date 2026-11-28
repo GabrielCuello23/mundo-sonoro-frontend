@@ -42,6 +42,11 @@ export function RegisterPage() {
   useEffect(() => {
     if (!createdUser) return;
     if (isBackofficeRole(createdUser.role)) {
+      const requestedPlan = new URLSearchParams(window.location.search).get("plan");
+      if (createdUser.role === "PRODUCER" && requestedPlan === "PRO") {
+        window.location.replace("/subscribe?plan=PRO");
+        return;
+      }
       window.location.replace(getBackofficeUrl());
       return;
     }

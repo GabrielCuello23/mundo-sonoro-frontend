@@ -13,7 +13,8 @@ import {
 
 type SubscriptionStatus = {
   status: "TRIAL" | "ACTIVE" | "EXPIRED" | "PAST_DUE" | "CANCELLED";
-  plan: "FREE" | "MONTHLY";
+  plan: "FREE" | "MONTHLY" | "PRO";
+  subscriptionPlan: "MONTHLY" | "PRO";
   planActive: boolean;
   isTrial: boolean;
   isActive: boolean;
@@ -26,7 +27,13 @@ type SubscriptionStatus = {
   currentPeriodEndsAt: string | null;
   monthlyPrice: number;
   currency: string;
+  plans: {
+    MONTHLY: { price: number; currency: string };
+    PRO: { price: number; currency: string };
+  };
 };
+
+type ProducerPlan = "MONTHLY" | "PRO";
 
 const apiUrl =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -51,6 +58,7 @@ export function SubscriptionCheckout() {
   const [loading, setLoading] = useState(true);
   const [redirectingToMercadoPago, setRedirectingToMercadoPago] =
     useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<ProducerPlan>("MONTHLY");
   const publicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY;
 
   const loadStatus = useCallback(async () => {
@@ -64,7 +72,10 @@ export function SubscriptionCheckout() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.message || t("loginProducer"));
-      setStatus(data as SubscriptionStatus);
+      const nextStatus = data as SubscriptionStatus;
+      setStatus(nextStatus);
+      if (new URLSearchParams(window.location.search).get("plan") !== "PRO")
+        setSelectedPlan(nextStatus.subscriptionPlan);
     } catch (caught) {
       toast.error(
         caught instanceof DOMException && caught.name === "AbortError"
@@ -82,6 +93,7 @@ export function SubscriptionCheckout() {
   useEffect(() => {
     void loadStatus();
     const query = new URLSearchParams(window.location.search);
+    if (query.get("plan") === "PRO") setSelectedPlan("PRO");
     const paymentId =
       query.get("payment_id") ?? query.get("collection_id");
     const orderId = query.get("order_id");
@@ -153,8 +165,12 @@ export function SubscriptionCheckout() {
         {
           method: "POST",
           credentials: "include",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": crypto.randomUUID(),
+          },
           body: JSON.stringify({
+            plan: selectedPlan,
             token: formData.token,
             paymentMethodId: formData.payment_method_id,
             installments: formData.installments,
@@ -183,6 +199,11 @@ export function SubscriptionCheckout() {
         {
           method: "POST",
           credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": crypto.randomUUID(),
+          },
+          body: JSON.stringify({ plan: selectedPlan }),
         },
       );
       const data = await response.json().catch(() => ({}));
@@ -199,6 +220,10 @@ export function SubscriptionCheckout() {
       );
     }
   }
+
+  const selectedPlanPrice = status?.plans?.[selectedPlan]?.price ?? (selectedPlan === "PRO" ? 20000 : 15000);
+  const selectedPlanCurrency = status?.plans?.[selectedPlan]?.currency ?? status?.currency ?? "ARS";
+  const selectedPlanIsActive = status?.isActive && status.subscriptionPlan === selectedPlan;
 
   return (
     <main className="min-h-screen bg-[#0b0d0b] px-6 py-10 text-[#f4f3ec] sm:py-16">
@@ -237,7 +262,7 @@ export function SubscriptionCheckout() {
               <Loader2 size={17} className="animate-spin" />
               {t("loadingPlan")}
             </div>
-          ) : status?.planActive && (status.isTrial || status.isFree) ? (
+          ) : status?.planActive && (status.isTrial || status.isFree) && selectedPlan !== "PRO" ? (
             <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-5">
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="text-[#d8fa6d]" size={23} />
@@ -257,7 +282,7 @@ export function SubscriptionCheckout() {
                 {t("goToBackoffice")}
               </a>
             </div>
-          ) : status?.isActive ? (
+          ) : selectedPlanIsActive ? (
             <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-5">
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="text-[#d8fa6d]" size={23} />
@@ -282,6 +307,26 @@ export function SubscriptionCheckout() {
             </div>
           ) : (
             <div className="mt-8">
+              <div className="mb-6 grid gap-3 sm:grid-cols-2">
+                {(["MONTHLY", "PRO"] as ProducerPlan[]).map((plan) => {
+                  const isSelected = selectedPlan === plan;
+                  const price = status?.plans?.[plan]?.price ?? (plan === "PRO" ? 20000 : 15000);
+                  return (
+                    <button
+                      key={plan}
+                      type="button"
+                      onClick={() => setSelectedPlan(plan)}
+                      className={`rounded-2xl border p-4 text-left transition ${isSelected ? "border-[#d8fa6d] bg-[#d8fa6d]/10" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-bold text-white">{plan === "PRO" ? "Plan Pro" : "Plan mensual"}</span>
+                        {plan === "PRO" && <span className="rounded-full bg-[#d8fa6d] px-2 py-1 text-[10px] font-black text-[#0b0d0b]">LANDING</span>}
+                      </div>
+                      <p className="mt-2 text-sm text-white/55">{formatSubscriptionPrice(price, status?.currency ?? "ARS", language)} / mes</p>
+                    </button>
+                  );
+                })}
+              </div>
               <div className="mb-5 flex flex-wrap gap-2 text-xs text-white/55">
                 <span className="rounded-full bg-white/[0.07] px-3 py-1.5">
                   {status?.beatCount ?? 0} / {status?.beatLimit ?? 10}{" "}
@@ -292,8 +337,8 @@ export function SubscriptionCheckout() {
                 </span>
                 <span className="rounded-full bg-white/[0.07] px-3 py-1.5">
                   {formatSubscriptionPrice(
-                    status?.monthlyPrice ?? 15000,
-                    status?.currency ?? "ARS",
+                    selectedPlanPrice,
+                    selectedPlanCurrency,
                     language,
                   )}
                 </span>
@@ -301,7 +346,7 @@ export function SubscriptionCheckout() {
               <>
                 {publicKey ? (
                   <CardPayment
-                    initialization={{ amount: status?.monthlyPrice ?? 15000 }}
+                    initialization={{ amount: selectedPlanPrice }}
                     onSubmit={submitPayment}
                   />
                 ) : null}
