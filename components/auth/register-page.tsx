@@ -326,6 +326,15 @@ export function RegisterPage() {
               <ArrowRight className="ml-2" size={16} />
             </button>
           </form>
+          <p className="mt-6 text-center text-sm text-white/45">
+            {t("alreadyHaveAccount")} {" "}
+            <Link
+              href="/login"
+              className="font-bold text-[#d8fa6d] hover:text-white"
+            >
+              {t("signIn")}
+            </Link>
+          </p>
           <p className="mt-6 text-center text-xs leading-5 text-white/35">
             {t("guestCheckoutHint")}
           </p>

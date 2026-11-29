@@ -1420,6 +1420,7 @@ Object.assign(translations.fr, {
 Object.assign(translations.es, {
   returnToWorld: "Volvé a tu mundo",
   signIn: "Iniciar sesión",
+  alreadyHaveAccount: "¿Ya tenés una cuenta?",
   accessYourMusic: "Accedé a tus playlists, recomendaciones y compras.",
   signingIn: "Ingresando…",
   email: "Email",
@@ -1437,6 +1438,7 @@ Object.assign(translations.es, {
 Object.assign(translations.en, {
   returnToWorld: "Return to your world",
   signIn: "Sign in",
+  alreadyHaveAccount: "Already have an account?",
   accessYourMusic: "Access your playlists, recommendations, and purchases.",
   signingIn: "Signing in…",
   email: "Email",
@@ -1454,6 +1456,7 @@ Object.assign(translations.en, {
 Object.assign(translations.pt, {
   returnToWorld: "Volte ao seu mundo",
   signIn: "Entrar",
+  alreadyHaveAccount: "Já tem uma conta?",
   accessYourMusic: "Acesse suas playlists, recomendações e compras.",
   signingIn: "Entrando…",
   email: "Email",
@@ -1471,6 +1474,7 @@ Object.assign(translations.pt, {
 Object.assign(translations.it, {
   returnToWorld: "Torna al tuo mondo",
   signIn: "Accedi",
+  alreadyHaveAccount: "Hai già un account?",
   accessYourMusic: "Accedi alle tue playlist, ai consigli e agli acquisti.",
   signingIn: "Accesso…",
   email: "Email",
@@ -1488,6 +1492,7 @@ Object.assign(translations.it, {
 Object.assign(translations.de, {
   returnToWorld: "Kehre in deine Welt zurück",
   signIn: "Anmelden",
+  alreadyHaveAccount: "Hast du bereits ein Konto?",
   accessYourMusic: "Greife auf deine Playlists, Empfehlungen und Käufe zu.",
   signingIn: "Anmeldung…",
   email: "E-Mail",
@@ -1505,6 +1510,7 @@ Object.assign(translations.de, {
 Object.assign(translations.fr, {
   returnToWorld: "Retournez dans votre monde",
   signIn: "Se connecter",
+  alreadyHaveAccount: "Vous avez déjà un compte ?",
   accessYourMusic: "Accédez à vos playlists, recommandations et achats.",
   signingIn: "Connexion…",
   email: "E-mail",
