@@ -1,13 +1,41 @@
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ProducerStorefront, type PublicProducerStore } from '@/components/storefront/producer-storefront';
+import { cache } from 'react';
+import {
+  ProducerStorefront,
+  type PublicMemberships,
+  type PublicProducerStore,
+} from '@/components/storefront/producer-storefront';
+import { JsonLd } from '@/components/seo/json-ld';
 
-async function getStore(handle: string): Promise<PublicProducerStore> {
+const getStore = cache(async (handle: string): Promise<PublicProducerStore> => {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
-  const response = await fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}`, { cache: 'no-store' });
+  const response = await fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}`, {
+    next: { revalidate: 300 },
+  });
   if (!response.ok) notFound();
   return response.json() as Promise<PublicProducerStore>;
+});
+
+async function getStoreExtras(handle: string) {
+  const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
+  const [extrasResponse, membershipsResponse] = await Promise.all([
+    fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}/extras`, {
+      next: { revalidate: 300 },
+    }),
+    fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}/memberships`, {
+      next: { revalidate: 300 },
+    }),
+  ]);
+  const extras = extrasResponse.ok ? await extrasResponse.json() : { products: [], services: [] };
+  const memberships = membershipsResponse.ok
+    ? ((await membershipsResponse.json()) as PublicMemberships)
+    : { plans: [], contents: [] };
+  return {
+    extras: { products: extras.products ?? [], services: extras.services ?? [] },
+    memberships: { plans: memberships.plans ?? [], contents: memberships.contents ?? [] },
+  };
 }
 
 function storeUrl(handle: string) {
@@ -32,22 +60,30 @@ export async function generateMetadata({
     store.producer.bio ||
     `Escuchá y comprá beats de ${store.producer.displayName} en Mundo Sonoro.`;
   const ownUrl = storeUrl(handle);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const canonical = isStoreHost && ownUrl
+    ? ownUrl
+    : new URL(`/${encodeURIComponent(handle)}`, siteUrl).toString();
+  const image = store.landing?.coverUrl || store.landing?.logoUrl || store.producer.avatarUrl;
 
   return {
     title: store.landing?.seoTitle || `${name} · Mundo Sonoro`,
     description,
-    alternates: { canonical: isStoreHost && ownUrl ? ownUrl : `/${encodeURIComponent(handle)}` },
+    alternates: { canonical },
+    robots: store.beats.length > 0 ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: {
-      title: `${name} · Mundo Sonoro`,
+      title: store.landing?.seoTitle || `${name} · Mundo Sonoro`,
       description,
       type: 'website',
-      images: store.producer.avatarUrl ? [{ url: store.producer.avatarUrl }] : undefined,
+      url: canonical,
+      siteName: 'Mundo Sonoro',
+      images: image ? [{ url: image, alt: name }] : undefined,
     },
     twitter: {
-      card: store.producer.avatarUrl ? 'summary_large_image' : 'summary',
-      title: `${name} · Mundo Sonoro`,
+      card: image ? 'summary_large_image' : 'summary',
+      title: store.landing?.seoTitle || `${name} · Mundo Sonoro`,
       description,
-      images: store.producer.avatarUrl ? [store.producer.avatarUrl] : undefined,
+      images: image ? [image] : undefined,
     },
   };
 }
@@ -61,6 +97,32 @@ export default async function ProducerPage({ params }: { params: Promise<{ handl
     const ownUrl = storeUrl(handle);
     if (ownUrl) redirect(ownUrl);
   }
-  return <ProducerStorefront store={store} />;
+  const extras = await getStoreExtras(store.producer.username);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const canonical = isStoreHost && storeUrl(handle)
+    ? storeUrl(handle) as string
+    : new URL(`/${encodeURIComponent(handle)}`, siteUrl).toString();
+  const name = store.producer.storeName || store.producer.displayName;
+  return (
+    <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'ProfilePage',
+          name,
+          description: store.landing?.seoDescription || store.producer.bio || undefined,
+          url: canonical,
+          mainEntity: {
+            '@type': 'Person',
+            name: store.producer.displayName,
+            description: store.producer.bio || undefined,
+            image: store.producer.avatarUrl || undefined,
+            url: canonical,
+          },
+        }}
+      />
+      <ProducerStorefront store={{ ...store, ...extras }} />
+    </>
+  );
 }
 

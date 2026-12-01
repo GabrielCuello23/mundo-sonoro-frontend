@@ -99,6 +99,7 @@ type PublicKit = {
 type PublicService = {
   id: string;
   title: string;
+  slug: string;
   category: string;
   description: string;
   priceCents: number;
@@ -195,7 +196,7 @@ function BeatCard({
     coverGradients[beat.id.charCodeAt(0) % coverGradients.length];
   const license = beat.licenses[0];
   return (
-    <article className="group rounded-[1.75rem] border border-white/10 bg-white/[0.045] p-3 transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]">
+    <article id={`beat-${beat.id}`} className="group rounded-[1.75rem] border border-white/10 bg-white/[0.045] p-3 transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]">
       <div
         className={`relative aspect-[1.25] overflow-hidden rounded-[1.25rem] bg-gradient-to-br ${coverGradient}`}
       >
@@ -250,9 +251,9 @@ function BeatCard({
       </div>
       <div className="flex items-end justify-between gap-4 px-1 pb-1 pt-4">
         <div className="min-w-0">
-          <p className="truncate text-[17px] font-semibold tracking-tight text-white">
+          <Link href={`/beat/${beat.id}`} className="block truncate text-[17px] font-semibold tracking-tight text-white hover:text-[#d8fa6d]">
             {beat.title}
-          </p>
+          </Link>
           <a
             href={`/${beat.producer.username}`}
             className="mt-1 flex items-center gap-2 truncate text-sm text-white/50 hover:text-[#d8fa6d]"
@@ -794,6 +795,10 @@ export function LandingPage({
               <Link
                 href="/register?type=producer"
                 className="rounded-full bg-[#d8fa6d] px-5 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white"
+                onClick={(event) => {
+                  event.preventDefault();
+                  window.location.assign(event.currentTarget.href);
+                }}
               >
                 {t("navStore")} <ArrowRight className="ml-2 inline" size={16} />
               </Link>
@@ -822,7 +827,11 @@ export function LandingPage({
               <Link
                 href="/register?type=producer"
                 className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"
-                onClick={() => setMenuOpen(false)}
+                onClick={(event) => {
+                  event.preventDefault();
+                  setMenuOpen(false);
+                  window.location.assign(event.currentTarget.href);
+                }}
               >
                 {t("navStore")} <ArrowRight className="ml-2 inline" size={15} />
               </Link>
@@ -1082,9 +1091,9 @@ export function LandingPage({
                         </div>
                       </div>
                       <div className="p-4">
-                        <h4 className="truncate font-bold text-white">{kit.title}</h4>
+                        <h4 className="truncate font-bold text-white"><Link href={`/kit/${kit.slug}`} className="hover:text-[#d8fa6d]">{kit.title}</Link></h4>
                         <p className="mt-1 text-xs text-white/45">{t("byProducer")} {kit.producer.displayName}</p>
-                        <Link href={`/${kit.producer.username}`} className="mt-4 inline-flex items-center text-xs font-bold text-[#d8fa6d]">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link>
+                        <div className="mt-4 flex flex-wrap gap-4"><Link href={`/kit/${kit.slug}`} className="inline-flex items-center text-xs font-bold text-[#d8fa6d]">{t("buy")} <ArrowRight className="ml-2" size={14} /></Link><Link href={`/${kit.producer.username}`} className="inline-flex items-center text-xs font-bold text-white/60">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link></div>
                       </div>
                     </article>
                   ))}
@@ -1111,13 +1120,13 @@ export function LandingPage({
                   <article key={service.id} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h4 className="font-bold text-white">{service.title}</h4>
+                        <h4 className="font-bold text-white"><Link href={`/service/${service.slug}`} className="hover:text-[#ffb2a3]">{service.title}</Link></h4>
                         <p className="mt-1 text-xs text-white/45">{service.producer.displayName} · {service.deliveryDays} {t("days")}</p>
                       </div>
                       <span className="shrink-0 text-sm font-bold text-[#ff846c]">{formatPrice(service.priceCents)}</span>
                     </div>
                     <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/45">{service.description}</p>
-                    <Link href={`/${service.producer.username}#kits-services`} className="mt-4 inline-flex text-xs font-bold text-[#ffb2a3]">{t("requestService")} <ArrowRight className="ml-2" size={14} /></Link>
+                    <div className="mt-4 flex flex-wrap gap-4"><Link href={`/service/${service.slug}`} className="inline-flex text-xs font-bold text-[#ffb2a3]">{t("requestService")} <ArrowRight className="ml-2" size={14} /></Link><Link href={`/${service.producer.username}#kits-services`} className="inline-flex text-xs font-bold text-white/60">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link></div>
                   </article>
                 )) : (
                   <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">{t("servicesComing")}</div>

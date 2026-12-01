@@ -48,8 +48,9 @@ import {
   trackBeatEvent,
 } from "@/lib/public-engagement";
 import { LandingBlocks, type LandingDocument } from "@/components/storefront/landing-blocks";
+import { BeatComments } from "@/components/storefront/beat-comments";
 
-type PublicLicense = {
+export type PublicLicense = {
   id: string;
   type: "BASIC" | "PREMIUM" | "UNLIMITED" | "EXCLUSIVE" | "CUSTOM";
   name: string;
@@ -66,7 +67,7 @@ type PublicLicense = {
   sortOrder: number;
 };
 
-type PublicBeat = {
+export type PublicBeat = {
   id: string;
   title: string;
   description: string | null;
@@ -94,7 +95,7 @@ type PublicBeat = {
   licenses: PublicLicense[];
 };
 
-type PublicBundle = {
+export type PublicBundle = {
   id: string;
   name: string;
   description: string | null;
@@ -103,8 +104,9 @@ type PublicBundle = {
   items: Array<{ beatId: string; title: string }>;
 };
 
-type PublicDigitalProduct = {
+export type PublicDigitalProduct = {
   id: string;
+  slug?: string;
   title: string;
   description: string | null;
   type: string;
@@ -118,8 +120,9 @@ type PublicDigitalProduct = {
   preview: { audioUrl: string | null } | null;
 };
 
-type PublicServiceOffering = {
+export type PublicServiceOffering = {
   id: string;
+  slug?: string;
   title: string;
   category: string;
   description: string;
@@ -129,7 +132,7 @@ type PublicServiceOffering = {
   includes: string[];
 };
 
-type PublicMemberships = {
+export type PublicMemberships = {
   plans: Array<{
     id: string;
     name: string;
@@ -192,6 +195,8 @@ export type PublicProducerStore = {
   } | null;
   beats: PublicBeat[];
   bundles: PublicBundle[];
+  extras?: { products: PublicDigitalProduct[]; services: PublicServiceOffering[] };
+  memberships?: PublicMemberships;
 };
 
 function socialIcon(label: string) {
@@ -258,8 +263,8 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const [cartItems, setCartItems] = useState<StoreCartItem[]>([]);
   const [cartHydrated, setCartHydrated] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [extras, setExtras] = useState<{ products: PublicDigitalProduct[]; services: PublicServiceOffering[] }>({ products: [], services: [] });
-  const [memberships, setMemberships] = useState<PublicMemberships>({ plans: [], contents: [] });
+  const [extras] = useState<{ products: PublicDigitalProduct[]; services: PublicServiceOffering[] }>(store.extras ?? { products: [], services: [] });
+  const [memberships] = useState<PublicMemberships>(store.memberships ?? { plans: [], contents: [] });
   const [selectedDigitalProduct, setSelectedDigitalProduct] = useState<PublicDigitalProduct | null>(null);
   const [selectedService, setSelectedService] = useState<PublicServiceOffering | null>(null);
   const initials = store.producer.displayName.slice(0, 1).toUpperCase();
@@ -409,18 +414,6 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
     if (!cartHydrated) return;
     window.localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
   }, [cartHydrated, cartItems, cartStorageKey]);
-
-  useEffect(() => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
-    fetch(`${apiUrl}/public/producers/${encodeURIComponent(store.producer.username)}/extras`)
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => data && setExtras({ products: data.products ?? [], services: data.services ?? [] }))
-      .catch(() => undefined);
-    fetch(`${apiUrl}/public/producers/${encodeURIComponent(store.producer.username)}/memberships`)
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => data && setMemberships({ plans: data.plans ?? [], contents: data.contents ?? [] }))
-      .catch(() => undefined);
-  }, [store.producer.username]);
 
   useEffect(() => () => audioRef.current?.pause(), []);
 
@@ -910,7 +903,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
       )}
 
       {(extras.products.length > 0 || extras.services.length > 0) && (
-        <section className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
+        <section id="store-extras" className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
           <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr]">
             {extras.products.length > 0 && (
               <div>
@@ -926,7 +919,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
                         <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur">{product.type.replaceAll("_", " ")}</span>
                       </div>
                       <div className="p-4">
-                        <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-white">{product.title}</h3><span className="text-sm font-bold text-[#d8fa6d]">Desde {formatPrice(product.licenses?.[0]?.priceCents ?? product.priceCents)}</span></div>
+                        <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-white"><Link href={`/kit/${product.slug}`} className="hover:text-[#d8fa6d]">{product.title}</Link></h3><span className="text-sm font-bold text-[#d8fa6d]">Desde {formatPrice(product.licenses?.[0]?.priceCents ?? product.priceCents)}</span></div>
                         <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/45">{product.description ?? product.licenseName}</p>
                         {product.preview?.audioUrl && <audio className="mt-3 h-8 w-full" controls preload="none" src={product.preview.audioUrl}>Tu navegador no soporta audio.</audio>}
                         {product.soundCount ? <p className="mt-2 text-xs text-white/35">{product.soundCount} sonidos · {product.licenses?.length ?? 0} licencias</p> : null}
@@ -946,7 +939,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
                 <div className="space-y-3">
                   {extras.services.map((service) => (
                     <article key={service.id} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
-                      <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white">{service.title}</h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[#ff846c]">Desde {formatPrice(service.priceCents)}</span></div>
+                      <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white"><Link href={`/service/${service.slug ?? service.id}`} className="hover:text-[#ffb2a3]">{service.title}</Link></h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[#ff846c]">Desde {formatPrice(service.priceCents)}</span></div>
                       <p className="mt-3 text-sm leading-6 text-white/45">{service.description}</p>
                       <p className="mt-3 text-xs text-white/40">Entrega en {service.deliveryDays} días · {service.revisionsIncluded} revisión{service.revisionsIncluded === 1 ? "" : "es"}</p>
                       <button type="button" onClick={() => setSelectedService(service)} className="mt-4 w-full rounded-full border border-[#ff846c]/50 px-4 py-2.5 text-xs font-bold text-[#ffb2a3]">Solicitar servicio</button>
@@ -1108,7 +1101,7 @@ function PublicBeatCard({
   const [showLicenses, setShowLicenses] = useState(false);
   const [freeDownloadOpen, setFreeDownloadOpen] = useState(false);
   return (
-    <article className="group overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045] transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]">
+    <article id={`beat-${beat.id}`} className="group overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045] transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]">
       <div className="relative aspect-[1.25] overflow-hidden bg-[#202820]">
         {beat.cover ? (
           <Image
@@ -1281,6 +1274,7 @@ function PublicBeatCard({
             onClose={() => setFreeDownloadOpen(false)}
           />
         )}
+        <BeatComments beatId={beat.id} />
       </div>
     </article>
   );

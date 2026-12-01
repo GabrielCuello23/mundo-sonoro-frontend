@@ -14,16 +14,8 @@ export const metadata: Metadata = {
   description:
     "Descubrí beats que te representan, comprá licencias y construí una tienda para vender tu sonido.",
   applicationName: "Mundo Sonoro",
-  keywords: [
-    "beats",
-    "productores musicales",
-    "licencias musicales",
-    "tienda de beats",
-    "marketplace musical",
-  ],
   authors: [{ name: "Mundo Sonoro" }],
   creator: "Mundo Sonoro",
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "es_AR",
@@ -32,19 +24,21 @@ export const metadata: Metadata = {
     title: "Mundo Sonoro — Tu sonido, tu mundo",
     description:
       "Descubrí beats, comprá licencias y construí tu tienda para vender tu sonido.",
+    images: [{ url: "/opengraph-image", alt: "Mundo Sonoro" }],
   },
   twitter: {
     card: "summary",
     title: "Mundo Sonoro — Tu sonido, tu mundo",
     description:
       "Descubrí beats, comprá licencias y construí tu tienda para vender tu sonido.",
+    images: ["/opengraph-image"],
   },
   robots: { index: true, follow: true },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/apple-icon.svg", type: "image/svg+xml" }],
   },
-  manifest: "/site.webmanifest",
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {

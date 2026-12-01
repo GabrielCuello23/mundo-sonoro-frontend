@@ -429,6 +429,13 @@ const translations: Record<Language, Record<string, string>> = {
   },
 };
 
+Object.assign(translations.es, { audioUnsupported: "Tu navegador no soporta reproducción de audio.", genre: "Género", mood: "Mood", musicalKey: "Tonalidad", startingAt: "Desde", sounds: "sonidos", delivery: "Entrega", revisions: "Revisiones", includes: "Incluye" });
+Object.assign(translations.en, { audioUnsupported: "Your browser does not support audio playback.", genre: "Genre", mood: "Mood", musicalKey: "Key", startingAt: "Starting at", sounds: "sounds", delivery: "Delivery", revisions: "Revisions", includes: "Includes" });
+Object.assign(translations.pt, { audioUnsupported: "Seu navegador não suporta reprodução de áudio.", genre: "Gênero", mood: "Mood", musicalKey: "Tonalidade", startingAt: "A partir de", sounds: "sons", delivery: "Entrega", revisions: "Revisões", includes: "Inclui" });
+Object.assign(translations.it, { audioUnsupported: "Il tuo browser non supporta la riproduzione audio.", genre: "Genere", mood: "Mood", musicalKey: "Tonalità", startingAt: "A partire da", sounds: "suoni", delivery: "Consegna", revisions: "Revisioni", includes: "Include" });
+Object.assign(translations.de, { audioUnsupported: "Dein Browser unterstützt keine Audiowiedergabe.", genre: "Genre", mood: "Mood", musicalKey: "Tonart", startingAt: "Ab", sounds: "Sounds", delivery: "Lieferung", revisions: "Revisionen", includes: "Enthalten" });
+Object.assign(translations.fr, { audioUnsupported: "Votre navigateur ne prend pas en charge la lecture audio.", genre: "Genre", mood: "Mood", musicalKey: "Tonalité", startingAt: "À partir de", sounds: "sons", delivery: "Livraison", revisions: "Révisions", includes: "Inclus" });
+
 const warnedMissingTranslations = new Set<string>();
 
 function resolveTranslation(language: Language, key: string, fallback?: string): string {
@@ -1620,6 +1627,115 @@ Object.assign(translations.pt, { membershipKicker: "Membros", membershipTitle: "
 Object.assign(translations.it, { membershipKicker: "Abbonamenti", membershipTitle: "Entra nella community.", membershipDescription: "Piani ricorrenti per sostenere il processo creativo del produttore e accedere a contenuti privati.", membershipLevel: "Livello", membershipDefaultDescription: "Vantaggi esclusivi per chi vuole avvicinarsi al suono.", monthlyDownloads: "download mensili", membershipInquirySubject: "Richiesta abbonamento", joinMembership: "Voglio partecipare", membershipContactHint: "Contatta il produttore per attivare questo livello.", exclusiveLibrary: "Biblioteca privata", exclusiveContentHint: "Contenuti esclusivi per i membri di questo livello.", membersOnly: "Solo per membri" });
 Object.assign(translations.de, { membershipKicker: "Mitgliedschaften", membershipTitle: "Werde Teil der Community.", membershipDescription: "Wiederkehrende Pläne, die den kreativen Prozess dieses Produzenten unterstützen und private Inhalte freischalten.", membershipLevel: "Stufe", membershipDefaultDescription: "Exklusive Vorteile für alle, die dem Sound näherkommen möchten.", monthlyDownloads: "Downloads pro Monat", membershipInquirySubject: "Anfrage zur Mitgliedschaft", joinMembership: "Mitglied werden", membershipContactHint: "Kontaktiere den Produzenten, um diese Stufe zu aktivieren.", exclusiveLibrary: "Private Bibliothek", exclusiveContentHint: "Exklusive Inhalte für Mitglieder dieser Stufe.", membersOnly: "Nur für Mitglieder" });
 Object.assign(translations.fr, { membershipKicker: "Abonnements", membershipTitle: "Rejoignez la communauté.", membershipDescription: "Des formules récurrentes pour soutenir le processus créatif du producteur et accéder à du contenu privé.", membershipLevel: "Niveau", membershipDefaultDescription: "Des avantages exclusifs pour rester au plus près du son.", monthlyDownloads: "téléchargements mensuels", membershipInquirySubject: "Demande d’abonnement", joinMembership: "Rejoindre", membershipContactHint: "Contactez le producteur pour activer ce niveau.", exclusiveLibrary: "Bibliothèque privée", exclusiveContentHint: "Contenu exclusif pour les membres de ce niveau.", membersOnly: "Réservé aux membres" });
+
+Object.assign(translations.es, {
+  comments: "Comentarios",
+  viewComments: "Ver comentarios",
+  loadingComments: "Cargando comentarios…",
+  noCommentsYet: "Todavía no hay comentarios. Sé la primera persona en dejar uno.",
+  writeComment: "Dejá tu comentario",
+  commentPlaceholder: "¿Qué te transmite este beat?",
+  commentPublishAs: "Publicar como",
+  anonymousUser: "Anónimo",
+  communityMember: "Miembro de la comunidad",
+  commentGuestHint: "Podés comentar sin iniciar sesión. Tu comentario aparecerá como anónimo.",
+  commentAliasLabel: "Nombre visible (opcional)",
+  commentAliasPlaceholder: "Si lo dejás vacío, aparecerá como Anónimo",
+  sendingComment: "Publicando…",
+  publishComment: "Publicar comentario",
+  commentsLoadError: "No pudimos cargar los comentarios.",
+  commentsSubmitError: "No pudimos publicar el comentario.",
+});
+Object.assign(translations.en, {
+  comments: "Comments",
+  viewComments: "View comments",
+  loadingComments: "Loading comments…",
+  noCommentsYet: "There are no comments yet. Be the first to leave one.",
+  writeComment: "Leave a comment",
+  commentPlaceholder: "What does this beat make you feel?",
+  commentPublishAs: "Publish as",
+  anonymousUser: "Anonymous",
+  communityMember: "Community member",
+  commentGuestHint: "You can comment without signing in. Your comment will appear as anonymous.",
+  commentAliasLabel: "Visible name (optional)",
+  commentAliasPlaceholder: "Leave blank to appear as Anonymous",
+  sendingComment: "Publishing…",
+  publishComment: "Publish comment",
+  commentsLoadError: "We could not load the comments.",
+  commentsSubmitError: "We could not publish the comment.",
+});
+Object.assign(translations.pt, {
+  comments: "Comentários",
+  viewComments: "Ver comentários",
+  loadingComments: "Carregando comentários…",
+  noCommentsYet: "Ainda não há comentários. Seja a primeira pessoa a deixar um.",
+  writeComment: "Deixe seu comentário",
+  commentPlaceholder: "O que este beat transmite para você?",
+  commentPublishAs: "Publicar como",
+  anonymousUser: "Anônimo",
+  communityMember: "Membro da comunidade",
+  commentGuestHint: "Você pode comentar sem entrar. Seu comentário aparecerá como anônimo.",
+  commentAliasLabel: "Nome visível (opcional)",
+  commentAliasPlaceholder: "Deixe em branco para aparecer como Anônimo",
+  sendingComment: "Publicando…",
+  publishComment: "Publicar comentário",
+  commentsLoadError: "Não foi possível carregar os comentários.",
+  commentsSubmitError: "Não foi possível publicar o comentário.",
+});
+Object.assign(translations.it, {
+  comments: "Commenti",
+  viewComments: "Vedi commenti",
+  loadingComments: "Caricamento commenti…",
+  noCommentsYet: "Non ci sono ancora commenti. Lascia il primo.",
+  writeComment: "Lascia un commento",
+  commentPlaceholder: "Cosa ti trasmette questo beat?",
+  commentPublishAs: "Pubblica come",
+  anonymousUser: "Anonimo",
+  communityMember: "Membro della community",
+  commentGuestHint: "Puoi commentare senza accedere. Il tuo commento apparirà come anonimo.",
+  commentAliasLabel: "Nome visibile (facoltativo)",
+  commentAliasPlaceholder: "Lascia vuoto per apparire come Anonimo",
+  sendingComment: "Pubblicazione…",
+  publishComment: "Pubblica commento",
+  commentsLoadError: "Non è stato possibile caricare i commenti.",
+  commentsSubmitError: "Non è stato possibile pubblicare il commento.",
+});
+Object.assign(translations.de, {
+  comments: "Kommentare",
+  viewComments: "Kommentare ansehen",
+  loadingComments: "Kommentare werden geladen…",
+  noCommentsYet: "Noch keine Kommentare. Hinterlasse den ersten.",
+  writeComment: "Kommentar schreiben",
+  commentPlaceholder: "Was vermittelt dir dieser Beat?",
+  commentPublishAs: "Veröffentlichen als",
+  anonymousUser: "Anonym",
+  communityMember: "Community-Mitglied",
+  commentGuestHint: "Du kannst ohne Anmeldung kommentieren. Dein Kommentar erscheint anonym.",
+  commentAliasLabel: "Sichtbarer Name (optional)",
+  commentAliasPlaceholder: "Leer lassen, um als Anonym zu erscheinen",
+  sendingComment: "Wird veröffentlicht…",
+  publishComment: "Kommentar veröffentlichen",
+  commentsLoadError: "Kommentare konnten nicht geladen werden.",
+  commentsSubmitError: "Kommentar konnte nicht veröffentlicht werden.",
+});
+Object.assign(translations.fr, {
+  comments: "Commentaires",
+  viewComments: "Voir les commentaires",
+  loadingComments: "Chargement des commentaires…",
+  noCommentsYet: "Il n’y a pas encore de commentaire. Soyez la première personne à en laisser un.",
+  writeComment: "Laisser un commentaire",
+  commentPlaceholder: "Que vous transmet ce beat ?",
+  commentPublishAs: "Publier en tant que",
+  anonymousUser: "Anonyme",
+  communityMember: "Membre de la communauté",
+  commentGuestHint: "Vous pouvez commenter sans vous connecter. Votre commentaire apparaîtra comme anonyme.",
+  commentAliasLabel: "Nom visible (facultatif)",
+  commentAliasPlaceholder: "Laissez vide pour apparaître comme Anonyme",
+  sendingComment: "Publication…",
+  publishComment: "Publier le commentaire",
+  commentsLoadError: "Impossible de charger les commentaires.",
+  commentsSubmitError: "Impossible de publier le commentaire.",
+});
 
 type LanguageContextValue = {
   language: Language;

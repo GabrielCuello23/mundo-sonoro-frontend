@@ -14,7 +14,17 @@ async function getPlaylist(slug: string): Promise<PublicPlaylist> {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const playlist = await getPlaylist((await params).slug);
-  return { title: `${playlist.name} · Playlist de Mundo Sonoro`, description: playlist.description || `Playlist curada por ${playlist.owner.displayName} en Mundo Sonoro.` };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const url = new URL(`/playlist/${encodeURIComponent(playlist.slug)}`, siteUrl).toString();
+  const description = playlist.description || `Playlist curada por ${playlist.owner.displayName} en Mundo Sonoro.`;
+  return {
+    title: `${playlist.name} · Playlist de Mundo Sonoro`,
+    description,
+    alternates: { canonical: url },
+    robots: playlist.items.length > 0 ? { index: true, follow: true } : { index: false, follow: false },
+    openGraph: { type: "music.playlist", url, title: `${playlist.name} · Mundo Sonoro`, description },
+    twitter: { card: "summary", title: `${playlist.name} · Mundo Sonoro`, description },
+  };
 }
 
 export default async function PlaylistRoute({ params }: { params: Promise<{ slug: string }> }) {

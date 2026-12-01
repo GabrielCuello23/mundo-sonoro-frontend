@@ -1,9 +1,8 @@
-"use client";
-
-import { useParams } from "next/navigation";
+import type { Metadata } from "next";
 import { OfferCheckoutPage } from "@/components/offers/offer-checkout-page";
 
-export default function OfferRoute() {
-  const params = useParams<{ id: string }>();
-  return <OfferCheckoutPage offerId={params.id} />;
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+export default async function OfferRoute({ params }: { params: Promise<{ id: string }> }) {
+  return <OfferCheckoutPage offerId={(await params).id} />;
 }
