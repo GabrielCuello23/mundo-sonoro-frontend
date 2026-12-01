@@ -31,6 +31,7 @@ import {
   Pause,
   Package,
   Play,
+  Quote,
   ShoppingCart,
   Sparkles,
   Upload,
@@ -142,6 +143,17 @@ const waveform = [
   18, 34, 24, 48, 38, 62, 30, 52, 22, 44, 66, 28, 46, 36, 58, 26, 44, 20, 36,
   54, 29, 42, 25, 49, 31, 57, 22, 38, 46, 26, 40, 18,
 ];
+
+const testimonialCards = [
+  { quoteKey: "testimonialQuote1", profileKey: "testimonialProfile1", roleKey: "testimonialProducerRole", tone: "lime" },
+  { quoteKey: "testimonialQuote2", profileKey: "testimonialProfile2", roleKey: "testimonialProducerRole", tone: "coral" },
+  { quoteKey: "testimonialQuote3", profileKey: "testimonialProfile3", roleKey: "testimonialProducerRole", tone: "teal" },
+  { quoteKey: "testimonialQuote4", profileKey: "testimonialProfile4", roleKey: "testimonialProducerRole", tone: "violet" },
+  { quoteKey: "testimonialQuote5", profileKey: "testimonialProfile5", roleKey: "testimonialBuyerRole", tone: "teal" },
+  { quoteKey: "testimonialQuote6", profileKey: "testimonialProfile6", roleKey: "testimonialBuyerRole", tone: "lime" },
+  { quoteKey: "testimonialQuote7", profileKey: "testimonialProfile7", roleKey: "testimonialBuyerRole", tone: "coral" },
+  { quoteKey: "testimonialQuote8", profileKey: "testimonialProfile8", roleKey: "testimonialBuyerRole", tone: "violet" },
+] as const;
 
 function Waveform({
   color = "bg-[#d8fa6d]",
@@ -372,6 +384,10 @@ export function LandingPage({
   const [savedSearches, setSavedSearches] = useState<Array<{ id: string; label: string; query: string; genre: string; createdAt: string }>>([]);
   const [hydrated, setHydrated] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const heroVisualRef = useRef<HTMLDivElement | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const audioSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
   useEffect(() => {
     try {
@@ -449,9 +465,61 @@ export function LandingPage({
   useEffect(
     () => () => {
       audioRef.current?.pause();
+      audioSourceRef.current?.disconnect();
+      analyserRef.current?.disconnect();
+      void audioContextRef.current?.close();
     },
     [],
   );
+
+  useEffect(() => {
+    if (!activeBeat) return;
+    let frame = 0;
+    const frequencyData = new Uint8Array(64);
+    const readAverage = (from: number, to: number) => {
+      let total = 0;
+      for (let index = from; index < to; index += 1) total += frequencyData[index] ?? 0;
+      return total / Math.max(1, to - from) / 255;
+    };
+    const animateVisualizer = () => {
+      const visual = heroVisualRef.current;
+      const analyser = analyserRef.current;
+      if (visual && analyser) {
+        analyser.getByteFrequencyData(frequencyData);
+        const bass = readAverage(0, 8);
+        const mids = readAverage(8, 24);
+        const treble = readAverage(24, 44);
+        visual.style.setProperty("--audio-scale", (1 + bass * 0.055 + mids * 0.02).toFixed(3));
+        visual.style.setProperty("--audio-opacity", (0.42 + bass * 0.58).toFixed(3));
+        visual.style.setProperty("--audio-rotation", `${((treble - 0.5) * 8).toFixed(2)}deg`);
+      }
+      frame = requestAnimationFrame(animateVisualizer);
+    };
+    frame = requestAnimationFrame(animateVisualizer);
+    return () => cancelAnimationFrame(frame);
+  }, [activeBeat]);
+
+  useEffect(() => {
+    const revealElements = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-reveal]"),
+    );
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      revealElements.forEach((element) => element.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.14 },
+    );
+    revealElements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
 
   const genres = useMemo(
     () => [
@@ -522,17 +590,54 @@ export function LandingPage({
     0,
   );
 
+  const clearAudioVisualizer = () => {
+    audioSourceRef.current?.disconnect();
+    analyserRef.current?.disconnect();
+    audioSourceRef.current = null;
+    analyserRef.current = null;
+    heroVisualRef.current?.style.setProperty("--audio-scale", "1");
+    heroVisualRef.current?.style.setProperty("--audio-opacity", "0.42");
+    heroVisualRef.current?.style.setProperty("--audio-rotation", "0deg");
+  };
+
   const togglePlay = (beat: PublicCatalogBeat) => {
     if (activeBeat === beat.id) {
       audioRef.current?.pause();
+      clearAudioVisualizer();
       setActiveBeat(null);
       return;
     }
     audioRef.current?.pause();
     const audio = new Audio(beat.audio.audioUrl);
-    audio.onended = () => setActiveBeat(null);
+    clearAudioVisualizer();
+    try {
+      const AudioContextConstructor = window.AudioContext;
+      if (AudioContextConstructor) {
+        const context = audioContextRef.current ?? new AudioContextConstructor();
+        const analyser = context.createAnalyser();
+        const source = context.createMediaElementSource(audio);
+        analyser.fftSize = 128;
+        analyser.smoothingTimeConstant = 0.82;
+        source.connect(analyser);
+        analyser.connect(context.destination);
+        audioContextRef.current = context;
+        audioSourceRef.current = source;
+        analyserRef.current = analyser;
+        if (context.state === "suspended") void context.resume();
+      }
+    } catch {
+      // Audio keeps working when the browser blocks analysis for a cross-origin source.
+      clearAudioVisualizer();
+    }
+    audio.onended = () => {
+      clearAudioVisualizer();
+      setActiveBeat(null);
+    };
     audioRef.current = audio;
-    void audio.play().catch(() => setActiveBeat(null));
+    void audio.play().catch(() => {
+      clearAudioVisualizer();
+      setActiveBeat(null);
+    });
     setActiveBeat(beat.id);
     setHistoryIds((current) => [beat.id, ...current.filter((id) => id !== beat.id)].slice(0, 12));
     void trackBeatEvent(beat.id, "PLAY");
@@ -707,6 +812,7 @@ export function LandingPage({
     setDiscoveryTab("forYou");
   };
   const discoveryKits: DiscoveryKit[] = kits.map((kit) => ({ id: kit.id, title: kit.title, type: kit.type, priceCents: kit.priceCents, producer: kit.producer }));
+  const heroBeat = beats[0];
 
   return (
     <main className="overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]">
@@ -736,6 +842,9 @@ export function LandingPage({
             </a>
             <a href="#producers" className="transition hover:text-white">
               {t("navProducers")}
+            </a>
+            <a href="#testimonials" className="transition hover:text-white">
+              {t("navTestimonials")}
             </a>
             <a href="#pricing" className="transition hover:text-white">
               {t("navPlans")}
@@ -833,6 +942,9 @@ export function LandingPage({
               <a href="#producers" onClick={() => setMenuOpen(false)}>
                 {t("navProducers")}
               </a>
+              <a href="#testimonials" onClick={() => setMenuOpen(false)}>
+                {t("navTestimonials")}
+              </a>
               <a href="#pricing" onClick={() => setMenuOpen(false)}>
                 {t("navPlans")}
               </a>
@@ -905,13 +1017,29 @@ export function LandingPage({
               </p>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-[510px] lg:mr-0">
+          <div className="relative mx-auto w-full max-w-[510px] lg:mr-0" data-reveal>
             <div className="absolute -right-10 top-8 h-40 w-40 rounded-full bg-[#ff846c]/25 blur-3xl" />
-            <div className="float-card relative rounded-[2rem] border border-white/15 bg-[#161b14]/90 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl">
-              <div className="relative aspect-[1.12] overflow-hidden rounded-[1.35rem] bg-[#a7bf78] p-6 text-[#0b0d0b]">
+            <div
+              className={`float-card hero-interactive-card relative rounded-[2rem] border border-white/15 bg-[#161b14]/90 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl ${activeBeat ? "hero-is-listening" : ""}`}
+              onPointerMove={(event) => {
+                const bounds = event.currentTarget.getBoundingClientRect();
+                event.currentTarget.style.setProperty("--pointer-x", `${((event.clientX - bounds.left) / bounds.width) * 100}%`);
+                event.currentTarget.style.setProperty("--pointer-y", `${((event.clientY - bounds.top) / bounds.height) * 100}%`);
+              }}
+              onPointerLeave={(event) => {
+                event.currentTarget.style.setProperty("--pointer-x", "70%");
+                event.currentTarget.style.setProperty("--pointer-y", "20%");
+              }}
+            >
+              <div ref={heroVisualRef} className="hero-visual-surface relative aspect-[1.12] overflow-hidden rounded-[1.35rem] bg-[#a7bf78] p-6 text-[#0b0d0b]">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(255,255,255,.65),transparent_25%),linear-gradient(140deg,#d8fa6d,#51743f_58%,#1b2b22)]" />
                 <div className="absolute -right-10 -top-12 h-64 w-64 rounded-full border-[36px] border-black/10" />
                 <div className="absolute bottom-6 left-6 h-28 w-28 rounded-full bg-[#ff846c] mix-blend-multiply" />
+                <div className="hero-audio-field pointer-events-none absolute inset-0" aria-hidden="true">
+                  <span className="hero-audio-halo" />
+                  <span className="hero-audio-ring hero-audio-ring-one" />
+                  <span className="hero-audio-ring hero-audio-ring-two" />
+                </div>
                 <div className="relative flex h-full flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-black uppercase tracking-[0.2em]">
                     <span>MS / 001</span>
@@ -934,10 +1062,12 @@ export function LandingPage({
               </div>
               <div className="flex items-center gap-4 px-2 pb-1 pt-5">
                 <button
-                  aria-label={`${t("play", "Play")} Madrugada lenta`}
+                  type="button"
+                  aria-label={`${activeBeat === heroBeat?.id ? t("pause") : t("play")} Madrugada lenta`}
+                  onClick={() => heroBeat && togglePlay(heroBeat)}
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b] transition hover:scale-105"
                 >
-                  <Play fill="currentColor" size={18} className="ml-0.5" />
+                  {activeBeat === heroBeat?.id ? <Pause fill="currentColor" size={18} /> : <Play fill="currentColor" size={18} className="ml-0.5" />}
                 </button>
                 <div className="min-w-0 flex-1">
                   <div className="flex justify-between text-xs">
@@ -989,7 +1119,8 @@ export function LandingPage({
 
       <section
         id="explore"
-        className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32"
+        className="reveal-on-scroll mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32"
+        data-reveal
       >
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
@@ -1071,7 +1202,7 @@ export function LandingPage({
         )}
       </section>
 
-      <section id="kits-services" className="border-y border-white/10 bg-[#111510]">
+      <section id="kits-services" className="reveal-on-scroll border-y border-white/10 bg-[#111510]" data-reveal>
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
@@ -1161,7 +1292,8 @@ export function LandingPage({
 
       <section
         id="producers"
-        className="relative border-y border-white/10 bg-[#f4f3ec] text-[#0b0d0b]"
+        className="reveal-on-scroll relative border-y border-white/10 bg-[#f4f3ec] text-[#0b0d0b]"
+        data-reveal
       >
         <div className="mx-auto grid max-w-7xl gap-14 px-6 py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-10 lg:py-32">
           <div>
@@ -1234,7 +1366,7 @@ export function LandingPage({
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
+      <section className="reveal-on-scroll mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32" data-reveal>
         <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
           <div>
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#ff846c]">
@@ -1285,7 +1417,60 @@ export function LandingPage({
         </div>
       </section>
 
-      <section id="pricing" className="border-y border-white/10 bg-[#111510]">
+      <section id="testimonials" className="reveal-on-scroll border-y border-white/10 bg-[#111510]" data-reveal>
+        <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
+          <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-end">
+            <div>
+              <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#d8fa6d]">
+                {t("testimonialsKicker")}
+              </p>
+              <h2 className="max-w-xl text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
+                {t("testimonialsTitle")}
+              </h2>
+            </div>
+            <p className="max-w-xl text-lg leading-8 text-white/50">
+              {t("testimonialsDescription")}
+            </p>
+          </div>
+
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {testimonialCards.map((testimonial) => {
+              const toneClass = {
+                lime: "text-[#d8fa6d]",
+                coral: "text-[#ff846c]",
+                teal: "text-[#9eece0]",
+                violet: "text-[#aca3ff]",
+              }[testimonial.tone];
+              return (
+                <article
+                  key={testimonial.quoteKey}
+                  className="flex min-h-[300px] flex-col rounded-[1.5rem] border border-white/10 bg-[#171c16] p-6 transition hover:-translate-y-1 hover:border-white/25"
+                >
+                  <div className="flex items-center justify-between">
+                    <Quote className={toneClass} size={24} />
+                    <span className={`text-[10px] font-bold uppercase tracking-[0.16em] ${toneClass}`}>
+                      {t("testimonialExampleLabel")}
+                    </span>
+                  </div>
+                  <blockquote className="mt-8 flex-1 text-lg font-semibold leading-7 tracking-[-0.02em] text-white">
+                    {t(testimonial.quoteKey)}
+                  </blockquote>
+                  <footer className="mt-8 border-t border-white/10 pt-4">
+                    <p className="text-sm font-bold text-white">{t(testimonial.profileKey)}</p>
+                    <p className="mt-1 text-xs text-white/45">{t(testimonial.roleKey)}</p>
+                  </footer>
+                </article>
+              );
+            })}
+          </div>
+
+          <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-white/35">
+            {t("testimonialsDisclaimer")}
+          </p>
+        </div>
+      </section>
+
+      <section id="pricing" className="reveal-on-scroll border-y border-white/10 bg-[#111510]" data-reveal>
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
@@ -1401,7 +1586,7 @@ export function LandingPage({
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10">
+      <section className="reveal-on-scroll mx-auto max-w-7xl px-6 py-24 lg:px-10" data-reveal>
         <div className="grid gap-14 lg:grid-cols-[0.7fr_1.3fr]">
           <div>
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-white/35">
