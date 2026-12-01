@@ -71,6 +71,10 @@ a {
   animation: float-card 6s ease-in-out infinite;
 }
 
+.plan-attention {
+  animation: plan-attention 5.5s ease-in-out infinite;
+}
+
 .wave-bar {
   transform-origin: center;
   animation: wave 1.25s ease-in-out infinite alternate;
@@ -130,6 +134,21 @@ a {
 @keyframes float-card {
   0%, 100% { transform: translateY(0) rotate(-1.5deg); }
   50% { transform: translateY(-11px) rotate(1deg); }
+}
+
+@keyframes plan-attention {
+  0%, 72%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 rgba(216, 250, 109, 0);
+  }
+  78% {
+    transform: translateY(-6px) scale(1.025);
+    box-shadow: 0 18px 42px rgba(216, 250, 109, 0.22), 0 0 0 6px rgba(216, 250, 109, 0.08);
+  }
+  84% {
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: 0 10px 28px rgba(216, 250, 109, 0.14), 0 0 0 3px rgba(216, 250, 109, 0.05);
+  }
 }
 
 @keyframes wave {

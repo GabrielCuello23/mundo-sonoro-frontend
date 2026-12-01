@@ -55,6 +55,7 @@ import {
   type DiscoveryKit,
   type DiscoveryTab,
 } from "@/components/discovery/discovery-hub";
+import { getBackofficeUrl } from "@/lib/auth-redirect";
 
 export type PublicCatalogBeat = {
   id: string;
@@ -785,23 +786,34 @@ export function LandingPage({
               )}
             </button>
             <div className="hidden items-center gap-3 md:flex">
-              {authChecked && !isAuthenticated && <Link href="/login" className="px-4 py-2 text-sm font-medium text-white/70 transition hover:text-white">{t("signIn")}</Link>}
-              <Link
-                href="/register"
-                className="px-4 py-2 text-sm font-medium text-white/70 transition hover:text-white"
-              >
-                {t("navRegister")}
-              </Link>
-              <Link
-                href="/register?type=producer"
-                className="rounded-full bg-[#d8fa6d] px-5 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white"
-                onClick={(event) => {
-                  event.preventDefault();
-                  window.location.assign(event.currentTarget.href);
-                }}
-              >
-                {t("navStore")} <ArrowRight className="ml-2 inline" size={16} />
-              </Link>
+              {authChecked && isAuthenticated ? (
+                <a
+                  href={getBackofficeUrl()}
+                  className="rounded-full bg-[#d8fa6d] px-5 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white"
+                >
+                  {t("goToBackoffice")} <ArrowRight className="ml-2 inline" size={16} />
+                </a>
+              ) : (
+                <>
+                  {authChecked && <Link href="/login" className="px-4 py-2 text-sm font-medium text-white/70 transition hover:text-white">{t("signIn")}</Link>}
+                  {authChecked && <Link
+                    href="/register"
+                    className="px-4 py-2 text-sm font-medium text-white/70 transition hover:text-white"
+                  >
+                    {t("navRegister")}
+                  </Link>}
+                  <Link
+                    href="/register?type=producer"
+                    className="rounded-full bg-[#d8fa6d] px-5 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      window.location.assign(event.currentTarget.href);
+                    }}
+                  >
+                    {t("navStore")} <ArrowRight className="ml-2 inline" size={16} />
+                  </Link>
+                </>
+              )}
             </div>
             <button
               aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
@@ -824,17 +836,27 @@ export function LandingPage({
               <a href="#pricing" onClick={() => setMenuOpen(false)}>
                 {t("navPlans")}
               </a>
-              <Link
-                href="/register?type=producer"
-                className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"
-                onClick={(event) => {
-                  event.preventDefault();
-                  setMenuOpen(false);
-                  window.location.assign(event.currentTarget.href);
-                }}
-              >
-                {t("navStore")} <ArrowRight className="ml-2 inline" size={15} />
-              </Link>
+              {authChecked && isAuthenticated ? (
+                <a
+                  href={getBackofficeUrl()}
+                  className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {t("goToBackoffice")} <ArrowRight className="ml-2 inline" size={15} />
+                </a>
+              ) : (
+                <Link
+                  href="/register?type=producer"
+                  className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setMenuOpen(false);
+                    window.location.assign(event.currentTarget.href);
+                  }}
+                >
+                  {t("navStore")} <ArrowRight className="ml-2 inline" size={15} />
+                </Link>
+              )}
             </div>
           </div>
         )}
@@ -1317,7 +1339,7 @@ export function LandingPage({
                 {t("startFree")} <ArrowRight className="ml-3" size={16} />
               </Link>
             </div>
-            <div className="relative overflow-hidden rounded-[1.75rem] bg-[#d8fa6d] p-7 text-[#0b0d0b] sm:p-9">
+            <div className="plan-attention relative z-10 overflow-hidden rounded-[1.75rem] bg-[#d8fa6d] p-7 text-[#0b0d0b] sm:p-9">
               <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[30px] border-black/10" />
               <div className="relative flex items-center justify-between">
                 <h3 className="text-xl font-bold">{t("monthly")}</h3>
