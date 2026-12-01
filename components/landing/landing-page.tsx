@@ -1318,7 +1318,7 @@ export function LandingPage({
               </div>
               <div className="relative mt-8 flex items-baseline gap-2">
                 <span className="text-5xl font-black tracking-[-0.07em]">
-                  $15.000 ARS
+                  {t("monthlyPrice")}
                 </span>
                 <span className="text-sm text-black/50">{t("perMonth")}</span>
               </div>
@@ -1353,7 +1353,7 @@ export function LandingPage({
                 <span className="rounded-full bg-[#9eece0] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#0b0d0b]">Tu web</span>
               </div>
               <div className="relative mt-8 flex items-baseline gap-2">
-                <span className="text-5xl font-black tracking-[-0.07em]">$20.000 ARS</span>
+                <span className="text-5xl font-black tracking-[-0.07em]">{t("proPrice")}</span>
                 <span className="text-sm text-white/45">{t("perMonth")}</span>
               </div>
               <p className="relative mt-4 max-w-sm text-sm leading-6 text-white/55">Todo lo del plan mensual y una landing propia en tu subdominio de Mundo Sonoro.</p>

@@ -262,7 +262,7 @@ export function SubscriptionCheckout() {
     }
   }
 
-  const selectedPlanPrice = status?.plans?.[selectedPlan]?.price ?? (selectedPlan === "PRO" ? 20000 : 15000);
+  const selectedPlanPrice = status?.plans?.[selectedPlan]?.price ?? 1;
   const selectedPlanCurrency = status?.plans?.[selectedPlan]?.currency ?? status?.currency ?? "ARS";
   const selectedPlanIsActive = status?.isActive && status.subscriptionPlan === selectedPlan;
 
@@ -351,7 +351,7 @@ export function SubscriptionCheckout() {
               <div className="mb-6 grid gap-3 sm:grid-cols-2">
                 {(["MONTHLY", "PRO"] as ProducerPlan[]).map((plan) => {
                   const isSelected = selectedPlan === plan;
-                  const price = status?.plans?.[plan]?.price ?? (plan === "PRO" ? 20000 : 15000);
+                  const price = status?.plans?.[plan]?.price ?? 1;
                   return (
                     <button
                       key={plan}
