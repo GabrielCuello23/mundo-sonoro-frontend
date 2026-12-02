@@ -75,6 +75,39 @@ a {
   animation: plan-attention 5.5s ease-in-out infinite;
 }
 
+.testimonial-feature {
+  isolation: isolate;
+}
+
+.testimonial-feature-glow {
+  position: absolute;
+  right: -12%;
+  top: -20%;
+  z-index: -1;
+  width: 22rem;
+  height: 22rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(216, 250, 109, 0.32), transparent 68%);
+  filter: blur(8px);
+  opacity: 0.8;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease;
+}
+
+.testimonial-feature:hover .testimonial-feature-glow {
+  transform: translate(-12%, 14%) scale(1.12);
+  opacity: 1;
+}
+
+.testimonial-list article,
+.testimonial-bottom-grid article {
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), padding 350ms ease;
+}
+
+.testimonial-list article:hover,
+.testimonial-bottom-grid article:hover {
+  transform: translateX(6px);
+}
+
 .reveal-on-scroll {
   opacity: 0;
   transform: translateY(32px);
@@ -250,5 +283,18 @@ a {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .testimonial-feature {
+    min-height: 410px;
+    border-radius: 1.75rem;
+    padding: 1.5rem;
+  }
+
+  .testimonial-feature-glow {
+    right: -35%;
+    top: -12%;
   }
 }

@@ -9,9 +9,17 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "npm run start:develop",
+    "start:develop": "node --env-file=.env.development ./node_modules/next/dist/bin/next dev",
+    "dev:staging": "node --env-file=.env.staging ./node_modules/next/dist/bin/next dev",
+    "build:staging": "node --env-file=.env.staging ./node_modules/next/dist/bin/next build",
+    "serve:staging": "node --env-file=.env.staging ./node_modules/next/dist/bin/next start",
+    "start:staging": "npm run build:staging && npm run serve:staging",
+    "build:prod": "node --env-file=.env.production ./node_modules/next/dist/bin/next build",
+    "serve:prod": "node --env-file=.env.production ./node_modules/next/dist/bin/next start",
+    "start:prod": "npm run build:prod && npm run serve:prod",
+    "build": "npm run build:prod",
+    "start": "npm run serve:prod",
     "lint": "eslint .",
     "i18n:check": "node ../scripts/check-i18n.mjs frontend"
   },

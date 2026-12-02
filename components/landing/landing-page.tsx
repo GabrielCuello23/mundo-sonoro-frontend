@@ -1417,54 +1417,90 @@ export function LandingPage({
         </div>
       </section>
 
-      <section id="testimonials" className="reveal-on-scroll border-y border-white/10 bg-[#111510]" data-reveal>
+      <section
+        id="testimonials"
+        className="reveal-on-scroll testimonials-section border-y border-black/10 bg-[#f4f3ec] text-[#0b0d0b]"
+        data-reveal
+      >
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
-          <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-end">
+          <div className="testimonials-heading grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
             <div>
-              <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#d8fa6d]">
-                {t("testimonialsKicker")}
-              </p>
-              <h2 className="max-w-xl text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
+              <div className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-[#68762e]">
+                <span className="h-px w-10 bg-[#68762e]/50" />
+                <span>{t("testimonialsKicker")}</span>
+              </div>
+              <h2 className="max-w-3xl text-5xl font-black leading-[0.92] tracking-[-0.07em] sm:text-7xl">
                 {t("testimonialsTitle")}
               </h2>
             </div>
-            <p className="max-w-xl text-lg leading-8 text-white/50">
+            <p className="max-w-xl text-lg leading-8 text-black/55 lg:justify-self-end">
               {t("testimonialsDescription")}
             </p>
           </div>
 
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {testimonialCards.map((testimonial) => {
-              const toneClass = {
-                lime: "text-[#d8fa6d]",
-                coral: "text-[#ff846c]",
-                teal: "text-[#9eece0]",
-                violet: "text-[#aca3ff]",
-              }[testimonial.tone];
-              return (
-                <article
-                  key={testimonial.quoteKey}
-                  className="flex min-h-[300px] flex-col rounded-[1.5rem] border border-white/10 bg-[#171c16] p-6 transition hover:-translate-y-1 hover:border-white/25"
-                >
-                  <div className="flex items-center justify-between">
-                    <Quote className={toneClass} size={24} />
-                    <span className={`text-[10px] font-bold uppercase tracking-[0.16em] ${toneClass}`}>
-                      {t("testimonialExampleLabel")}
-                    </span>
-                  </div>
-                  <blockquote className="mt-8 flex-1 text-lg font-semibold leading-7 tracking-[-0.02em] text-white">
-                    {t(testimonial.quoteKey)}
-                  </blockquote>
-                  <footer className="mt-8 border-t border-white/10 pt-4">
-                    <p className="text-sm font-bold text-white">{t(testimonial.profileKey)}</p>
-                    <p className="mt-1 text-xs text-white/45">{t(testimonial.roleKey)}</p>
-                  </footer>
-                </article>
-              );
-            })}
+          <div className="mt-16 grid gap-5 lg:grid-cols-[0.92fr_1.08fr]">
+            <article className="testimonial-feature relative flex min-h-[470px] flex-col overflow-hidden rounded-[2.5rem] bg-[#0b0d0b] p-8 text-[#f4f3ec] shadow-[0_24px_80px_rgba(11,13,11,0.16)] sm:p-10">
+              <div className="testimonial-feature-glow" aria-hidden="true" />
+              <div className="relative flex items-start justify-between gap-4">
+                <span className="rounded-full border border-[#d8fa6d]/30 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#d8fa6d]">
+                  {t("testimonialExampleLabel")}
+                </span>
+                <Quote className="text-[#d8fa6d]" size={28} strokeWidth={1.5} aria-hidden="true" />
+              </div>
+              <blockquote className="relative mt-auto max-w-xl text-3xl font-semibold leading-[1.08] tracking-[-0.045em] text-white sm:text-5xl">
+                “{t(testimonialCards[0].quoteKey)}”
+              </blockquote>
+              <footer className="relative mt-10 flex items-center gap-3 border-t border-white/15 pt-5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b]">
+                  <Disc3 size={18} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-white">{t(testimonialCards[0].profileKey)}</p>
+                  <p className="mt-1 text-xs text-white/45">{t(testimonialCards[0].roleKey)}</p>
+                </div>
+              </footer>
+            </article>
+
+            <div className="testimonial-list divide-y divide-black/15 border-y border-black/15">
+              {testimonialCards.slice(1, 5).map((testimonial) => {
+                const toneClass = {
+                  lime: "bg-[#d8fa6d]",
+                  coral: "bg-[#ff846c]",
+                  teal: "bg-[#9eece0]",
+                  violet: "bg-[#aca3ff]",
+                }[testimonial.tone];
+                return (
+                  <article key={testimonial.quoteKey} className="group py-6 first:pt-5 last:pb-5 sm:py-7">
+                    <div className="flex gap-4 sm:gap-6">
+                      <span className={`mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full ${toneClass} transition group-hover:scale-125`} aria-hidden="true" />
+                      <div>
+                        <blockquote className="max-w-2xl text-xl font-semibold leading-snug tracking-[-0.03em] text-black/80 sm:text-2xl">
+                          “{t(testimonial.quoteKey)}”
+                        </blockquote>
+                        <footer className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                          <span className="font-bold text-black/75">{t(testimonial.profileKey)}</span>
+                          <span className="text-black/35">{t(testimonial.roleKey)}</span>
+                        </footer>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
 
-          <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-white/35">
+          <div className="testimonial-bottom-grid mt-5 grid gap-x-8 border-y border-black/15 md:grid-cols-3">
+            {testimonialCards.slice(5).map((testimonial) => (
+              <article key={testimonial.quoteKey} className="border-b border-black/15 py-6 last:border-b-0 md:border-b-0 md:border-r md:py-7 md:last:border-r-0">
+                <p className="text-base font-medium leading-7 tracking-[-0.02em] text-black/65">
+                  “{t(testimonial.quoteKey)}”
+                </p>
+                <p className="mt-4 text-xs font-bold uppercase tracking-[0.12em] text-black/45">{t(testimonial.profileKey)}</p>
+              </article>
+            ))}
+          </div>
+
+          <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-black/40">
             {t("testimonialsDisclaimer")}
           </p>
         </div>
