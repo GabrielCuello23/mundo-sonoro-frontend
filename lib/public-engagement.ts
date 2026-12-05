@@ -91,6 +91,22 @@ export async function toggleProducerFavorite(handle: string) {
   return data as { producerId: string; favorited: boolean; displayName: string };
 }
 
+export async function toggleProducerFollow(handle: string) {
+  const response = await fetch(`${apiUrl()}/public/producers/${encodeURIComponent(handle)}/follow`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.message ?? "FOLLOW_PRODUCER_FAILED");
+  return data as {
+    producerId: string;
+    following: boolean;
+    followersCount: number;
+    displayName: string;
+  };
+}
+
 export async function trackBeatEvent(
   beatId: string,
   type:

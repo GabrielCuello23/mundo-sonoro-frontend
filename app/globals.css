@@ -67,10 +67,6 @@ a {
   animation: ambient 11s ease-in-out -3s infinite alternate-reverse;
 }
 
-.float-card {
-  animation: float-card 6s ease-in-out infinite;
-}
-
 .plan-attention {
   animation: plan-attention 5.5s ease-in-out infinite;
 }
@@ -106,17 +102,6 @@ a {
 .testimonial-list article:hover,
 .testimonial-bottom-grid article:hover {
   transform: translateX(6px);
-}
-
-.reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 900ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.reveal-on-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .hero-interactive-card {
@@ -235,11 +220,6 @@ a {
 @keyframes ambient {
   from { transform: translate3d(-4%, -2%, 0) scale(0.98); }
   to { transform: translate3d(5%, 4%, 0) scale(1.06); }
-}
-
-@keyframes float-card {
-  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-  50% { transform: translateY(-11px) rotate(1deg); }
 }
 
 @keyframes plan-attention {

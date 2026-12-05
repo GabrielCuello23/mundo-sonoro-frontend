@@ -38,12 +38,15 @@ import {
   SlidersHorizontal,
   RotateCcw,
   Twitter,
+  UserCheck,
+  UserPlus,
   X,
   Youtube,
 } from "lucide-react";
 import {
   requestFreeDownload,
   toggleBeatLike,
+  toggleProducerFollow,
   toggleProducerFavorite,
   trackBeatEvent,
 } from "@/lib/public-engagement";
@@ -180,6 +183,8 @@ export type PublicProducerStore = {
     socialLinks?: Record<string, string> | null;
     paypalEmail?: string | null;
     paymentMethods: { mercadopago: boolean; paypal: boolean };
+    followersCount: number;
+    followingCount: number;
   };
   landing: {
     enabled: boolean;
@@ -250,6 +255,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [likedBeats, setLikedBeats] = useState<string[]>([]);
   const [producerFavorited, setProducerFavorited] = useState(false);
+  const [producerFollowing, setProducerFollowing] = useState(false);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [searchTerm, setSearchTerm] = useState("");
   const [genreFilter, setGenreFilter] = useState("");
@@ -442,6 +448,16 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
     }
   }
 
+  async function handleProducerFollow() {
+    try {
+      const result = await toggleProducerFollow(store.producer.username);
+      setProducerFollowing(result.following);
+      toast.success(result.following ? t("producerFollowed") : t("producerUnfollowed"));
+    } catch {
+      toast.error(t("producerFollowError"));
+    }
+  }
+
   function addToCart(beat: PublicBeat, license: PublicLicense) {
     setCartItems((current) => [
       ...current.filter((item) => item.beatId !== beat.id),
@@ -601,13 +617,13 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
               )}
             </div>
           </div>
-          <div className="flex gap-8 border-l border-white/10 pl-6 text-sm text-white/55">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-l border-white/10 pl-6 text-sm text-white/55 sm:grid-cols-4">
             <div>
               <p className="text-2xl font-bold text-white">
                 {store.beats.length}
               </p>
               <p className="mt-1 text-xs uppercase tracking-[0.16em]">
-                {store.beats.length === 1 ? "Beat" : "Beats"}
+                {t("beats")}
               </p>
             </div>
             <div>
@@ -618,8 +634,16 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
                 )}
               </p>
               <p className="mt-1 text-xs uppercase tracking-[0.16em]">
-                Licencias
+                {t("licenses")}
               </p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-white">{store.producer.followersCount}</p>
+              <p className="mt-1 text-xs uppercase tracking-[0.16em]">{t("followers")}</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-white">{store.producer.followingCount}</p>
+              <p className="mt-1 text-xs uppercase tracking-[0.16em]">{t("following")}</p>
             </div>
           </div>
         </div>
@@ -659,6 +683,14 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             >
               <Heart size={15} fill={producerFavorited ? "currentColor" : "none"} />
               {producerFavorited ? t("producerFavorite") : t("saveProducer")}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleProducerFollow()}
+              className={`flex items-center gap-2 text-xs uppercase tracking-[0.16em] transition ${producerFollowing ? "text-[#9eece0]" : "hover:text-[#9eece0]"}`}
+            >
+              {producerFollowing ? <UserCheck size={15} /> : <UserPlus size={15} />}
+              {producerFollowing ? t("following") : t("follow")}
             </button>
             <span className="text-xs uppercase tracking-[0.16em]">
               {formatBeatCount(store.beats.length, t)}
@@ -1797,6 +1829,7 @@ function CheckoutModal({
   } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [rightsAccepted, setRightsAccepted] = useState(false);
+  const [platformTermsAccepted, setPlatformTermsAccepted] = useState(false);
   const [digitalProductLicenseId, setDigitalProductLicenseId] = useState(digitalProduct?.licenses?.[0]?.id ?? "");
   const apiUrl =
     process.env.NEXT_PUBLIC_API_URL ||
@@ -1893,7 +1926,11 @@ function CheckoutModal({
       return;
     }
     if (!rightsAccepted) {
-      toast.error("Aceptá el resumen de derechos antes de continuar.");
+      toast.error(t("acceptLicenseBeforePaying"));
+      return;
+    }
+    if (!platformTermsAccepted) {
+      toast.error(t("acceptLegalBeforePaying"));
       return;
     }
     setSubmitting(true);
@@ -1911,6 +1948,7 @@ function CheckoutModal({
           ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
           buyerEmail: email,
           acceptLicenseTerms: rightsAccepted,
+          acceptPlatformTerms: platformTermsAccepted,
           token: formData.token,
           paymentMethodId: formData.payment_method_id,
           installments: formData.installments,
@@ -2069,6 +2107,10 @@ function CheckoutModal({
                 <p><strong className="text-white">Publishing:</strong> cualquier porcentaje no indicado requiere un acuerdo separado.</p>
               </div>
               <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-white/80"><input type="checkbox" checked={rightsAccepted} onChange={(event) => setRightsAccepted(event.target.checked)} className="mt-1 h-4 w-4 accent-[#d8fa6d]" /><span>Acepto el resumen de derechos y las condiciones de la licencia. Esta aceptación quedará registrada junto con la compra.</span></label>
+              <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-white/80">
+                <input type="checkbox" checked={platformTermsAccepted} onChange={(event) => setPlatformTermsAccepted(event.target.checked)} className="mt-1 h-4 w-4 accent-[#d8fa6d]" />
+                <span>{t("legalCheckoutConsent")} <Link href="/legal/terms" target="_blank" className="font-semibold text-[#d8fa6d] hover:text-white">{t("legalTermsTitle")}</Link> {t("and")} <Link href="/legal/privacy" target="_blank" className="font-semibold text-[#d8fa6d] hover:text-white">{t("legalPrivacyTitle")}</Link>.</span>
+              </label>
             </div>
             {!paymentMethods.mercadopago && !paymentMethods.paypal ? (
               <div className="rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-5">
@@ -2095,7 +2137,7 @@ function CheckoutModal({
               <div className="space-y-4">
                 {paymentMethods.mercadopago ? (
                   publicKey ? (
-                    <fieldset disabled={!rightsAccepted} className={!rightsAccepted ? "opacity-50" : ""}>
+                    <fieldset disabled={!rightsAccepted || !platformTermsAccepted} className={!rightsAccepted || !platformTermsAccepted ? "opacity-50" : ""}>
                       <CardPayment
                         initialization={{
                           amount: (quote?.totalCents ?? baseAmountCents) / 100,

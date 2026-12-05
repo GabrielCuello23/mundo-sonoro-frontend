@@ -33,6 +33,7 @@ export function RegisterPage() {
   const [subscriptionTicketCode, setSubscriptionTicketCode] = useState("");
   const [musicPreferences, setMusicPreferences] = useState<string[]>([]);
   const [surpriseMe, setSurpriseMe] = useState(false);
+  const [acceptedLegalDocuments, setAcceptedLegalDocuments] = useState(false);
   const [loading, setLoading] = useState(false);
   const [createdUser, setCreatedUser] = useState<{
     displayName: string;
@@ -79,6 +80,7 @@ export function RegisterPage() {
           role: accountType,
           musicPreferences,
           surpriseMe,
+          acceptedLegalDocuments,
           ...(accountType === "PRODUCER" && normalizedTicketCode
             ? { subscriptionTicketCode: normalizedTicketCode }
             : {}),
@@ -315,6 +317,24 @@ export function RegisterPage() {
                 </label>
               </div>
             )}
+            <label className="flex items-start gap-3 text-sm leading-6 text-white/60">
+              <input
+                required
+                type="checkbox"
+                checked={acceptedLegalDocuments}
+                onChange={(event) => setAcceptedLegalDocuments(event.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 accent-[#d8fa6d]"
+              />
+              <span>
+                {t("legalSignupConsent")} {" "}
+                <Link href="/legal/terms" target="_blank" className="font-semibold text-[#d8fa6d] hover:text-white">
+                  {t("legalTermsTitle")}
+                </Link>{" "}{t("and")} {" "}
+                <Link href="/legal/privacy" target="_blank" className="font-semibold text-[#d8fa6d] hover:text-white">
+                  {t("legalPrivacyTitle")}
+                </Link>.
+              </span>
+            </label>
             <button
               type="submit"
               disabled={loading}

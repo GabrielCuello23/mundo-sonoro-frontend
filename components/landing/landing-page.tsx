@@ -22,7 +22,6 @@ import {
   Headphones,
   Heart,
   Share2,
-  Instagram,
   Menu,
   ListMusic,
   ListPlus,
@@ -31,12 +30,11 @@ import {
   Pause,
   Package,
   Play,
-  Quote,
   ShoppingCart,
   Sparkles,
+  Star,
   Upload,
   X,
-  Youtube,
   Zap,
 } from "lucide-react";
 import { toggleBeatLike, trackBeatEvent } from "@/lib/public-engagement";
@@ -49,14 +47,14 @@ import {
   updatePlaylist,
   type Playlist,
 } from "@/lib/playlists";
-import { toggleProducerFavorite } from "@/lib/public-engagement";
+import { toggleProducerFollow } from "@/lib/public-engagement";
 import {
   DiscoveryHub,
   type DiscoveryFilters,
-  type DiscoveryKit,
   type DiscoveryTab,
 } from "@/components/discovery/discovery-hub";
 import { getBackofficeUrl } from "@/lib/auth-redirect";
+import { toast } from "sonner";
 
 export type PublicCatalogBeat = {
   id: string;
@@ -87,14 +85,9 @@ type PublicKit = {
   id: string;
   title: string;
   slug: string;
-  description: string | null;
   type: string;
-  tags: string[];
-  genre: string | null;
   priceCents: number;
-  licenseName: string;
   cover: { imageUrl: string | null } | null;
-  preview: { audioUrl: string | null } | null;
   producer: { username: string; displayName: string };
 };
 
@@ -102,12 +95,9 @@ type PublicService = {
   id: string;
   title: string;
   slug: string;
-  category: string;
   description: string;
   priceCents: number;
   deliveryDays: number;
-  revisionsIncluded: number;
-  includes: string[];
   producer: { username: string; displayName: string };
 };
 
@@ -121,22 +111,29 @@ const coverGradients = [
   "from-[#272044] via-[#6454a5] to-[#aca3ff]",
 ];
 
-function discoveryDuration(beat: PublicCatalogBeat) {
-  const seed = beat.id.split("").reduce((total, char) => total + char.charCodeAt(0), 0);
-  return 125 + (seed % 170);
-}
-
-function discoveryScore(beat: PublicCatalogBeat) {
-  const price = beat.licenses[0]?.priceCents ?? 0;
-  return beat.likeCount * 3 + (beat.freeDownloadEnabled ? 8 : 0) + (price > 0 ? 4 : 0);
-}
-
-function formatPrice(cents: number) {
-  return new Intl.NumberFormat("es-AR", {
+function formatPrice(cents: number, language: string) {
+  return new Intl.NumberFormat(language === "es" ? "es-AR" : language, {
     style: "currency",
     currency: "ARS",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(cents / 100);
+}
+
+function readLocalValue(key: string) {
+  try {
+    return JSON.parse(window.localStorage.getItem(key) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalValue(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Keep the current selection in memory when storage is unavailable.
+  }
 }
 
 const waveform = [
@@ -158,9 +155,11 @@ const testimonialCards = [
 function Waveform({
   color = "bg-[#d8fa6d]",
   compact = false,
+  playing = false,
 }: {
   color?: string;
   compact?: boolean;
+  playing?: boolean;
 }) {
   return (
     <div
@@ -171,7 +170,7 @@ function Waveform({
         .slice(0, compact ? 24 : waveform.length)
         .map((height, index) => (
           <span
-            className={`wave-bar block w-[3px] rounded-full ${color}`}
+            className={`${playing ? "wave-bar" : ""} block w-[3px] rounded-full ${color}`}
             style={{
               height: `${compact ? Math.max(8, height * 0.55) : height}%`,
               animationDelay: `${index * -0.08}s`,
@@ -204,7 +203,7 @@ function BeatCard({
   showPlaylist: boolean;
   onShare: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const coverGradient =
     coverGradients[beat.id.charCodeAt(0) % coverGradients.length];
   const license = beat.licenses[0];
@@ -213,11 +212,9 @@ function BeatCard({
       <div
         className={`relative aspect-[1.25] overflow-hidden rounded-[1.25rem] bg-gradient-to-br ${coverGradient}`}
       >
-        {beat.cover && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-cover bg-center mix-blend-screen opacity-75"
-            style={{ backgroundImage: `url(${beat.cover.imageUrl})` }}
+        {beat.cover?.imageUrl && (
+          <Image src={beat.cover.imageUrl} alt="" fill unoptimized
+            className="object-cover mix-blend-screen opacity-75"
           />
         )}
         <div
@@ -248,6 +245,7 @@ function BeatCard({
           <Share2 size={16} />
         </button>
         <button
+          disabled={!beat.audio?.audioUrl}
           aria-label={`${active ? t("pause") : t("play")} ${beat.title}`}
           onClick={onPlay}
           className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#10140f] text-[#d8fa6d] shadow-xl transition hover:scale-105"
@@ -259,7 +257,7 @@ function BeatCard({
           )}
         </button>
         <div className="absolute bottom-5 left-20 right-4">
-          <Waveform color="bg-white/80" compact />
+          <Waveform color="bg-white/80" compact playing={active} />
         </div>
       </div>
       <div className="flex items-end justify-between gap-4 px-1 pb-1 pt-4">
@@ -293,7 +291,7 @@ function BeatCard({
         </div>
         <div className="shrink-0 text-right">
           <p className="text-lg font-semibold text-[#d8fa6d]">
-            {license ? formatPrice(license.priceCents) : t("consult")}
+            {license ? formatPrice(license.priceCents, language) : t("consult")}
           </p>
           <p className="mt-1 text-[10px] uppercase tracking-widest text-white/35">
             {license?.name ?? t("noLicense")}
@@ -341,16 +339,20 @@ export function LandingPage({
   beats,
   kits,
   services,
+  kitCount,
+  unavailable,
 }: {
   beats: PublicCatalogBeat[];
   kits: PublicKit[];
   services: PublicService[];
+  kitCount: number;
+  unavailable: { beats: boolean; kits: boolean; services: boolean };
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const [beatLimit, setBeatLimit] = useState(MAX_LANDING_BEATS);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeBeat, setActiveBeat] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [likedBeats, setLikedBeats] = useState<string[]>([]);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -367,7 +369,6 @@ export function LandingPage({
   const [genre, setGenre] = useState("Todos");
   const [discoveryFilters, setDiscoveryFilters] = useState<DiscoveryFilters>({
     semantic: false,
-    duration: "all",
     license: "all",
     price: "all",
     files: "all",
@@ -384,75 +385,61 @@ export function LandingPage({
   const [savedSearches, setSavedSearches] = useState<Array<{ id: string; label: string; query: string; genre: string; createdAt: string }>>([]);
   const [hydrated, setHydrated] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const heroVisualRef = useRef<HTMLDivElement | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const audioSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    try {
-      setFavorites(
-        JSON.parse(
-          window.localStorage.getItem("mundo-sonoro:favorites") ?? "[]",
-        ),
-      );
-      setLikedBeats(
-        JSON.parse(
-          window.localStorage.getItem("mundo-sonoro:liked-beats") ?? "[]",
-        ),
-      );
-      setCartItems(
-        JSON.parse(window.localStorage.getItem("mundo-sonoro:cart") ?? "[]"),
-      );
-      const storedDiscovery = JSON.parse(window.localStorage.getItem("mundo-sonoro:discovery") ?? "{}");
+    const storedFavorites = readLocalValue("mundo-sonoro:favorites");
+    if (Array.isArray(storedFavorites)) setFavorites(storedFavorites.filter((id) => typeof id === "string"));
+    const storedCart = readLocalValue("mundo-sonoro:cart");
+    if (Array.isArray(storedCart)) setCartItems(storedCart.filter((item) => typeof item?.beatId === "string" && typeof item?.licenseId === "string"));
+    const storedDiscovery = readLocalValue("mundo-sonoro:discovery");
+    if (storedDiscovery && typeof storedDiscovery === "object") {
       if (Array.isArray(storedDiscovery.followedProducers)) setFollowedProducers(storedDiscovery.followedProducers);
       if (Array.isArray(storedDiscovery.subscribedProducers)) setSubscribedProducers(storedDiscovery.subscribedProducers);
       if (Array.isArray(storedDiscovery.notificationProducers)) setNotificationProducers(storedDiscovery.notificationProducers);
       if (Array.isArray(storedDiscovery.historyIds)) setHistoryIds(storedDiscovery.historyIds);
-      if (Array.isArray(storedDiscovery.savedSearches)) setSavedSearches(storedDiscovery.savedSearches);
+      const searches = storedDiscovery.savedSearches;
+      if (Array.isArray(searches)) {
+        setSavedSearches(searches.filter((item) =>
+          item && ["id", "label", "query", "genre"].every((key) => typeof item[key] === "string"),
+        ));
+      }
       if (typeof storedDiscovery.kitAlerts === "boolean") setKitAlerts(storedDiscovery.kitAlerts);
       if (typeof storedDiscovery.discountAlerts === "boolean") setDiscountAlerts(storedDiscovery.discountAlerts);
-    } catch {
-      setFavorites([]);
-      setCartItems([]);
     }
     setHydrated(true);
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
-    fetch(`${apiUrl}/auth/me`, { credentials: "include" })
+    let cancelled = false;
+    fetch(`${apiUrl}/auth/me`, { credentials: "include", signal: AbortSignal.timeout(5000) })
       .then((response) => {
         if (!response.ok) throw new Error("unauthenticated");
+        if (cancelled) return;
         setIsAuthenticated(true);
-        return getMyPlaylists();
+        setAuthChecked(true);
+        void getMyPlaylists().then((items) => { if (!cancelled) setPlaylists(items); }).catch(() => { if (!cancelled) setPlaylistNotice("playlistLoadError"); });
       })
-      .then((remotePlaylists) => setPlaylists(remotePlaylists))
-      .catch(() => { setIsAuthenticated(false); setPlaylists([]); })
-      .finally(() => setAuthChecked(true));
+      .catch(() => { if (!cancelled) setAuthChecked(true); });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
     if (hydrated)
-      window.localStorage.setItem(
+      writeLocalValue(
         "mundo-sonoro:favorites",
         JSON.stringify(favorites),
       );
   }, [favorites, hydrated]);
   useEffect(() => {
     if (hydrated)
-      window.localStorage.setItem(
-        "mundo-sonoro:liked-beats",
-        JSON.stringify(likedBeats),
-      );
-  }, [likedBeats, hydrated]);
-  useEffect(() => {
-    if (hydrated)
-      window.localStorage.setItem(
+      writeLocalValue(
         "mundo-sonoro:cart",
         JSON.stringify(cartItems),
       );
   }, [cartItems, hydrated]);
   useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem("mundo-sonoro:discovery", JSON.stringify({
+    writeLocalValue("mundo-sonoro:discovery", JSON.stringify({
       followedProducers,
       subscribedProducers,
       notificationProducers,
@@ -465,68 +452,40 @@ export function LandingPage({
   useEffect(
     () => () => {
       audioRef.current?.pause();
-      audioSourceRef.current?.disconnect();
-      analyserRef.current?.disconnect();
-      void audioContextRef.current?.close();
+      audioRef.current = null;
     },
     [],
   );
 
   useEffect(() => {
-    if (!activeBeat) return;
-    let frame = 0;
-    const frequencyData = new Uint8Array(64);
-    const readAverage = (from: number, to: number) => {
-      let total = 0;
-      for (let index = from; index < to; index += 1) total += frequencyData[index] ?? 0;
-      return total / Math.max(1, to - from) / 255;
+    if (!menuOpen) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
     };
-    const animateVisualizer = () => {
-      const visual = heroVisualRef.current;
-      const analyser = analyserRef.current;
-      if (visual && analyser) {
-        analyser.getByteFrequencyData(frequencyData);
-        const bass = readAverage(0, 8);
-        const mids = readAverage(8, 24);
-        const treble = readAverage(24, 44);
-        visual.style.setProperty("--audio-scale", (1 + bass * 0.055 + mids * 0.02).toFixed(3));
-        visual.style.setProperty("--audio-opacity", (0.42 + bass * 0.58).toFixed(3));
-        visual.style.setProperty("--audio-rotation", `${((treble - 0.5) * 8).toFixed(2)}deg`);
-      }
-      frame = requestAnimationFrame(animateVisualizer);
-    };
-    frame = requestAnimationFrame(animateVisualizer);
-    return () => cancelAnimationFrame(frame);
-  }, [activeBeat]);
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [menuOpen]);
 
   useEffect(() => {
-    const revealElements = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-reveal]"),
-    );
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      revealElements.forEach((element) => element.classList.add("is-visible"));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.14 },
-    );
-    revealElements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
+    if (!drawer) return;
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog?.close();
+      document.body.style.overflow = overflow;
+    };
+  }, [drawer]);
 
   const genres = useMemo(
     () => [
       "Todos",
       ...Array.from(
         new Set(beats.map((beat) => beat.genre).filter(Boolean) as string[]),
-      ).slice(0, 4),
+      ),
     ],
     [beats],
   );
@@ -546,28 +505,23 @@ export function LandingPage({
       return query.split(/\s+/).filter(Boolean).some((token) => haystack.includes(token));
     };
     const matchesAdvancedFilters = (beat: PublicCatalogBeat) => {
-      const duration = discoveryDuration(beat);
       const minPrice = beat.licenses.filter((license) => license.enabled).reduce((min, license) => Math.min(min, license.priceCents), Number.POSITIVE_INFINITY);
       const hasFiles = (needle: string) => beat.tags.some((tag) => tag.toLowerCase().includes(needle)) || beat.licenses.some((license) => (license.deliveryFormat ?? "").toLowerCase().includes(needle));
-      const matchesDuration = discoveryFilters.duration === "all" ||
-        (discoveryFilters.duration === "short" && duration < 150) ||
-        (discoveryFilters.duration === "medium" && duration >= 150 && duration <= 240) ||
-        (discoveryFilters.duration === "long" && duration > 240);
       const matchesPrice = discoveryFilters.price === "all" ||
-        (discoveryFilters.price === "free" && minPrice === 0) ||
+        (discoveryFilters.price === "free" && (beat.freeDownloadEnabled || minPrice === 0)) ||
         (discoveryFilters.price === "under-10k" && minPrice <= 1_000_000) ||
         (discoveryFilters.price === "under-25k" && minPrice <= 2_500_000) ||
-        (discoveryFilters.price === "over-25k" && minPrice > 2_500_000);
+        (discoveryFilters.price === "over-25k" && Number.isFinite(minPrice) && minPrice > 2_500_000);
       const matchesFiles = discoveryFilters.files === "all" || hasFiles(discoveryFilters.files);
       const matchesLicense = discoveryFilters.license === "all" || beat.licenses.some((license) => license.enabled && license.type === discoveryFilters.license);
-      return matchesDuration && matchesPrice && matchesFiles && matchesLicense && (!discoveryFilters.verifiedOnly || Boolean(beat.producer.verified));
+      return matchesPrice && matchesFiles && matchesLicense && (!discoveryFilters.verifiedOnly || Boolean(beat.producer.verified));
     };
     const matches = beats.filter((beat) => {
       const matchesGenre = genre === "Todos" || beat.genre === genre;
       return matchesGenre && matchesQuery(beat) && matchesAdvancedFilters(beat);
     });
     return [...matches].sort((a, b) => {
-      if (discoveryFilters.sort === "conversion") return discoveryScore(b) - discoveryScore(a);
+      if (discoveryFilters.sort === "likes") return b.likeCount - a.likeCount;
       if (discoveryFilters.sort === "oldest") return new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime();
       if (discoveryFilters.sort === "newest") return new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime();
       if (query && discoveryFilters.semantic) {
@@ -577,12 +531,11 @@ export function LandingPage({
       return 0;
     });
   }, [beats, discoveryFilters, genre, searchTerm]);
-  const visibleBeats = filteredBeats.slice(0, MAX_LANDING_BEATS);
+  const visibleBeats = filteredBeats.slice(0, beatLimit);
   const cart = cartItems.flatMap((item) => {
     const beat = beats.find((candidate) => candidate.id === item.beatId);
     const license =
-      beat?.licenses.find((candidate) => candidate.id === item.licenseId) ??
-      beat?.licenses[0];
+      beat?.licenses.find((candidate) => candidate.id === item.licenseId && candidate.enabled);
     return beat && license ? [{ beat, license }] : [];
   });
   const cartTotal = cart.reduce(
@@ -590,57 +543,39 @@ export function LandingPage({
     0,
   );
 
-  const clearAudioVisualizer = () => {
-    audioSourceRef.current?.disconnect();
-    analyserRef.current?.disconnect();
-    audioSourceRef.current = null;
-    analyserRef.current = null;
-    heroVisualRef.current?.style.setProperty("--audio-scale", "1");
-    heroVisualRef.current?.style.setProperty("--audio-opacity", "0.42");
-    heroVisualRef.current?.style.setProperty("--audio-rotation", "0deg");
-  };
-
   const togglePlay = (beat: PublicCatalogBeat) => {
+    if (!beat.audio?.audioUrl) return;
     if (activeBeat === beat.id) {
       audioRef.current?.pause();
-      clearAudioVisualizer();
+
       setActiveBeat(null);
       return;
     }
     audioRef.current?.pause();
     const audio = new Audio(beat.audio.audioUrl);
-    clearAudioVisualizer();
-    try {
-      const AudioContextConstructor = window.AudioContext;
-      if (AudioContextConstructor) {
-        const context = audioContextRef.current ?? new AudioContextConstructor();
-        const analyser = context.createAnalyser();
-        const source = context.createMediaElementSource(audio);
-        analyser.fftSize = 128;
-        analyser.smoothingTimeConstant = 0.82;
-        source.connect(analyser);
-        analyser.connect(context.destination);
-        audioContextRef.current = context;
-        audioSourceRef.current = source;
-        analyserRef.current = analyser;
-        if (context.state === "suspended") void context.resume();
-      }
-    } catch {
-      // Audio keeps working when the browser blocks analysis for a cross-origin source.
-      clearAudioVisualizer();
-    }
+    audio.preload = "auto";
+
+    audio.onplay = () => {
+      if (audioRef.current !== audio) return;
+      setActiveBeat(beat.id);
+      setHistoryIds((current) => [beat.id, ...current.filter((id) => id !== beat.id)].slice(0, 12));
+      void trackBeatEvent(beat.id, "PLAY");
+    };
     audio.onended = () => {
-      clearAudioVisualizer();
+      if (audioRef.current !== audio) return;
+
       setActiveBeat(null);
     };
-    audioRef.current = audio;
-    void audio.play().catch(() => {
-      clearAudioVisualizer();
+    const handleError = () => {
+      if (audioRef.current !== audio) return;
+      audioRef.current = null;
+
       setActiveBeat(null);
-    });
-    setActiveBeat(beat.id);
-    setHistoryIds((current) => [beat.id, ...current.filter((id) => id !== beat.id)].slice(0, 12));
-    void trackBeatEvent(beat.id, "PLAY");
+      toast.error(t("audioPlaybackError"));
+    };
+    audio.onerror = handleError;
+    audioRef.current = audio;
+    void audio.play().catch(handleError);
   };
   const toggleFavorite = (beatId: string) =>
     setFavorites((current) =>
@@ -673,7 +608,7 @@ export function LandingPage({
   const createNewPlaylist = async () => {
     const name = playlistName.trim();
     if (!isAuthenticated) {
-      setPlaylistNotice("Iniciá sesión para crear y guardar playlists.");
+      setPlaylistNotice("playlistSignIn");
       return;
     }
     if (!name || playlistSaving) return;
@@ -686,9 +621,9 @@ export function LandingPage({
       setPlaylistName("");
       setPlaylistDescription("");
       setPlaylistPickerBeat(null);
-      setPlaylistNotice("Playlist guardada en tu cuenta.");
+      setPlaylistNotice("playlistSaved");
     } catch {
-      setPlaylistNotice("No se pudo guardar la playlist. Probá de nuevo.");
+      setPlaylistNotice("playlistSaveError");
     } finally {
       setPlaylistSaving(false);
     }
@@ -696,7 +631,7 @@ export function LandingPage({
   const addBeatToExistingPlaylist = async (playlist: Playlist) => {
     if (!playlistPickerBeat) return;
     if (playlist.items.some((item) => item.beat.id === playlistPickerBeat.id)) {
-      setPlaylistNotice("Ese beat ya está en la playlist.");
+      setPlaylistNotice("playlistDuplicate");
       return;
     }
     try {
@@ -707,9 +642,9 @@ export function LandingPage({
         replacePlaylist(next);
       }
       setPlaylistPickerBeat(null);
-      setPlaylistNotice("Beat agregado a la playlist.");
+      setPlaylistNotice("playlistAdded");
     } catch {
-      setPlaylistNotice("No se pudo agregar el beat. Probá de nuevo.");
+      setPlaylistNotice("playlistAddError");
     }
   };
   const removeBeatFromCurrentPlaylist = async (playlist: Playlist, beatId: string) => {
@@ -719,7 +654,7 @@ export function LandingPage({
         : { ...playlist, items: playlist.items.filter((item) => item.beat.id !== beatId).map((item, index) => ({ ...item, sortOrder: index })) };
       replacePlaylist(next);
     } catch {
-      setPlaylistNotice("No se pudo quitar el beat.");
+      setPlaylistNotice("playlistRemoveError");
     }
   };
   const movePlaylistItem = async (playlist: Playlist, index: number, direction: -1 | 1) => {
@@ -733,12 +668,12 @@ export function LandingPage({
         : { ...playlist, items: items.map((item, itemIndex) => ({ ...item, sortOrder: itemIndex })) };
       replacePlaylist(next);
     } catch {
-      setPlaylistNotice("No se pudo reordenar la playlist.");
+      setPlaylistNotice("playlistReorderError");
     }
   };
   const sharePlaylist = async (playlist: Playlist) => {
     if (!playlist.slug) {
-      setPlaylistNotice("Creá una cuenta para publicar y compartir esta playlist.");
+      setPlaylistNotice("playlistAccountRequired");
       return;
     }
     let shareable = playlist;
@@ -747,15 +682,17 @@ export function LandingPage({
         shareable = await updatePlaylist(playlist.id, { isPublic: true });
         replacePlaylist(shareable);
       } catch {
-        setPlaylistNotice("No se pudo publicar la playlist. Iniciá sesión para compartirla.");
+        setPlaylistNotice("playlistShareError");
         return;
       }
     }
     const url = `${window.location.origin}/playlist/${shareable.slug}`;
     try {
-      if (navigator.share) await navigator.share({ title: shareable.name, text: "Escuchá esta playlist en Mundo Sonoro", url });
-      else await navigator.clipboard.writeText(url);
-      setPlaylistNotice("Link de playlist copiado.");
+      if (navigator.share) await navigator.share({ title: shareable.name, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setPlaylistNotice("playlistCopied");
+      }
     } catch {
       // El usuario puede cancelar el diálogo nativo.
     }
@@ -764,11 +701,6 @@ export function LandingPage({
   const toggleLike = async (beat: PublicCatalogBeat) => {
     try {
       const result = await toggleBeatLike(beat.id);
-      setLikedBeats((current) =>
-        result.liked
-          ? [...new Set([...current, beat.id])]
-          : current.filter((id) => id !== beat.id),
-      );
       setLikeCounts((current) => ({ ...current, [beat.id]: result.likeCount }));
       void trackBeatEvent(beat.id, "FAVORITE", { liked: result.liked });
     } catch {
@@ -781,7 +713,7 @@ export function LandingPage({
       if (typeof navigator.share === "function")
         await navigator.share({
           title: beat.title,
-          text: `Escuchá ${beat.title} de ${beat.producer.displayName}`,
+          text: `${beat.title} · ${beat.producer.displayName}`,
           url,
         });
       else await navigator.clipboard.writeText(url);
@@ -792,7 +724,7 @@ export function LandingPage({
   };
   const toggleFollow = (username: string) => {
     setFollowedProducers((current) => current.includes(username) ? current.filter((item) => item !== username) : [...current, username]);
-    if (isAuthenticated) void toggleProducerFavorite(username).catch(() => undefined);
+    if (isAuthenticated) void toggleProducerFollow(username).catch(() => undefined);
   };
   const toggleSubscription = (username: string) => {
     setSubscribedProducers((current) => current.includes(username) ? current.filter((item) => item !== username) : [...current, username]);
@@ -802,7 +734,7 @@ export function LandingPage({
   };
   const saveDiscoverySearch = () => {
     const query = searchTerm.trim();
-    const label = query || (genre !== "Todos" ? `Beats ${genre}` : "Todos los sonidos");
+    const label = query || (genre !== "Todos" ? genre : t("allSounds"));
     setSavedSearches((current) => [{ id: crypto.randomUUID(), label, query, genre, createdAt: new Date().toISOString() }, ...current].slice(0, 8));
     setDiscoveryTab("saved");
   };
@@ -811,29 +743,29 @@ export function LandingPage({
     setGenre(savedSearch.genre);
     setDiscoveryTab("forYou");
   };
-  const discoveryKits: DiscoveryKit[] = kits.map((kit) => ({ id: kit.id, title: kit.title, type: kit.type, priceCents: kit.priceCents, producer: kit.producer }));
-  const heroBeat = beats[0];
+  const heroBeat = beats.find((beat) => beat.audio?.audioUrl);
+  const favoriteBeats = beats.filter((beat) => favorites.includes(beat.id));
 
   return (
-    <main className="overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]">
+    <main id="top" className="overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]">
       <section className="grain relative min-h-[760px] border-b border-white/10">
         <div className="hero-grid absolute inset-0 opacity-80" />
         <div className="ambient absolute -left-32 top-20 h-72 w-72 rounded-full bg-[#d8fa6d]/10 blur-3xl" />
         <div className="ambient-delay absolute right-[-10rem] top-44 h-96 w-96 rounded-full bg-[#ff846c]/10 blur-3xl" />
-        <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
+        <header className="relative z-20 mx-auto flex max-w-[1800px] items-center justify-between gap-4 px-6 py-6 lg:px-10">
           <a
             href="#top"
-            className="flex items-center gap-3"
-            aria-label="Mundo Sonoro, inicio"
+            className="flex shrink-0 items-center gap-3"
+            aria-label={t("backHome")}
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#d8fa6d] text-[#0b0d0b]">
               <Disc3 size={19} strokeWidth={2.6} />
             </span>
-            <span className="text-sm font-black uppercase tracking-[0.22em] text-white">
+            <span className="hidden text-sm font-black uppercase tracking-[0.22em] text-white min-[480px]:inline">
               Mundo Sonoro
             </span>
           </a>
-          <nav className="hidden items-center gap-8 text-sm text-white/55 md:flex">
+          <nav className="hidden items-center gap-5 text-sm text-white/55 min-[1800px]:flex">
             <a href="#explore" className="transition hover:text-white">
               {t("navExplore")}
             </a>
@@ -850,28 +782,30 @@ export function LandingPage({
               {t("navPlans")}
             </a>
           </nav>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher dark />
-            {authChecked && isAuthenticated && <button
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden lg:block">
+              <LanguageSwitcher dark />
+            </div>
+            <button
               type="button"
               aria-label={t("viewFavorites")}
-              onClick={() => setDrawer("favorites")}
+              onClick={() => { setMenuOpen(false); setDrawer("favorites"); }}
               className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/75 transition hover:border-white/35 hover:text-[#d8fa6d]"
             >
               <Heart
                 size={17}
                 fill={drawer === "favorites" ? "currentColor" : "none"}
               />
-              {favorites.length > 0 && (
+              {favoriteBeats.length > 0 && (
                 <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff846c] px-1 text-[9px] font-black text-[#0b0d0b]">
-                  {favorites.length}
+                  {favoriteBeats.length}
                 </span>
               )}
-            </button>}
+            </button>
             <button
               type="button"
               aria-label={t("viewCart")}
-              onClick={() => setDrawer("cart")}
+              onClick={() => { setMenuOpen(false); setDrawer("cart"); }}
               className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/75 transition hover:border-white/35 hover:text-[#d8fa6d]"
             >
               <ShoppingCart size={17} />
@@ -883,8 +817,8 @@ export function LandingPage({
             </button>
             <button
               type="button"
-              aria-label="Ver playlists"
-              onClick={() => { setPlaylistPickerBeat(null); setDrawer("playlists"); }}
+              aria-label={t("playlists")}
+              onClick={() => { setMenuOpen(false); setPlaylistPickerBeat(null); setDrawer("playlists"); }}
               className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/75 transition hover:border-white/35 hover:text-[#d8fa6d]"
             >
               <ListMusic size={17} />
@@ -894,7 +828,7 @@ export function LandingPage({
                 </span>
               )}
             </button>
-            <div className="hidden items-center gap-3 md:flex">
+            <div className="hidden items-center gap-3 min-[1800px]:flex">
               {authChecked && isAuthenticated ? (
                 <a
                   href={getBackofficeUrl()}
@@ -914,10 +848,6 @@ export function LandingPage({
                   <Link
                     href="/register?type=producer"
                     className="rounded-full bg-[#d8fa6d] px-5 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      window.location.assign(event.currentTarget.href);
-                    }}
                   >
                     {t("navStore")} <ArrowRight className="ml-2 inline" size={16} />
                   </Link>
@@ -925,8 +855,12 @@ export function LandingPage({
               )}
             </div>
             <button
+              type="button"
               aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 md:hidden"
+              aria-expanded={menuOpen}
+              ref={menuButtonRef}
+              aria-controls="landing-navigation-menu"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 min-[1800px]:hidden"
               onClick={() => setMenuOpen(!menuOpen)}
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -934,10 +868,17 @@ export function LandingPage({
           </div>
         </header>
         {menuOpen && (
-          <div className="relative z-20 mx-6 rounded-2xl border border-white/10 bg-[#131712]/95 p-5 backdrop-blur md:hidden">
+          <div id="landing-navigation-menu" className="absolute inset-x-6 top-[88px] z-30 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-white/10 bg-[#131712]/95 p-5 shadow-2xl backdrop-blur sm:inset-x-auto sm:right-10 sm:w-80 min-[1800px]:hidden">
             <div className="flex flex-col gap-4 text-sm text-white/70">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4 lg:hidden">
+                <span>{t("language")}</span>
+                <LanguageSwitcher dark />
+              </div>
               <a href="#explore" onClick={() => setMenuOpen(false)}>
                 {t("navExplore")}
+              </a>
+              <a href="#kits-services" onClick={() => setMenuOpen(false)}>
+                {t("navKits")}
               </a>
               <a href="#producers" onClick={() => setMenuOpen(false)}>
                 {t("navProducers")}
@@ -948,6 +889,12 @@ export function LandingPage({
               <a href="#pricing" onClick={() => setMenuOpen(false)}>
                 {t("navPlans")}
               </a>
+              {authChecked && !isAuthenticated && (
+                <div className="flex flex-col gap-4 border-t border-white/10 pt-4">
+                  <Link href="/login" onClick={() => setMenuOpen(false)}>{t("signIn")}</Link>
+                  <Link href="/register" onClick={() => setMenuOpen(false)}>{t("navRegister")}</Link>
+                </div>
+              )}
               {authChecked && isAuthenticated ? (
                 <a
                   href={getBackofficeUrl()}
@@ -960,11 +907,7 @@ export function LandingPage({
                 <Link
                   href="/register?type=producer"
                   className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setMenuOpen(false);
-                    window.location.assign(event.currentTarget.href);
-                  }}
+                  onClick={() => setMenuOpen(false)}
                 >
                   {t("navStore")} <ArrowRight className="ml-2 inline" size={15} />
                 </Link>
@@ -974,14 +917,13 @@ export function LandingPage({
         )}
 
         <div
-          id="top"
-          className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 pb-24 pt-16 lg:grid-cols-[1fr_0.82fr] lg:px-10 lg:pb-32 lg:pt-20"
+          className="relative mx-auto grid grid-cols-1 max-w-7xl items-center gap-16 px-6 pb-24 pt-16 lg:grid-cols-[1fr_0.82fr] lg:px-10 lg:pb-32 lg:pt-20"
         >
           <div className="max-w-2xl">
             <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#d8fa6d]/25 bg-[#d8fa6d]/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#d8fa6d]">
               <Sparkles size={13} /> {t("heroKicker")}
             </div>
-            <h1 className="max-w-3xl text-6xl font-black leading-[0.93] tracking-[-0.07em] text-white sm:text-7xl lg:text-[6.75rem]">
+            <h1 className="[overflow-wrap:anywhere] max-w-3xl text-6xl font-black leading-[0.93] tracking-[-0.07em] text-white sm:text-7xl lg:text-[6.75rem]">
               {t("heroTitle")}
             </h1>
             <p className="mt-8 max-w-xl text-lg leading-8 text-white/55 sm:text-xl">
@@ -1010,17 +952,14 @@ export function LandingPage({
                 <span className="h-8 w-8 rounded-full border-2 border-[#0b0d0b] bg-[#aca3ff]" />
               </div>
               <p className="text-xs leading-5 text-white/45">
-                {t(
-                  "artistSpace",
-                  "A space for artists, producers, and new ideas.",
-                )}
+                {t("artistSpace")}
               </p>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-[510px] lg:mr-0" data-reveal>
+          <div className="relative mx-auto w-full max-w-[510px] lg:mr-0">
             <div className="absolute -right-10 top-8 h-40 w-40 rounded-full bg-[#ff846c]/25 blur-3xl" />
             <div
-              className={`float-card hero-interactive-card relative rounded-[2rem] border border-white/15 bg-[#161b14]/90 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl ${activeBeat ? "hero-is-listening" : ""}`}
+              className={`hero-interactive-card relative rounded-[2rem] border border-white/15 bg-[#161b14]/90 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl ${activeBeat ? "hero-is-listening" : ""}`}
               onPointerMove={(event) => {
                 const bounds = event.currentTarget.getBoundingClientRect();
                 event.currentTarget.style.setProperty("--pointer-x", `${((event.clientX - bounds.left) / bounds.width) * 100}%`);
@@ -1031,7 +970,7 @@ export function LandingPage({
                 event.currentTarget.style.setProperty("--pointer-y", "20%");
               }}
             >
-              <div ref={heroVisualRef} className="hero-visual-surface relative aspect-[1.12] overflow-hidden rounded-[1.35rem] bg-[#a7bf78] p-6 text-[#0b0d0b]">
+              <div className="hero-visual-surface relative aspect-[1.12] overflow-hidden rounded-[1.35rem] bg-[#a7bf78] p-6 text-[#0b0d0b]">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(255,255,255,.65),transparent_25%),linear-gradient(140deg,#d8fa6d,#51743f_58%,#1b2b22)]" />
                 <div className="absolute -right-10 -top-12 h-64 w-64 rounded-full border-[36px] border-black/10" />
                 <div className="absolute bottom-6 left-6 h-28 w-28 rounded-full bg-[#ff846c] mix-blend-multiply" />
@@ -1043,19 +982,14 @@ export function LandingPage({
                 <div className="relative flex h-full flex-col justify-between">
                   <div className="flex items-center justify-between text-xs font-black uppercase tracking-[0.2em]">
                     <span>MS / 001</span>
-                    <span>2025</span>
+
                   </div>
                   <div>
-                    <p className="text-5xl font-black leading-none tracking-[-0.08em] sm:text-6xl">
-                      Madrugada
-                      <br />
-                      <span className="text-white">lenta.</span>
+                    <p className="line-clamp-2 break-words text-4xl font-black leading-none tracking-[-0.08em] sm:text-6xl">
+                      {heroBeat?.title ?? t("catalog")}
                     </p>
                     <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-black/55">
-                      {t(
-                        "soundSelection",
-                        "A selection of sounds to get lost in.",
-                      )}
+                      {t("soundSelection")}
                     </p>
                   </div>
                 </div>
@@ -1063,36 +997,37 @@ export function LandingPage({
               <div className="flex items-center gap-4 px-2 pb-1 pt-5">
                 <button
                   type="button"
-                  aria-label={`${activeBeat === heroBeat?.id ? t("pause") : t("play")} Madrugada lenta`}
+                  disabled={!heroBeat}
+                  aria-label={heroBeat ? `${activeBeat === heroBeat.id ? t("pause") : t("play")} ${heroBeat.title}` : t("noReleases")}
                   onClick={() => heroBeat && togglePlay(heroBeat)}
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b] transition hover:scale-105"
+                  className="flex h-12 w-12 disabled:opacity-40 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b] transition hover:scale-105"
                 >
                   {activeBeat === heroBeat?.id ? <Pause fill="currentColor" size={18} /> : <Play fill="currentColor" size={18} className="ml-0.5" />}
                 </button>
                 <div className="min-w-0 flex-1">
                   <div className="flex justify-between text-xs">
-                    <span className="font-semibold text-white">
-                      Madrugada lenta.
+                    <span className="min-w-0 truncate font-semibold text-white">
+                      {heroBeat?.title ?? t("noReleases")}
                     </span>
-                    <span className="text-white/40">02:47</span>
+                    {heroBeat && <span className="ml-2 truncate text-white/50">{heroBeat.producer.displayName}</span>}
                   </div>
                   <div className="mt-2">
-                    <Waveform compact />
+                    <Waveform compact playing={Boolean(heroBeat && activeBeat === heroBeat.id)} />
                   </div>
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-9 -left-8 hidden rounded-2xl border border-white/15 bg-[#20261d] p-4 shadow-xl sm:block">
+            <div className="pointer-events-none absolute -bottom-12 -left-8 hidden rounded-2xl border border-white/15 bg-[#20261d] p-4 shadow-xl sm:block">
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ff846c] text-[#0b0d0b]">
                   <Headphones size={16} />
                 </span>
                 <div>
                   <p className="text-xs font-bold text-white">
-                    {t("goFurther", "Go further")}
+                    {t("goFurther")}
                   </p>
                   <p className="mt-1 text-[10px] uppercase tracking-widest text-white/40">
-                    {t("withYourStore", "with your own store")}
+                    {t("withYourStore")}
                   </p>
                 </div>
               </div>
@@ -1103,11 +1038,11 @@ export function LandingPage({
 
       <div className="overflow-hidden border-b border-white/10 bg-[#d8fa6d] py-4 text-[#0b0d0b]">
         <div className="marquee-track flex w-max items-center gap-8 whitespace-nowrap text-[11px] font-black uppercase tracking-[0.25em]">
-          <span>{t("beatsThatSpeak", "BEATS THAT HAVE SOMETHING TO SAY")}</span>
+          <span>{t("beatsThatSpeak")}</span>
           <span>✳</span>
-          <span>{t("storesForSound", "STORES FOR YOUR SOUND")}</span>
+          <span>{t("storesForSound")}</span>
           <span>✳</span>
-          <span>{t("clearLicenses", "CLEAR LICENSES")}</span>
+          <span>{t("clearLicenses")}</span>
           <span>✳</span>
           <span>{t("beatsThatSpeak")}</span>
           <span>✳</span>
@@ -1119,25 +1054,25 @@ export function LandingPage({
 
       <section
         id="explore"
-        className="reveal-on-scroll mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32"
-        data-reveal
+        className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32"
+
       >
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#d8fa6d]">
               {t("exploreKicker")}
             </p>
-            <h2 className="max-w-2xl text-4xl font-black leading-none tracking-[-0.05em] text-white sm:text-6xl">
+            <h2 className="[overflow-wrap:anywhere] max-w-2xl text-4xl font-black leading-none tracking-[-0.05em] text-white sm:text-6xl">
               {t("exploreTitle")}
             </h2>
           </div>
-          <span className="text-sm font-semibold text-white/45">
-            {visibleBeats.length} {t("published")}
-          </span>
+          {!unavailable.beats && <span className="text-sm font-semibold text-white/45">
+            {filteredBeats.length.toLocaleString(language)} {t("published")}
+          </span>}
         </div>
-        <DiscoveryHub
+        {!unavailable.beats && <DiscoveryHub
           beats={beats}
-          kits={discoveryKits}
+          kitCount={kitCount}
           filteredBeats={filteredBeats}
           filters={discoveryFilters}
           onFiltersChange={setDiscoveryFilters}
@@ -1165,9 +1100,9 @@ export function LandingPage({
           onSaveSearch={saveDiscoverySearch}
           onUseSavedSearch={useSavedSearch}
           onDeleteSavedSearch={(id) => setSavedSearches((current) => current.filter((item) => item.id !== id))}
-        />
+        />}
         {visibleBeats.length > 0 ? (
-          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visibleBeats.map((beat) => (
               <BeatCard
                 key={beat.id}
@@ -1176,7 +1111,7 @@ export function LandingPage({
                   likeCount: likeCounts[beat.id] ?? beat.likeCount,
                 }}
                 active={activeBeat === beat.id}
-                liked={likedBeats.includes(beat.id)}
+                liked={favorites.includes(beat.id)}
                 onPlay={() => togglePlay(beat)}
                 onLike={() => {
                   toggleFavorite(beat.id);
@@ -1193,23 +1128,29 @@ export function LandingPage({
           <div className="mt-6 rounded-[1.75rem] border border-dashed border-white/15 px-6 py-16 text-center">
             <Music2 className="mx-auto text-[#d8fa6d]" size={28} />
             <p className="mt-4 text-lg font-semibold text-white">
-              {t("noFilteredTitle")}
+              {unavailable.beats ? t("catalogLoadError") : t("noFilteredTitle")}
             </p>
             <p className="mt-2 text-sm text-white/45">
-              {t("noFilteredHint")}
+              {!unavailable.beats && t("noFilteredHint")}
             </p>
           </div>
         )}
+        {visibleBeats.length < filteredBeats.length && (
+          <button type="button" onClick={() => setBeatLimit((limit) => limit + MAX_LANDING_BEATS)}
+            className="mx-auto mt-6 block rounded-full border border-white/20 px-6 py-3 text-sm font-semibold hover:border-white/50">
+            {t("moreBeats")}
+          </button>
+        )}
       </section>
 
-      <section id="kits-services" className="reveal-on-scroll border-y border-white/10 bg-[#111510]" data-reveal>
+      <section id="kits-services" className="border-y border-white/10 bg-[#111510]">
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
               <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#9eece0]">
                 {t("moreForCreating")}
               </p>
-              <h2 className="max-w-2xl text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
+              <h2 className="[overflow-wrap:anywhere] max-w-2xl text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
                 {t("readySounds")}
                 <br />
                 <span className="text-white/35">{t("advancingServices")}</span>
@@ -1220,7 +1161,7 @@ export function LandingPage({
             </p>
           </div>
 
-          <div className="mt-14 grid gap-12 lg:grid-cols-[1.25fr_0.75fr]">
+          <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-[1.25fr_0.75fr]">
             <div>
               <div className="mb-5 flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -1230,17 +1171,17 @@ export function LandingPage({
                     <p className="text-xs text-white/40">{t("soundKitsHint")}</p>
                   </div>
                 </div>
-                <span className="text-xs text-white/35">{kits.length} {t("publishedCount")}</span>
+                {!unavailable.kits && <span className="text-xs text-white/35">{kitCount.toLocaleString(language)} {t("publishedCount")}</span>}
               </div>
               {kits.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {kits.slice(0, 4).map((kit) => (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {kits.map((kit) => (
                     <article key={kit.id} className="group overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.045] transition hover:-translate-y-1 hover:border-white/25">
                       <div className="relative aspect-[1.7] overflow-hidden bg-gradient-to-br from-[#d8fa6d] via-[#718c35] to-[#1b2924]">
-                        {kit.cover?.imageUrl && <div className="absolute inset-0 bg-cover bg-center opacity-70" style={{ backgroundImage: `url(${kit.cover.imageUrl})` }} />}
+                        {kit.cover?.imageUrl && <Image src={kit.cover.imageUrl} alt="" fill unoptimized className="object-cover opacity-70" />}
                         <div className="absolute inset-0 flex items-end justify-between p-4">
                           <span className="rounded-full bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur">{kit.type.replaceAll("_", " ")}</span>
-                          <span className="rounded-full bg-[#d8fa6d] px-3 py-1 text-xs font-black text-[#0b0d0b]">{formatPrice(kit.priceCents)}</span>
+                          <span className="rounded-full bg-[#d8fa6d] px-3 py-1 text-xs font-black text-[#0b0d0b]">{formatPrice(kit.priceCents, language)}</span>
                         </div>
                       </div>
                       <div className="p-4">
@@ -1254,8 +1195,8 @@ export function LandingPage({
               ) : (
                 <div className="rounded-[1.5rem] border border-dashed border-white/15 bg-white/[0.025] p-8 text-center">
                   <Package className="mx-auto text-[#d8fa6d]" size={26} />
-                  <p className="mt-4 font-semibold text-white">{t("kitsComing")}</p>
-                  <p className="mt-2 text-sm text-white/45">{t("kitsComingHint")}</p>
+                  <p className="mt-4 font-semibold text-white">{unavailable.kits ? t("catalogLoadError") : t("kitsComing")}</p>
+                  <p className="mt-2 text-sm text-white/45">{!unavailable.kits && t("kitsComingHint")}</p>
                 </div>
               )}
             </div>
@@ -1269,20 +1210,20 @@ export function LandingPage({
                 </div>
               </div>
               <div className="space-y-3">
-                {services.length > 0 ? services.slice(0, 4).map((service) => (
+                {services.length > 0 ? services.map((service) => (
                   <article key={service.id} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h4 className="font-bold text-white"><Link href={`/service/${service.slug}`} className="hover:text-[#ffb2a3]">{service.title}</Link></h4>
                         <p className="mt-1 text-xs text-white/45">{service.producer.displayName} · {service.deliveryDays} {t("days")}</p>
                       </div>
-                      <span className="shrink-0 text-sm font-bold text-[#ff846c]">{formatPrice(service.priceCents)}</span>
+                      <span className="shrink-0 text-sm font-bold text-[#ff846c]">{formatPrice(service.priceCents, language)}</span>
                     </div>
                     <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/45">{service.description}</p>
                     <div className="mt-4 flex flex-wrap gap-4"><Link href={`/service/${service.slug}`} className="inline-flex text-xs font-bold text-[#ffb2a3]">{t("requestService")} <ArrowRight className="ml-2" size={14} /></Link><Link href={`/${service.producer.username}#kits-services`} className="inline-flex text-xs font-bold text-white/60">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link></div>
                   </article>
                 )) : (
-                  <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">{t("servicesComing")}</div>
+                  <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">{unavailable.services ? t("catalogLoadError") : t("servicesComing")}</div>
                 )}
               </div>
             </div>
@@ -1292,15 +1233,15 @@ export function LandingPage({
 
       <section
         id="producers"
-        className="reveal-on-scroll relative border-y border-white/10 bg-[#f4f3ec] text-[#0b0d0b]"
-        data-reveal
+        className="relative border-y border-white/10 bg-[#f4f3ec] text-[#0b0d0b]"
+
       >
-        <div className="mx-auto grid max-w-7xl gap-14 px-6 py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-10 lg:py-32">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl gap-14 px-6 py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-10 lg:py-32">
           <div>
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#68762e]">
               {t("producerSectionKicker")}
             </p>
-            <h2 className="max-w-xl text-5xl font-black leading-[0.94] tracking-[-0.065em] sm:text-7xl">
+            <h2 className="[overflow-wrap:anywhere] max-w-xl text-5xl font-black leading-[0.94] tracking-[-0.065em] sm:text-7xl">
               {t("producerSectionTitle")}
             </h2>
             <p className="mt-7 max-w-md text-lg leading-8 text-black/55">
@@ -1314,7 +1255,7 @@ export function LandingPage({
             </Link>
           </div>
           <div className="relative">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-[1.75rem] bg-[#d8fa6d] p-6 sm:translate-y-8">
                 <Upload size={24} />
                 <p className="mt-16 text-2xl font-black leading-tight tracking-[-0.05em]">
@@ -1357,7 +1298,7 @@ export function LandingPage({
                   <span className="h-16 w-6 rounded-t bg-black/30" />
                   <span className="h-24 w-6 rounded-t bg-black/55" />
                   <span className="ml-3 text-sm font-bold">
-                    +24.8% {t("thisMonth")}
+                    {new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 1, signDisplay: "always" }).format(0.248)} {t("thisMonth")}
                   </span>
                 </div>
               </div>
@@ -1366,13 +1307,13 @@ export function LandingPage({
         </div>
       </section>
 
-      <section className="reveal-on-scroll mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32" data-reveal>
-        <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
+        <div className="grid grid-cols-1 gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
           <div>
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#ff846c]">
               {t("madeToMove")}
             </p>
-            <h2 className="max-w-md text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
+            <h2 className="[overflow-wrap:anywhere] max-w-md text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
               {t("flowTitle")}
             </h2>
           </div>
@@ -1380,7 +1321,7 @@ export function LandingPage({
             {t("flowDescription")}
           </p>
         </div>
-        <div className="mt-16 grid gap-px overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/10 md:grid-cols-3">
+        <div className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/10 md:grid-cols-3">
           <div className="bg-[#131713] p-7">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#d8fa6d] text-[#0b0d0b]">
               <Zap size={20} />
@@ -1419,17 +1360,17 @@ export function LandingPage({
 
       <section
         id="testimonials"
-        className="reveal-on-scroll testimonials-section border-y border-black/10 bg-[#f4f3ec] text-[#0b0d0b]"
-        data-reveal
+        className="testimonials-section border-y border-black/10 bg-[#f4f3ec] text-[#0b0d0b]"
+
       >
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
-          <div className="testimonials-heading grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+          <div className="testimonials-heading grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
             <div>
               <div className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-[#68762e]">
                 <span className="h-px w-10 bg-[#68762e]/50" />
                 <span>{t("testimonialsKicker")}</span>
               </div>
-              <h2 className="max-w-3xl text-5xl font-black leading-[0.92] tracking-[-0.07em] sm:text-7xl">
+              <h2 className="[overflow-wrap:anywhere] max-w-3xl text-5xl font-black leading-[0.92] tracking-[-0.07em] sm:text-7xl">
                 {t("testimonialsTitle")}
               </h2>
             </div>
@@ -1438,66 +1379,39 @@ export function LandingPage({
             </p>
           </div>
 
-          <div className="mt-16 grid gap-5 lg:grid-cols-[0.92fr_1.08fr]">
-            <article className="testimonial-feature relative flex min-h-[470px] flex-col overflow-hidden rounded-[2.5rem] bg-[#0b0d0b] p-8 text-[#f4f3ec] shadow-[0_24px_80px_rgba(11,13,11,0.16)] sm:p-10">
-              <div className="testimonial-feature-glow" aria-hidden="true" />
-              <div className="relative flex items-start justify-between gap-4">
-                <span className="rounded-full border border-[#d8fa6d]/30 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#d8fa6d]">
-                  {t("testimonialExampleLabel")}
-                </span>
-                <Quote className="text-[#d8fa6d]" size={28} strokeWidth={1.5} aria-hidden="true" />
-              </div>
-              <blockquote className="relative mt-auto max-w-xl text-3xl font-semibold leading-[1.08] tracking-[-0.045em] text-white sm:text-5xl">
-                “{t(testimonialCards[0].quoteKey)}”
-              </blockquote>
-              <footer className="relative mt-10 flex items-center gap-3 border-t border-white/15 pt-5">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b]">
-                  <Disc3 size={18} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-white">{t(testimonialCards[0].profileKey)}</p>
-                  <p className="mt-1 text-xs text-white/45">{t(testimonialCards[0].roleKey)}</p>
-                </div>
-              </footer>
-            </article>
-
-            <div className="testimonial-list divide-y divide-black/15 border-y border-black/15">
-              {testimonialCards.slice(1, 5).map((testimonial) => {
-                const toneClass = {
-                  lime: "bg-[#d8fa6d]",
-                  coral: "bg-[#ff846c]",
-                  teal: "bg-[#9eece0]",
-                  violet: "bg-[#aca3ff]",
-                }[testimonial.tone];
-                return (
-                  <article key={testimonial.quoteKey} className="group py-6 first:pt-5 last:pb-5 sm:py-7">
-                    <div className="flex gap-4 sm:gap-6">
-                      <span className={`mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full ${toneClass} transition group-hover:scale-125`} aria-hidden="true" />
-                      <div>
-                        <blockquote className="max-w-2xl text-xl font-semibold leading-snug tracking-[-0.03em] text-black/80 sm:text-2xl">
-                          “{t(testimonial.quoteKey)}”
-                        </blockquote>
-                        <footer className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                          <span className="font-bold text-black/75">{t(testimonial.profileKey)}</span>
-                          <span className="text-black/35">{t(testimonial.roleKey)}</span>
-                        </footer>
-                      </div>
+          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {testimonialCards.map((testimonial) => {
+              const toneClass = {
+                lime: "bg-[#d8fa6d] text-[#68762e]",
+                coral: "bg-[#ff846c] text-[#a94130]",
+                teal: "bg-[#9eece0] text-[#2b7770]",
+                violet: "bg-[#aca3ff] text-[#5146a4]",
+              }[testimonial.tone];
+              return (
+                <article
+                  key={testimonial.quoteKey}
+                  className="flex min-h-[194px] flex-col rounded-2xl border border-black/10 bg-white p-5 shadow-[0_14px_40px_rgba(11,13,11,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(11,13,11,0.12)]"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ${toneClass}`}>
+                      {t(testimonial.profileKey).slice(-2)}
+                    </span>
+                    <div className="flex gap-0.5 text-[#d69b26]" aria-label={t("testimonialRating")}>
+                      {Array.from({ length: 5 }, (_, index) => (
+                        <Star key={index} size={13} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />
+                      ))}
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="testimonial-bottom-grid mt-5 grid gap-x-8 border-y border-black/15 md:grid-cols-3">
-            {testimonialCards.slice(5).map((testimonial) => (
-              <article key={testimonial.quoteKey} className="border-b border-black/15 py-6 last:border-b-0 md:border-b-0 md:border-r md:py-7 md:last:border-r-0">
-                <p className="text-base font-medium leading-7 tracking-[-0.02em] text-black/65">
-                  “{t(testimonial.quoteKey)}”
-                </p>
-                <p className="mt-4 text-xs font-bold uppercase tracking-[0.12em] text-black/45">{t(testimonial.profileKey)}</p>
-              </article>
-            ))}
+                  </div>
+                  <blockquote className="mt-5 text-base font-semibold leading-6 tracking-[-0.02em] text-black/80">
+                    “{t(testimonial.quoteKey)}”
+                  </blockquote>
+                  <footer className="mt-auto pt-4">
+                    <p className="text-xs font-bold text-black/70">{t(testimonial.profileKey)}</p>
+                    <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-black/35">{t(testimonial.roleKey)}</p>
+                  </footer>
+                </article>
+              );
+            })}
           </div>
 
           <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-black/40">
@@ -1506,14 +1420,14 @@ export function LandingPage({
         </div>
       </section>
 
-      <section id="pricing" className="reveal-on-scroll border-y border-white/10 bg-[#111510]" data-reveal>
+      <section id="pricing" className="border-y border-white/10 bg-[#111510]">
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
               <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#9eece0]">
                 {t("pricingKicker")}
               </p>
-              <h2 className="text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
+              <h2 className="[overflow-wrap:anywhere] text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
                 {t("pricingTitle")}
               </h2>
             </div>
@@ -1521,7 +1435,7 @@ export function LandingPage({
               {t("pricingHint")}
             </p>
           </div>
-          <div className="mt-14 grid gap-5 lg:grid-cols-3">
+          <div className="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-3">
             <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-7 sm:p-9">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-bold text-white">{t("starter")}</h3>
@@ -1531,26 +1445,25 @@ export function LandingPage({
               </div>
               <div className="mt-8 flex items-baseline gap-2">
                 <span className="text-5xl font-black tracking-[-0.07em] text-white">
-                  $0
+                  {formatPrice(0, language)}
                 </span>
                 <span className="text-sm text-white/40">{t("freeTrial")}</span>
               </div>
               <p className="mt-4 max-w-sm text-sm leading-6 text-white/45">
-                Probá tu idea, publicá hasta 10 beats y armá tu tienda pública
-                antes de activar el plan mensual.
+                {t("trialSummary")}
               </p>
               <ul className="mt-8 space-y-3 text-sm text-white/70">
                 <li>
                   <Check className="mr-2 inline text-[#d8fa6d]" size={16} />{" "}
-                  Hasta 10 beats
+                  {t("trialBeatLimit")}
                 </li>
                 <li>
                   <Check className="mr-2 inline text-[#d8fa6d]" size={16} />{" "}
-                  Página pública de productor
+                  {t("publicProducerPage")}
                 </li>
                 <li>
                   <Check className="mr-2 inline text-[#d8fa6d]" size={16} />{" "}
-                  Analytics y catálogo
+                  {t("analyticsCatalog")}
                 </li>
               </ul>
               <Link
@@ -1570,13 +1483,12 @@ export function LandingPage({
               </div>
               <div className="relative mt-8 flex items-baseline gap-2">
                 <span className="text-5xl font-black tracking-[-0.07em]">
-                  {t("monthlyPrice")}
+                  {formatPrice(100, language)}
                 </span>
                 <span className="text-sm text-black/50">{t("perMonth")}</span>
               </div>
               <p className="relative mt-4 max-w-sm text-sm leading-6 text-black/55">
-                Para productores que quieren subir beats sin límite y seguir
-                creciendo con sus analíticas.
+                {t("monthlySummary")}
               </p>
               <ul className="relative mt-8 space-y-3 text-sm text-black/75">
                 <li>
@@ -1601,53 +1513,44 @@ export function LandingPage({
             <div className="relative overflow-hidden rounded-[1.75rem] border border-[#9eece0]/40 bg-[#142321] p-7 text-white sm:p-9">
               <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[32px] border-[#9eece0]/10" />
               <div className="relative flex items-center justify-between">
-                <h3 className="text-xl font-bold">Plan Pro</h3>
-                <span className="rounded-full bg-[#9eece0] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#0b0d0b]">Tu web</span>
+                <h3 className="text-xl font-bold">{t("proPlanName")}</h3>
+                <span className="rounded-full bg-[#9eece0] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#0b0d0b]">{t("yourWebsite")}</span>
               </div>
               <div className="relative mt-8 flex items-baseline gap-2">
-                <span className="text-5xl font-black tracking-[-0.07em]">{t("proPrice")}</span>
+                <span className="text-5xl font-black tracking-[-0.07em]">{formatPrice(100, language)}</span>
                 <span className="text-sm text-white/45">{t("perMonth")}</span>
               </div>
-              <p className="relative mt-4 max-w-sm text-sm leading-6 text-white/55">Todo lo del plan mensual y una landing propia en tu subdominio de Mundo Sonoro.</p>
+              <p className="relative mt-4 max-w-sm text-sm leading-6 text-white/55">{t("proSummary")}</p>
               <ul className="relative mt-8 space-y-3 text-sm text-white/75">
-                <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> Web propia: tu-nombre.mundo-sonoro.com</li>
-                <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> Logo, portada, colores y presentación</li>
-                <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> SEO y catálogo destacado</li>
+                <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> {t("proDomain")}</li>
+                <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> {t("proIdentity")}</li>
+                <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> {t("proCatalog")}</li>
               </ul>
               <Link href="/register?type=producer&plan=PRO" className="relative mt-9 inline-flex w-full items-center justify-center rounded-full bg-[#9eece0] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">
-                Crear mi web Pro <ArrowRight className="ml-3" size={16} />
+                {t("createProWeb")} <ArrowRight className="ml-3" size={16} />
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="reveal-on-scroll mx-auto max-w-7xl px-6 py-24 lg:px-10" data-reveal>
-        <div className="grid gap-14 lg:grid-cols-[0.7fr_1.3fr]">
+      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10">
+        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[0.7fr_1.3fr]">
           <div>
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-white/35">
               {t("faq")}
             </p>
-            <h2 className="text-4xl font-black leading-none tracking-[-0.06em] text-white">
-              Lo importante,
+            <h2 className="[overflow-wrap:anywhere] text-4xl font-black leading-none tracking-[-0.06em] text-white">
+              {t("importantWithoutNoise")}
               <br />
-              <span className="text-white/30">sin ruido.</span>
+              <span className="text-white/30">{t("withoutNoise")}</span>
             </h2>
           </div>
           <div className="divide-y divide-white/10">
             {[
-              {
-                q: "¿Qué es Mundo Sonoro?",
-                a: "Un espacio para descubrir beats y para que los productores construyan una tienda propia, publiquen su catálogo y vendan licencias.",
-              },
-              {
-                q: "¿Necesito ser productor para usarlo?",
-                a: "No. Podés venir a buscar tu próximo sonido como artista, o abrir una tienda si producís música.",
-              },
-              {
-                q: "¿Puedo usar mi propio dominio?",
-                a: "Sí. El plan Pro está pensado para conectar tu identidad y tu dominio a una tienda completamente tuya.",
-              },
+              { q: t("faqAboutQ"), a: t("faqAboutA") },
+              { q: t("faqProducerQ"), a: t("faqProducerA") },
+              { q: t("faqDomainQ"), a: t("faqDomainA") },
             ].map((item) => (
               <details key={item.q} className="group py-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-white">
@@ -1678,21 +1581,7 @@ export function LandingPage({
           </a>
           <div className="flex items-center gap-5 text-white/35">
             <a
-              href="#top"
-              aria-label="Instagram"
-              className="transition hover:text-white"
-            >
-              <Instagram size={17} />
-            </a>
-            <a
-              href="#top"
-              aria-label="YouTube"
-              className="transition hover:text-white"
-            >
-              <Youtube size={17} />
-            </a>
-            <a
-              href="#top"
+              href="#explore"
               aria-label={t("listenMusic")}
               className="transition hover:text-white"
             >
@@ -1701,23 +1590,33 @@ export function LandingPage({
             <span className="ml-3 text-[11px]">© {new Date().getFullYear()} Mundo Sonoro</span>
           </div>
         </div>
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-2 px-6 pb-8 text-xs text-white/40 lg:px-10">
+          <Link href="/legal/terms" className="transition hover:text-white">{t("legalTermsTitle")}</Link>
+          <Link href="/legal/privacy" className="transition hover:text-white">{t("legalPrivacyTitle")}</Link>
+          <Link href="/legal/cookies" className="transition hover:text-white">{t("legalCookiesTitle")}</Link>
+          <Link href="/legal/refunds" className="transition hover:text-white">{t("legalRefundsTitle")}</Link>
+          <Link href="/legal/content" className="transition hover:text-white">{t("legalContentTitle")}</Link>
+          <a href={`mailto:${process.env.NEXT_PUBLIC_LEGAL_EMAIL ?? "legal@mundo-sonoro.com"}?subject=${encodeURIComponent(t("legalWithdrawalAction"))}`} className="font-semibold text-[#d8fa6d] transition hover:text-white">{t("legalWithdrawalAction")}</a>
+        </div>
       </footer>
 
       {drawer && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm"
-          onClick={() => setDrawer(null)}
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="landing-panel-title"
+          className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-white backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+          onCancel={() => setDrawer(null)}
+          onClick={(event) => { if (event.target === event.currentTarget) setDrawer(null); }}
         >
           <aside
-            className="h-full w-full max-w-md overflow-y-auto border-l border-white/10 bg-[#111510] p-6 shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
+            className="ml-auto h-full w-full max-w-md overflow-y-auto border-l border-white/10 bg-[#111510] p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#d8fa6d]">
                   {t("drawerSelection")}
                 </p>
-                <h3 className="mt-2 text-2xl font-black text-white">
+                <h3 id="landing-panel-title" className="mt-2 text-2xl font-black text-white">
                   {drawer === "cart" ? t("cart") : drawer === "playlists" ? t("playlists") : t("favorites")}
                 </h3>
               </div>
@@ -1759,7 +1658,7 @@ export function LandingPage({
                             </p>
                           </div>
                           <p className="shrink-0 font-semibold text-[#d8fa6d]">
-                            {formatPrice(license.priceCents)}
+                            {formatPrice(license.priceCents, language)}
                           </p>
                         </div>
                         <div className="mt-4 flex items-center justify-between gap-3">
@@ -1781,7 +1680,7 @@ export function LandingPage({
                             {t("remove")}
                           </button>
                           <a
-                            href={`/${beat.producer.username}`}
+                            href={`/${beat.producer.username}#beat-${beat.id}`}
                             className="rounded-full bg-white/[0.08] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b]"
                           >
                             {t("buyInStore")} {" "}
@@ -1796,10 +1695,10 @@ export function LandingPage({
                   <div className="mt-8 border-t border-white/10 pt-5">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-white/50">
-                        {t("selectedTotal", "Selected total")}
+                        {t("selectedTotal")}
                       </span>
                       <span className="text-xl font-bold text-white">
-                        {formatPrice(cartTotal)}
+                        {formatPrice(cartTotal, language)}
                       </span>
                     </div>
                     <p className="mt-3 text-xs leading-5 text-white/40">
@@ -1825,7 +1724,7 @@ export function LandingPage({
                     <ListPlus size={15} /> {playlistSaving ? t("saving") : t("createPlaylist")}
                   </button>
                 </div>
-                {playlistNotice && <p className="rounded-xl border border-[#9eece0]/25 bg-[#9eece0]/10 px-4 py-3 text-xs leading-5 text-[#9eece0]">{playlistNotice}</p>}
+                {playlistNotice && <p className="rounded-xl border border-[#9eece0]/25 bg-[#9eece0]/10 px-4 py-3 text-xs leading-5 text-[#9eece0]">{t(playlistNotice)}</p>}
                 {playlists.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center">
                     <ListMusic className="mx-auto text-white/40" size={28} />
@@ -1845,14 +1744,14 @@ export function LandingPage({
                     {activePlaylist && (
                       <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                         <div className="flex items-start justify-between gap-3">
-                          <div><p className="font-semibold text-white">{activePlaylist.name}</p><p className="mt-1 text-xs text-white/45">{activePlaylist.description || "Sin descripción"}</p></div>
+                          <div><p className="font-semibold text-white">{activePlaylist.name}</p><p className="mt-1 text-xs text-white/45">{activePlaylist.description}</p></div>
                           <button type="button" onClick={() => void sharePlaylist(activePlaylist)} className="shrink-0 rounded-full bg-white/[0.08] px-3 py-2 text-xs font-bold text-white hover:bg-[#d8fa6d] hover:text-[#0b0d0b]">{t("sharePlaylist")}</button>
                         </div>
                         {playlistPickerBeat && <button type="button" onClick={() => void addBeatToExistingPlaylist(activePlaylist)} className="mt-4 w-full rounded-xl bg-[#d8fa6d] px-4 py-3 text-xs font-black text-[#0b0d0b]">{t("addToThisPlaylist")}</button>}
                         <div className="mt-4 space-y-2">
-                          {activePlaylist.items.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/40">Esta playlist todavía está vacía.</p> : activePlaylist.items.map((item, index) => (
+                          {activePlaylist.items.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/40">{t("emptyPlaylist")}</p> : activePlaylist.items.map((item, index) => (
                             <div key={item.id} className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-3">
-                              <button type="button" onClick={() => item.beat.audio && togglePlay(item.beat as PublicCatalogBeat)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b]"><Play size={13} fill="currentColor" /></button>
+                              <button type="button" disabled={!item.beat.audio?.audioUrl} aria-label={`${activeBeat === item.beat.id ? t("pause") : t("play")} ${item.beat.title}`} onClick={() => item.beat.audio && togglePlay(item.beat as PublicCatalogBeat)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b]"><Play size={13} fill="currentColor" /></button>
                               <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{item.beat.title}</p><p className="truncate text-xs text-white/40">{item.beat.producer?.displayName ?? "Mundo Sonoro"}</p></div>
                               <button type="button" aria-label={t("moveUp")} onClick={() => void movePlaylistItem(activePlaylist, index, -1)} className="text-white/35 hover:text-white"><ChevronUp size={15} /></button>
                               <button type="button" aria-label={t("moveDown")} onClick={() => void movePlaylistItem(activePlaylist, index, 1)} className="text-white/35 hover:text-white"><ChevronDown size={15} /></button>
@@ -1867,7 +1766,7 @@ export function LandingPage({
               </div>
             ) : (
               <>
-                {favorites.length === 0 ? (
+                {favoriteBeats.length === 0 ? (
                   <div className="mt-12 rounded-2xl border border-dashed border-white/15 p-6 text-center">
                     <Heart className="mx-auto text-white/40" size={28} />
                     <p className="mt-4 font-semibold text-white">
@@ -1879,8 +1778,7 @@ export function LandingPage({
                   </div>
                 ) : (
                   <div className="mt-8 space-y-3">
-                    {beats
-                      .filter((beat) => favorites.includes(beat.id))
+                    {favoriteBeats
                       .map((beat) => (
                         <div
                           key={beat.id}
@@ -1907,7 +1805,7 @@ export function LandingPage({
               </>
             )}
           </aside>
-        </div>
+        </dialog>
       )}
     </main>
   );

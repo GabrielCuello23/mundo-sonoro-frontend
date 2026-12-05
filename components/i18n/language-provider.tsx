@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -848,6 +849,18 @@ Object.assign(translations.fr, {
   mercadoPagoCheckoutHint:
     "Vous serez redirigé vers le paiement officiel pour payer avec votre compte ou solde Mercado Pago.",
 });
+Object.assign(translations.es, { legalSignupConsent: "Acepto los", and: "y", legalWithdrawalAction: "Solicitar arrepentimiento" });
+Object.assign(translations.en, { legalSignupConsent: "I accept the", and: "and", legalWithdrawalAction: "Request withdrawal" });
+Object.assign(translations.pt, { legalSignupConsent: "Aceito os", and: "e", legalWithdrawalAction: "Solicitar arrependimento" });
+Object.assign(translations.it, { legalSignupConsent: "Accetto i", and: "e", legalWithdrawalAction: "Richiedi recesso" });
+Object.assign(translations.de, { legalSignupConsent: "Ich akzeptiere die", and: "und", legalWithdrawalAction: "Widerruf beantragen" });
+Object.assign(translations.fr, { legalSignupConsent: "J'accepte les", and: "et", legalWithdrawalAction: "Demander une rétractation" });
+Object.assign(translations.es, { legalCheckoutConsent: "Acepto los", acceptLicenseBeforePaying: "Aceptá el resumen de derechos antes de continuar.", acceptLegalBeforePaying: "Aceptá los Términos de uso y la Política de privacidad antes de continuar." });
+Object.assign(translations.en, { legalCheckoutConsent: "I accept the", acceptLicenseBeforePaying: "Accept the rights summary before continuing.", acceptLegalBeforePaying: "Accept the Terms of use and Privacy policy before continuing." });
+Object.assign(translations.pt, { legalCheckoutConsent: "Aceito os", acceptLicenseBeforePaying: "Aceite o resumo de direitos antes de continuar.", acceptLegalBeforePaying: "Aceite os Termos de uso e a Política de privacidade antes de continuar." });
+Object.assign(translations.it, { legalCheckoutConsent: "Accetto i", acceptLicenseBeforePaying: "Accetta il riepilogo dei diritti prima di continuare.", acceptLegalBeforePaying: "Accetta i Termini d'uso e l'Informativa sulla privacy prima di continuare." });
+Object.assign(translations.de, { legalCheckoutConsent: "Ich akzeptiere die", acceptLicenseBeforePaying: "Akzeptiere die Rechteübersicht, bevor du fortfährst.", acceptLegalBeforePaying: "Akzeptiere die Nutzungsbedingungen und Datenschutzerklärung, bevor du fortfährst." });
+Object.assign(translations.fr, { legalCheckoutConsent: "J'accepte les", acceptLicenseBeforePaying: "Acceptez le résumé des droits avant de continuer.", acceptLegalBeforePaying: "Acceptez les Conditions d'utilisation et la Politique de confidentialité avant de continuer." });
 
 Object.assign(translations.es, {
   producerProfile: "Perfil de productor",
@@ -1609,6 +1622,12 @@ Object.assign(translations.pt, { producerFavorite: "Produtor favorito", saveProd
 Object.assign(translations.it, { producerFavorite: "Produttore preferito", saveProducer: "Salva produttore", producerSoundPacks: "Pacchetti di suoni di", workTogether: "Lavoriamo insieme a un’idea.", terms: "Vedi condizioni", subtotal: "Subtotale" });
 Object.assign(translations.de, { producerFavorite: "Lieblingsproduzent", saveProducer: "Produzent speichern", producerSoundPacks: "Sound-Pakete von", workTogether: "Lass uns gemeinsam an einer Idee arbeiten.", terms: "Bedingungen ansehen", subtotal: "Zwischensumme" });
 Object.assign(translations.fr, { producerFavorite: "Producteur favori", saveProducer: "Enregistrer le producteur", producerSoundPacks: "Packs de sons de", workTogether: "Travaillons ensemble sur une idée.", terms: "Voir les conditions", subtotal: "Sous-total" });
+Object.assign(translations.es, { audioPlaybackError: "No se pudo reproducir este audio.", followers: "seguidores", following: "siguiendo", producerFollowed: "Ahora seguís a este productor.", producerUnfollowed: "Dejaste de seguir a este productor.", loginToFollowProducer: "Iniciá sesión para seguir productores.", producerFollowError: "Iniciá sesión para seguir a este productor." });
+Object.assign(translations.en, { audioPlaybackError: "This audio could not be played.", followers: "followers", following: "following", producerFollowed: "You are now following this producer.", producerUnfollowed: "You stopped following this producer.", loginToFollowProducer: "Sign in to follow producers.", producerFollowError: "Sign in to follow this producer." });
+Object.assign(translations.pt, { audioPlaybackError: "Não foi possível reproduzir este áudio.", followers: "seguidores", following: "seguindo", producerFollowed: "Agora você segue este produtor.", producerUnfollowed: "Você deixou de seguir este produtor.", loginToFollowProducer: "Entre para seguir produtores.", producerFollowError: "Entre para seguir este produtor." });
+Object.assign(translations.it, { audioPlaybackError: "Impossibile riprodurre questo audio.", followers: "follower", following: "seguiti", producerFollowed: "Ora segui questo produttore.", producerUnfollowed: "Hai smesso di seguire questo produttore.", loginToFollowProducer: "Accedi per seguire i produttori.", producerFollowError: "Accedi per seguire questo produttore." });
+Object.assign(translations.de, { audioPlaybackError: "Dieses Audio konnte nicht abgespielt werden.", followers: "Follower", following: "folgt", producerFollowed: "Du folgst jetzt diesem Produzenten.", producerUnfollowed: "Du folgst diesem Produzenten nicht mehr.", loginToFollowProducer: "Melde dich an, um Produzenten zu folgen.", producerFollowError: "Melde dich an, um diesem Produzenten zu folgen." });
+Object.assign(translations.fr, { audioPlaybackError: "Impossible de lire cet audio.", followers: "abonnés", following: "suivis", producerFollowed: "Vous suivez maintenant ce producteur.", producerUnfollowed: "Vous ne suivez plus ce producteur.", loginToFollowProducer: "Connectez-vous pour suivre des producteurs.", producerFollowError: "Connectez-vous pour suivre ce producteur." });
 Object.assign(translations.es, { producerSaved: "Productor guardado en favoritos.", producerRemoved: "Productor quitado de favoritos.", loginToSaveProducer: "Iniciá sesión para guardar productores favoritos.", addedToCart: "agregado al carrito." });
 Object.assign(translations.en, { producerSaved: "Producer saved to favorites.", producerRemoved: "Producer removed from favorites.", loginToSaveProducer: "Sign in to save favorite producers.", addedToCart: "added to cart." });
 Object.assign(translations.pt, { producerSaved: "Produtor salvo nos favoritos.", producerRemoved: "Produtor removido dos favoritos.", loginToSaveProducer: "Entre para salvar produtores favoritos.", addedToCart: "adicionado ao carrinho." });
@@ -1627,6 +1646,80 @@ Object.assign(translations.pt, { membershipKicker: "Membros", membershipTitle: "
 Object.assign(translations.it, { membershipKicker: "Abbonamenti", membershipTitle: "Entra nella community.", membershipDescription: "Piani ricorrenti per sostenere il processo creativo del produttore e accedere a contenuti privati.", membershipLevel: "Livello", membershipDefaultDescription: "Vantaggi esclusivi per chi vuole avvicinarsi al suono.", monthlyDownloads: "download mensili", membershipInquirySubject: "Richiesta abbonamento", joinMembership: "Voglio partecipare", membershipContactHint: "Contatta il produttore per attivare questo livello.", exclusiveLibrary: "Biblioteca privata", exclusiveContentHint: "Contenuti esclusivi per i membri di questo livello.", membersOnly: "Solo per membri" });
 Object.assign(translations.de, { membershipKicker: "Mitgliedschaften", membershipTitle: "Werde Teil der Community.", membershipDescription: "Wiederkehrende Pläne, die den kreativen Prozess dieses Produzenten unterstützen und private Inhalte freischalten.", membershipLevel: "Stufe", membershipDefaultDescription: "Exklusive Vorteile für alle, die dem Sound näherkommen möchten.", monthlyDownloads: "Downloads pro Monat", membershipInquirySubject: "Anfrage zur Mitgliedschaft", joinMembership: "Mitglied werden", membershipContactHint: "Kontaktiere den Produzenten, um diese Stufe zu aktivieren.", exclusiveLibrary: "Private Bibliothek", exclusiveContentHint: "Exklusive Inhalte für Mitglieder dieser Stufe.", membersOnly: "Nur für Mitglieder" });
 Object.assign(translations.fr, { membershipKicker: "Abonnements", membershipTitle: "Rejoignez la communauté.", membershipDescription: "Des formules récurrentes pour soutenir le processus créatif du producteur et accéder à du contenu privé.", membershipLevel: "Niveau", membershipDefaultDescription: "Des avantages exclusifs pour rester au plus près du son.", monthlyDownloads: "téléchargements mensuels", membershipInquirySubject: "Demande d’abonnement", joinMembership: "Rejoindre", membershipContactHint: "Contactez le producteur pour activer ce niveau.", exclusiveLibrary: "Bibliothèque privée", exclusiveContentHint: "Contenu exclusif pour les membres de ce niveau.", membersOnly: "Réservé aux membres" });
+
+Object.assign(translations.es, {
+  legalNotice: "Información legal",
+  legalBack: "Volver a Mundo Sonoro",
+  legalUpdated: "Vigente desde {date}",
+  legalEffectiveDate: "2 de diciembre de 2026",
+  legalTermsTitle: "Términos de uso",
+  legalPrivacyTitle: "Política de privacidad",
+  legalCookiesTitle: "Política de cookies",
+  legalRefundsTitle: "Cambios, cancelaciones y arrepentimiento",
+  legalContentTitle: "Contenido y derechos de autor",
+  legalContactTitle: "Contacto legal",
+  legalContactBody: "Para consultas, ejercicio de derechos o reclamos, escribí al canal legal de {entity}. La identidad legal, CUIT y domicilio del titular deben completarse en la configuración de producción antes de publicar la plataforma.",
+  legalTermsIntro: "Estos Términos regulan el acceso y uso de Mundo Sonoro, un marketplace donde productores pueden ofrecer beats, licencias, sound kits y servicios. Al crear una cuenta, navegar con una cuenta o realizar una compra aceptás estas reglas.",
+  legalTermsScopeTitle: "Alcance y rol de la plataforma",
+  legalTermsScopeBody: "Mundo Sonoro provee la tecnología, el catálogo, el checkout y herramientas de gestión. Salvo que se indique expresamente lo contrario, cada productor ofrece sus propios contenidos, define sus licencias y responde por sus obligaciones comerciales. La plataforma no transfiere por sí sola la titularidad de una composición, master, publishing o sample.",
+  legalTermsAccountTitle: "Cuenta, edad y seguridad",
+  legalTermsAccountBody: "Debés brindar información verdadera, mantener segura tu contraseña y avisar si detectás un uso no autorizado. No podés crear cuentas para otra persona, evadir una suspensión ni usar la plataforma si no tenés capacidad legal para contratar. Si sos menor, necesitás la autorización de tu representante cuando la ley aplicable lo exija.",
+  legalTermsMarketplaceTitle: "Compras, licencias y contratos",
+  legalTermsMarketplaceBody: "Antes de pagar se muestran el precio, la moneda, el formato, los límites y las condiciones de la licencia. La licencia concreta es el contrato que define el uso permitido y sus versiones se conservan como una constancia de la operación. Comprar un beat no compra automáticamente la composición ni derechos que la licencia no otorgue. Los pagos pueden ser procesados por terceros, como Mercado Pago.",
+  legalTermsConductTitle: "Conducta, suspensión y responsabilidad",
+  legalTermsConductBody: "Está prohibido infringir derechos, subir material sin autorización, usar samples no licenciados, defraudar, acosar, manipular métricas o intentar vulnerar la seguridad. Podemos retirar contenido, limitar funciones o cerrar cuentas ante incumplimientos, fraude, riesgo legal o requerimientos de autoridad. En la medida permitida por la ley, cada usuario responde por sus contenidos, actividades, impuestos y reclamos de terceros.",
+  legalPrivacyIntro: "Esta Política explica qué datos tratamos cuando visitás Mundo Sonoro, creás una cuenta, comprás, vendés o interactuás con productores. Se aplica junto con los Términos de uso y se actualizará cuando cambien nuestras prácticas o la normativa aplicable.",
+  legalPrivacyDataTitle: "Datos que recopilamos",
+  legalPrivacyDataBody: "Podemos recopilar nombre visible, email, credenciales protegidas, preferencias musicales, datos de cuenta, actividad de uso, dirección IP, navegador, eventos de seguridad, datos de compra y la información que envíes al publicar contenido o contactar a un productor. Los datos de pago completos son gestionados por el proveedor de pagos y no se almacenan como número de tarjeta en Mundo Sonoro.",
+  legalPrivacyUseTitle: "Para qué los usamos y con quién los compartimos",
+  legalPrivacyUseBody: "Usamos los datos para crear y proteger cuentas, prestar el marketplace, procesar pagos, entregar archivos, generar contratos, prevenir fraude, atender reclamos, cumplir obligaciones legales y mejorar el servicio. Los compartimos solo con proveedores necesarios —por ejemplo hosting, almacenamiento, email, analítica esencial y pagos— bajo instrucciones y medidas razonables, o cuando una autoridad lo exige.",
+  legalPrivacyRightsTitle: "Seguridad, conservación y derechos",
+  legalPrivacyRightsBody: "Aplicamos controles técnicos y organizativos razonables, aunque ningún sistema es infalible. Conservamos la información mientras exista una cuenta, una operación, una obligación legal o una necesidad legítima de defensa. Podés solicitar acceso, rectificación, actualización, eliminación, oposición o información sobre el tratamiento, sujeto a las excepciones legales, escribiendo al contacto indicado.",
+  legalPrivacyContactTitle: "Transferencias y contacto",
+  legalPrivacyContactBody: "Algunos proveedores pueden procesar datos desde otros países. Cuando corresponda, adoptaremos las salvaguardas exigidas por la normativa aplicable. Si tenés una consulta de privacidad, una solicitud de derechos o una denuncia de seguridad, usá el email legal publicado en esta página e incluí datos suficientes para verificar tu pedido.",
+  legalCookiesIntro: "Usamos cookies y tecnologías similares para mantener sesiones, recordar preferencias y entender el funcionamiento básico de la plataforma. Esta política complementa la Política de privacidad.",
+  legalCookiesTypesTitle: "Cookies necesarias y de preferencias",
+  legalCookiesTypesBody: "Las cookies necesarias permiten iniciar sesión, proteger formularios, recordar el idioma y mantener funciones esenciales. Las de preferencias guardan opciones como idioma o apariencia para que no tengas que configurarlas en cada visita.",
+  legalCookiesProvidersTitle: "Proveedores externos",
+  legalCookiesProvidersBody: "El checkout y ciertos servicios pueden usar cookies o SDK de proveedores como Mercado Pago, hosting, almacenamiento, seguridad o analítica. Esos proveedores pueden tratar identificadores técnicos según sus propias políticas y solo para prestar la función correspondiente.",
+  legalCookiesControlTitle: "Cómo controlarlas",
+  legalCookiesControlBody: "Podés borrar o bloquear cookies desde tu navegador. Si desactivás las necesarias, algunas funciones —como iniciar sesión o pagar— pueden dejar de funcionar. No usamos cookies para vender tu información personal.",
+  legalCookiesChangesTitle: "Cambios",
+  legalCookiesChangesBody: "Podemos actualizar esta política cuando agreguemos o retiremos tecnologías. Publicaremos la versión vigente en esta página y, cuando el cambio sea relevante, mostraremos un aviso dentro de la plataforma.",
+  legalRefundsIntro: "Esta información explica de forma clara cómo funcionan los precios, las cancelaciones y las solicitudes de arrepentimiento. No limita los derechos irrenunciables que correspondan por la ley aplicable.",
+  legalRefundsInfoTitle: "Información antes de contratar",
+  legalRefundsInfoBody: "Antes de confirmar una operación se informa el producto o servicio, productor, precio, moneda, medios de pago, formato, límites, entrega y condiciones relevantes. La licencia y el contrato generado deben conservarse junto con la confirmación de compra.",
+  legalRefundsWithdrawalTitle: "Derecho de arrepentimiento",
+  legalRefundsWithdrawalBody: "Cuando la ley argentina resulte aplicable, el consumidor puede ejercer el derecho de arrepentimiento dentro del plazo legal para compras o contrataciones a distancia. El acceso debe ser simple, gratuito y no puede condicionarse a crear una cuenta. La fecha, el alcance y las excepciones deben analizarse según el producto, el inicio de la prestación y la normativa vigente.",
+  legalRefundsDigitalTitle: "Contenido digital, servicios y suscripciones",
+  legalRefundsDigitalBody: "Las licencias, descargas digitales, servicios personalizados y suscripciones pueden tener reglas distintas. Si solicitás que un contenido digital o servicio comience antes de vencer el plazo legal, podremos pedir una aceptación expresa cuando corresponda. Una licencia pagada no reemplaza el contrato específico del productor ni elimina garantías legales aplicables.",
+  legalRefundsRequestTitle: "Cómo solicitar una devolución o cancelación",
+  legalRefundsRequestBody: "Escribí al canal legal publicado con tu email, número de orden, producto y motivo. No envíes datos completos de tarjeta. Registraremos la solicitud, te informaremos el próximo paso y, cuando la ley lo requiera, enviaremos el código o confirmación dentro del plazo aplicable. Las suscripciones deben cancelarse antes del próximo período para evitar un nuevo cobro.",
+  legalContentIntro: "La música y los materiales creativos requieren autorizaciones claras. Esta política se aplica a beats, sound kits, servicios, portadas, nombres, textos, samples y cualquier otro material que subas o publiques.",
+  legalContentRightsTitle: "Garantías de quien publica",
+  legalContentRightsBody: "Al subir contenido declarás que tenés las autorizaciones necesarias y que la publicación, distribución, preview y licencia no infringen copyright, derechos de intérpretes, publishing, marcas, imagen, privacidad, contratos ni reglas de entidades de gestión. No publiques samples, loops o colaboraciones sin revisar sus licencias y splits.",
+  legalContentLicenseTitle: "Permiso técnico para operar",
+  legalContentLicenseBody: "Nos otorgás una licencia no exclusiva, mundial y limitada al tiempo en que el contenido esté publicado para alojarlo, reproducir previews, convertir formatos, mostrarlo en la plataforma, promocionar tu tienda y entregar las operaciones que soliciten compradores. No adquirimos la propiedad de tu música y la licencia termina cuando retirás el contenido, salvo copias necesarias para contratos, auditoría o defensa.",
+  legalContentProhibitedTitle: "Reportes y retiro",
+  legalContentProhibitedBody: "Podés reportar una infracción o contenido prohibido al contacto legal con la URL, identificación de la obra, explicación del reclamo y tus datos. Podemos bloquear temporalmente, retirar material, solicitar documentación o notificar al usuario. Los reclamos falsos o abusivos también pueden generar responsabilidad.",
+  legalContentResponsibilityTitle: "Responsabilidad del productor y del comprador",
+  legalContentResponsibilityBody: "El productor responde por la exactitud de sus licencias, créditos, autorizaciones y entregas. El comprador responde por usar el material dentro de los límites de la licencia y por gestionar composición, publishing, splits, registros y permisos adicionales. La licencia de una grabación no concede automáticamente derechos sobre terceros.",
+});
+Object.assign(translations.en, {
+  legalNotice: "Legal information", legalBack: "Back to Mundo Sonoro", legalUpdated: "Effective since {date}", legalEffectiveDate: "December 2, 2026", legalTermsTitle: "Terms of use", legalPrivacyTitle: "Privacy policy", legalCookiesTitle: "Cookie policy", legalRefundsTitle: "Changes, cancellations and withdrawal", legalContentTitle: "Content and copyright", legalContactTitle: "Legal contact", legalContactBody: "For questions, rights requests or complaints, contact {entity}'s legal channel. The owner's legal identity, tax ID and address must be completed in production settings before launch.", legalTermsIntro: "These Terms govern access to and use of Mundo Sonoro, a marketplace where producers can offer beats, licenses, sound kits and services. By creating an account, browsing while signed in or purchasing, you accept these rules.", legalTermsScopeTitle: "Scope and platform role", legalTermsScopeBody: "Mundo Sonoro provides technology, catalog, checkout and management tools. Unless expressly stated otherwise, each producer offers their own content, sets their licenses and is responsible for their commercial obligations. The platform does not by itself transfer ownership of a composition, master, publishing or sample.", legalTermsAccountTitle: "Accounts, age and security", legalTermsAccountBody: "You must provide accurate information, keep your password secure and report unauthorized use. You may not create an account for another person, evade a suspension or use the platform without legal capacity to contract. Minors need representative authorization where applicable law requires it.", legalTermsMarketplaceTitle: "Purchases, licenses and contracts", legalTermsMarketplaceBody: "Before payment, the price, currency, format, limits and license terms are shown. The specific license is the contract that defines permitted use, and its versions are retained as a record of the transaction. Buying a beat does not automatically buy the composition or rights not granted by the license. Payments may be processed by third parties such as Mercado Pago.", legalTermsConductTitle: "Conduct, suspension and liability", legalTermsConductBody: "You may not infringe rights, upload unauthorized material, use uncleared samples, defraud, harass, manipulate metrics or attack security. We may remove content, limit features or close accounts for breach, fraud, legal risk or authority requests. To the extent permitted by law, each user is responsible for their content, activity, taxes and third-party claims.", legalPrivacyIntro: "This Policy explains what data we process when you visit Mundo Sonoro, create an account, buy, sell or interact with producers. It applies together with the Terms of use and will be updated when our practices or applicable law change.", legalPrivacyDataTitle: "Data we collect", legalPrivacyDataBody: "We may collect display name, email, protected credentials, music preferences, account data, usage activity, IP address, browser, security events, purchase data and information you submit when publishing content or contacting a producer. Full payment details are handled by the payment provider and are not stored as card numbers by Mundo Sonoro.", legalPrivacyUseTitle: "Why we use and share it", legalPrivacyUseBody: "We use data to create and secure accounts, provide the marketplace, process payments, deliver files, generate contracts, prevent fraud, handle complaints, meet legal duties and improve the service. We share it only with necessary providers—such as hosting, storage, email, essential analytics and payments—or when an authority requires it.", legalPrivacyRightsTitle: "Security, retention and rights", legalPrivacyRightsBody: "We apply reasonable technical and organizational controls, although no system is infallible. We retain information while an account, transaction, legal duty or legitimate defense need exists. You may request access, correction, update, deletion, objection or information about processing, subject to legal exceptions, through the published contact.", legalPrivacyContactTitle: "Transfers and contact", legalPrivacyContactBody: "Some providers may process data in other countries. Where required, we will use safeguards required by applicable law. For a privacy question, rights request or security report, use the legal email published on this page and provide enough information to verify your request.", legalCookiesIntro: "We use cookies and similar technologies to maintain sessions, remember preferences and understand basic platform operation. This policy complements the Privacy policy.", legalCookiesTypesTitle: "Necessary and preference cookies", legalCookiesTypesBody: "Necessary cookies enable sign-in, form protection, language memory and essential features. Preference cookies save options such as language or appearance so you do not need to set them on every visit.", legalCookiesProvidersTitle: "External providers", legalCookiesProvidersBody: "Checkout and some services may use cookies or SDKs from providers such as Mercado Pago, hosting, storage, security or analytics. Those providers may process technical identifiers under their own policies and only to provide the corresponding feature.", legalCookiesControlTitle: "How to control them", legalCookiesControlBody: "You can delete or block cookies in your browser. If you disable necessary cookies, features such as signing in or paying may stop working. We do not use cookies to sell your personal information.", legalCookiesChangesTitle: "Changes", legalCookiesChangesBody: "We may update this policy when technologies are added or removed. We will publish the current version here and, for material changes, show a notice inside the platform.", legalRefundsIntro: "This information explains how prices, cancellations and withdrawal requests work. It does not limit mandatory rights under applicable law.", legalRefundsInfoTitle: "Information before contracting", legalRefundsInfoBody: "Before confirming a transaction, we show the product or service, producer, price, currency, payment methods, format, limits, delivery and relevant terms. The license and generated contract should be kept with the purchase confirmation.", legalRefundsWithdrawalTitle: "Right of withdrawal", legalRefundsWithdrawalBody: "When Argentine law applies, consumers may exercise the statutory withdrawal right within the legal period for distance purchases or contracts. Access must be simple, free and cannot require an account. Timing, scope and exceptions depend on the product, performance start and current law.", legalRefundsDigitalTitle: "Digital content, services and subscriptions", legalRefundsDigitalBody: "Licenses, digital downloads, custom services and subscriptions may have different rules. If you ask digital content or a service to begin before the legal period ends, we may request express acceptance where applicable. A paid license does not replace the producer's specific contract or remove mandatory guarantees.", legalRefundsRequestTitle: "How to request a refund or cancellation", legalRefundsRequestBody: "Contact the published legal channel with your email, order number, product and reason. Do not send full card details. We will record the request, tell you the next step and, where required, send the applicable code or confirmation within the legal period. Subscriptions should be canceled before the next period to avoid a new charge.", legalContentIntro: "Music and creative materials require clear permissions. This policy applies to beats, sound kits, services, artwork, names, text, samples and any other material you upload or publish.", legalContentRightsTitle: "Uploader warranties", legalContentRightsBody: "By uploading content, you represent that you have the required permissions and that publication, distribution, previews and licensing do not infringe copyright, performer rights, publishing, trademarks, publicity, privacy, contracts or collecting-society rules. Do not publish samples, loops or collaborations without reviewing licenses and splits.", legalContentLicenseTitle: "Technical permission to operate", legalContentLicenseBody: "You grant us a non-exclusive, worldwide license, limited to the time content is published, to host it, play previews, convert formats, display it, promote your store and fulfill transactions requested by buyers. We do not acquire ownership of your music and the license ends when you remove content, except for copies needed for contracts, audits or defense.", legalContentProhibitedTitle: "Reports and removal", legalContentProhibitedBody: "You can report infringement or prohibited content through the legal contact with the URL, work identification, explanation and your details. We may temporarily block, remove material, request documents or notify the user. False or abusive reports may also create liability.", legalContentResponsibilityTitle: "Producer and buyer responsibility", legalContentResponsibilityBody: "Producers are responsible for accurate licenses, credits, permissions and deliveries. Buyers are responsible for staying within the license and managing composition, publishing, splits, registrations and additional permissions. A recording license does not automatically grant rights in third-party material.",
+});
+Object.assign(translations.pt, {
+  legalNotice: "Informações legais", legalBack: "Voltar ao Mundo Sonoro", legalUpdated: "Vigente desde {date}", legalEffectiveDate: "2 de dezembro de 2026", legalTermsTitle: "Termos de uso", legalPrivacyTitle: "Política de privacidade", legalCookiesTitle: "Política de cookies", legalRefundsTitle: "Alterações, cancelamentos e arrependimento", legalContentTitle: "Conteúdo e direitos autorais", legalContactTitle: "Contato jurídico", legalContactBody: "Para dúvidas, solicitações de direitos ou reclamações, escreva ao canal jurídico de {entity}. A identidade legal, o número fiscal e o endereço do titular devem ser preenchidos na configuração de produção antes do lançamento.", legalTermsIntro: "Estes Termos regulam o acesso e o uso do Mundo Sonoro, um marketplace onde produtores oferecem beats, licenças, sound kits e serviços. Ao criar uma conta, navegar conectado ou comprar, você aceita estas regras.", legalTermsScopeTitle: "Escopo e papel da plataforma", legalTermsScopeBody: "O Mundo Sonoro oferece tecnologia, catálogo, checkout e ferramentas de gestão. Salvo indicação expressa, cada produtor oferece seu próprio conteúdo, define suas licenças e responde por suas obrigações comerciais. A plataforma não transfere por si só a titularidade de uma composição, master, publishing ou sample.", legalTermsAccountTitle: "Conta, idade e segurança", legalTermsAccountBody: "Você deve fornecer informações corretas, proteger sua senha e avisar sobre uso não autorizado. Não pode criar contas para outra pessoa, contornar suspensão ou usar a plataforma sem capacidade legal para contratar. Menores precisam da autorização do responsável quando exigido pela lei aplicável.", legalTermsMarketplaceTitle: "Compras, licenças e contratos", legalTermsMarketplaceBody: "Antes do pagamento, mostramos preço, moeda, formato, limites e condições da licença. A licença específica é o contrato que define o uso permitido, e suas versões são guardadas como registro da operação. Comprar um beat não compra automaticamente a composição nem direitos não concedidos pela licença. Os pagamentos podem ser processados por terceiros, como o Mercado Pago.", legalTermsConductTitle: "Conduta, suspensão e responsabilidade", legalTermsConductBody: "É proibido infringir direitos, enviar material sem autorização, usar samples sem licença, fraudar, assediar, manipular métricas ou tentar violar a segurança. Podemos remover conteúdo, limitar recursos ou fechar contas por descumprimento, fraude, risco jurídico ou pedido de autoridade. Na medida permitida pela lei, cada usuário responde por seu conteúdo, atividade, tributos e reclamações de terceiros.", legalPrivacyIntro: "Esta Política explica quais dados tratamos quando você visita o Mundo Sonoro, cria uma conta, compra, vende ou interage com produtores. Ela se aplica junto aos Termos de uso e será atualizada quando mudarem nossas práticas ou a lei aplicável.", legalPrivacyDataTitle: "Dados que coletamos", legalPrivacyDataBody: "Podemos coletar nome exibido, email, credenciais protegidas, preferências musicais, dados da conta, atividade de uso, endereço IP, navegador, eventos de segurança, dados de compra e informações enviadas ao publicar conteúdo ou contatar um produtor. Os dados completos de pagamento são tratados pelo provedor e não são armazenados como número de cartão pelo Mundo Sonoro.", legalPrivacyUseTitle: "Por que usamos e compartilhamos", legalPrivacyUseBody: "Usamos dados para criar e proteger contas, operar o marketplace, processar pagamentos, entregar arquivos, gerar contratos, prevenir fraude, atender reclamações, cumprir obrigações legais e melhorar o serviço. Compartilhamos apenas com fornecedores necessários ou quando uma autoridade exigir.", legalPrivacyRightsTitle: "Segurança, retenção e direitos", legalPrivacyRightsBody: "Aplicamos controles técnicos e organizacionais razoáveis, embora nenhum sistema seja infalível. Mantemos informações enquanto houver conta, operação, obrigação legal ou necessidade legítima de defesa. Você pode solicitar acesso, correção, atualização, eliminação, oposição ou informações sobre o tratamento, sujeito às exceções legais.", legalPrivacyContactTitle: "Transferências e contato", legalPrivacyContactBody: "Alguns fornecedores podem tratar dados em outros países. Quando necessário, usaremos as salvaguardas exigidas pela lei aplicável. Para dúvidas de privacidade, pedidos de direitos ou incidentes de segurança, use o email jurídico publicado nesta página.", legalCookiesIntro: "Usamos cookies e tecnologias semelhantes para manter sessões, lembrar preferências e entender o funcionamento básico da plataforma. Esta política complementa a Política de privacidade.", legalCookiesTypesTitle: "Cookies necessários e de preferência", legalCookiesTypesBody: "Cookies necessários permitem login, proteção de formulários, memória do idioma e recursos essenciais. Cookies de preferência guardam opções como idioma ou aparência.", legalCookiesProvidersTitle: "Fornecedores externos", legalCookiesProvidersBody: "O checkout e alguns serviços podem usar cookies ou SDKs de provedores como Mercado Pago, hospedagem, armazenamento, segurança ou análise. Esses provedores podem tratar identificadores técnicos conforme suas próprias políticas.", legalCookiesControlTitle: "Como controlar", legalCookiesControlBody: "Você pode excluir ou bloquear cookies no navegador. Se desativar os necessários, recursos como login ou pagamento podem deixar de funcionar. Não usamos cookies para vender suas informações pessoais.", legalCookiesChangesTitle: "Alterações", legalCookiesChangesBody: "Podemos atualizar esta política quando tecnologias forem adicionadas ou retiradas. Publicaremos a versão atual nesta página.", legalRefundsIntro: "Estas informações explicam preços, cancelamentos e pedidos de arrependimento. Elas não limitam direitos obrigatórios previstos na lei aplicável.", legalRefundsInfoTitle: "Informações antes da contratação", legalRefundsInfoBody: "Antes de confirmar uma operação, mostramos produto ou serviço, produtor, preço, moeda, meios de pagamento, formato, limites, entrega e condições relevantes. A licença e o contrato gerado devem ser guardados com a confirmação da compra.", legalRefundsWithdrawalTitle: "Direito de arrependimento", legalRefundsWithdrawalBody: "Quando a lei argentina se aplicar, o consumidor poderá exercer o direito legal de arrependimento no prazo aplicável para compras ou contratos à distância. O acesso deve ser simples, gratuito e não pode exigir conta.", legalRefundsDigitalTitle: "Conteúdo digital, serviços e assinaturas", legalRefundsDigitalBody: "Licenças, downloads digitais, serviços personalizados e assinaturas podem ter regras diferentes. Se você pedir o início antes do fim do prazo legal, poderemos solicitar aceitação expressa quando cabível.", legalRefundsRequestTitle: "Como pedir reembolso ou cancelamento", legalRefundsRequestBody: "Escreva ao canal jurídico publicado com email, número do pedido, produto e motivo. Não envie dados completos do cartão. Registraremos o pedido e informaremos o próximo passo. Cancele assinaturas antes do próximo período para evitar nova cobrança.", legalContentIntro: "Música e materiais criativos exigem autorizações claras. Esta política vale para beats, sound kits, serviços, capas, nomes, textos, samples e qualquer material enviado ou publicado.", legalContentRightsTitle: "Garantias de quem publica", legalContentRightsBody: "Ao enviar conteúdo, você declara ter as autorizações necessárias e que publicação, distribuição, previews e licenciamento não infringem direitos autorais, de intérpretes, publishing, marcas, imagem, privacidade ou contratos. Não publique samples, loops ou colaborações sem revisar licenças e splits.", legalContentLicenseTitle: "Permissão técnica para operar", legalContentLicenseBody: "Você nos concede uma licença não exclusiva, mundial e limitada ao período de publicação para hospedar, reproduzir previews, converter formatos, exibir, promover sua loja e cumprir operações solicitadas por compradores. Não adquirimos a propriedade da sua música.", legalContentProhibitedTitle: "Denúncias e remoção", legalContentProhibitedBody: "Você pode denunciar infração ou conteúdo proibido pelo contato jurídico com a URL, identificação da obra, explicação e seus dados. Podemos bloquear, remover, pedir documentos ou notificar o usuário.", legalContentResponsibilityTitle: "Responsabilidade de produtor e comprador", legalContentResponsibilityBody: "Produtores respondem por licenças, créditos, autorizações e entregas corretas. Compradores respondem por respeitar a licença e administrar composição, publishing, splits, registros e permissões adicionais.",
+});
+Object.assign(translations.it, {
+  legalNotice: "Informazioni legali", legalBack: "Torna a Mundo Sonoro", legalUpdated: "In vigore dal {date}", legalEffectiveDate: "2 dicembre 2026", legalTermsTitle: "Termini d'uso", legalPrivacyTitle: "Informativa sulla privacy", legalCookiesTitle: "Informativa sui cookie", legalRefundsTitle: "Modifiche, cancellazioni e recesso", legalContentTitle: "Contenuti e copyright", legalContactTitle: "Contatto legale", legalContactBody: "Per domande, richieste sui diritti o reclami, scrivi al canale legale di {entity}. Identità legale, codice fiscale e indirizzo del titolare devono essere completati nelle impostazioni di produzione prima del lancio.", legalTermsIntro: "Questi Termini regolano l'accesso e l'uso di Mundo Sonoro, un marketplace dove i produttori possono offrire beat, licenze, sound kit e servizi. Creando un account, navigando connesso o acquistando, accetti queste regole.", legalTermsScopeTitle: "Ambito e ruolo della piattaforma", legalTermsScopeBody: "Mundo Sonoro fornisce tecnologia, catalogo, checkout e strumenti di gestione. Salvo indicazione espressa, ogni produttore offre i propri contenuti, definisce le licenze e risponde dei propri obblighi commerciali. La piattaforma non trasferisce da sola la titolarità di composizione, master, publishing o sample.", legalTermsAccountTitle: "Account, età e sicurezza", legalTermsAccountBody: "Devi fornire informazioni corrette, proteggere la password e segnalare usi non autorizzati. Non puoi creare account per altri, eludere una sospensione o usare la piattaforma senza capacità legale. I minori necessitano dell'autorizzazione del rappresentante quando richiesta dalla legge.", legalTermsMarketplaceTitle: "Acquisti, licenze e contratti", legalTermsMarketplaceBody: "Prima del pagamento mostriamo prezzo, valuta, formato, limiti e condizioni della licenza. La licenza specifica è il contratto che definisce l'uso consentito e le sue versioni vengono conservate come prova dell'operazione. Acquistare un beat non acquista automaticamente composizione o diritti non concessi.", legalTermsConductTitle: "Condotta, sospensione e responsabilità", legalTermsConductBody: "È vietato violare diritti, caricare materiale senza autorizzazione, usare sample non autorizzati, frodare, molestare, manipolare metriche o attaccare la sicurezza. Possiamo rimuovere contenuti, limitare funzioni o chiudere account per violazioni, frode, rischio legale o richieste delle autorità.", legalPrivacyIntro: "Questa Informativa spiega quali dati trattiamo quando visiti Mundo Sonoro, crei un account, acquisti, vendi o interagisci con i produttori. Si applica insieme ai Termini d'uso e sarà aggiornata quando cambiano pratiche o leggi.", legalPrivacyDataTitle: "Dati raccolti", legalPrivacyDataBody: "Possiamo raccogliere nome visualizzato, email, credenziali protette, preferenze musicali, dati dell'account, attività, IP, browser, eventi di sicurezza, dati di acquisto e informazioni inviate pubblicando contenuti o contattando un produttore. I dati completi di pagamento sono gestiti dal provider.", legalPrivacyUseTitle: "Uso e condivisione", legalPrivacyUseBody: "Usiamo i dati per account, marketplace, pagamenti, consegne, contratti, prevenzione frodi, reclami, obblighi legali e miglioramento. Li condividiamo solo con fornitori necessari o quando richiesto da un'autorità.", legalPrivacyRightsTitle: "Sicurezza, conservazione e diritti", legalPrivacyRightsBody: "Applichiamo controlli ragionevoli, ma nessun sistema è infallibile. Conserviamo i dati finché esiste un account, un'operazione, un obbligo o una necessità di difesa. Puoi chiedere accesso, correzione, aggiornamento, cancellazione, opposizione o informazioni sul trattamento.", legalPrivacyContactTitle: "Trasferimenti e contatto", legalPrivacyContactBody: "Alcuni fornitori possono trattare dati in altri Paesi. Quando necessario useremo le garanzie richieste dalla legge. Per privacy, diritti o sicurezza usa l'email legale pubblicata qui.", legalCookiesIntro: "Usiamo cookie e tecnologie simili per mantenere sessioni, ricordare preferenze e comprendere il funzionamento base della piattaforma.", legalCookiesTypesTitle: "Cookie necessari e di preferenza", legalCookiesTypesBody: "I cookie necessari consentono accesso, protezione dei moduli, lingua e funzioni essenziali. Quelli di preferenza salvano opzioni come lingua o aspetto.", legalCookiesProvidersTitle: "Fornitori esterni", legalCookiesProvidersBody: "Checkout e servizi possono usare cookie o SDK di provider come Mercado Pago, hosting, archiviazione, sicurezza o analisi, secondo le loro politiche.", legalCookiesControlTitle: "Controllo", legalCookiesControlBody: "Puoi eliminare o bloccare i cookie dal browser. Disattivando quelli necessari, accesso o pagamento potrebbero non funzionare. Non usiamo cookie per vendere dati personali.", legalCookiesChangesTitle: "Modifiche", legalCookiesChangesBody: "Aggiorneremo questa politica quando cambieranno le tecnologie e pubblicheremo la versione corrente qui.", legalRefundsIntro: "Queste informazioni spiegano prezzi, cancellazioni e richieste di recesso senza limitare i diritti obbligatori.", legalRefundsInfoTitle: "Informazioni prima del contratto", legalRefundsInfoBody: "Prima della conferma mostriamo prodotto o servizio, produttore, prezzo, valuta, pagamenti, formato, limiti, consegna e condizioni. La licenza e il contratto generato vanno conservati.", legalRefundsWithdrawalTitle: "Diritto di recesso", legalRefundsWithdrawalBody: "Quando si applica la legge argentina, il consumatore può esercitare il recesso entro il termine previsto per acquisti o contratti a distanza. L'accesso deve essere semplice, gratuito e senza registrazione.", legalRefundsDigitalTitle: "Contenuti digitali, servizi e abbonamenti", legalRefundsDigitalBody: "Licenze, download, servizi personalizzati e abbonamenti possono avere regole diverse. Per iniziare prima del termine legale potremmo chiedere un'accettazione espressa.", legalRefundsRequestTitle: "Richieste", legalRefundsRequestBody: "Scrivi al canale legale con email, ordine, prodotto e motivo. Non inviare dati completi della carta. Registreremo la richiesta e indicheremo il passaggio successivo.", legalContentIntro: "Musica e materiali creativi richiedono autorizzazioni chiare. Questa politica vale per beat, sound kit, servizi, copertine, testi, sample e altri materiali pubblicati.", legalContentRightsTitle: "Garanzie di chi pubblica", legalContentRightsBody: "Caricando contenuti dichiari di avere le autorizzazioni e che pubblicazione, preview e licenza non violano copyright, diritti degli interpreti, publishing, marchi, immagine, privacy o contratti.", legalContentLicenseTitle: "Permesso tecnico", legalContentLicenseBody: "Concedi una licenza non esclusiva, mondiale e limitata alla pubblicazione per ospitare, riprodurre preview, convertire, mostrare, promuovere il tuo store e completare le operazioni. Non acquistiamo la proprietà della musica.", legalContentProhibitedTitle: "Segnalazioni e rimozione", legalContentProhibitedBody: "Puoi segnalare violazioni al contatto legale con URL, opera, spiegazione e dati. Possiamo bloccare, rimuovere, chiedere documenti o informare l'utente.", legalContentResponsibilityTitle: "Responsabilità", legalContentResponsibilityBody: "I produttori rispondono di licenze, crediti, autorizzazioni e consegne. Gli acquirenti devono rispettare la licenza e gestire composizione, publishing, split, registrazioni e permessi ulteriori.",
+});
+Object.assign(translations.de, {
+  legalNotice: "Rechtliche Informationen", legalBack: "Zurück zu Mundo Sonoro", legalUpdated: "Gültig ab {date}", legalEffectiveDate: "2. Dezember 2026", legalTermsTitle: "Nutzungsbedingungen", legalPrivacyTitle: "Datenschutzerklärung", legalCookiesTitle: "Cookie-Richtlinie", legalRefundsTitle: "Änderungen, Stornierungen und Widerruf", legalContentTitle: "Inhalte und Urheberrecht", legalContactTitle: "Rechtlicher Kontakt", legalContactBody: "Für Fragen, Rechteanfragen oder Beschwerden schreibe an den rechtlichen Kanal von {entity}. Rechtliche Identität, Steuer-ID und Anschrift des Betreibers müssen vor dem Start in den Produktionseinstellungen ergänzt werden.", legalTermsIntro: "Diese Bedingungen regeln den Zugang zu und die Nutzung von Mundo Sonoro, einem Marktplatz für Beats, Lizenzen, Sound-Kits und Dienstleistungen. Mit Kontoerstellung, angemeldetem Browsen oder einem Kauf akzeptierst du diese Regeln.", legalTermsScopeTitle: "Geltungsbereich und Rolle der Plattform", legalTermsScopeBody: "Mundo Sonoro stellt Technologie, Katalog, Checkout und Verwaltungswerkzeuge bereit. Soweit nicht ausdrücklich anders angegeben, bietet jeder Produzent eigene Inhalte an, legt seine Lizenzen fest und trägt seine geschäftlichen Pflichten. Die Plattform überträgt nicht automatisch Eigentum an Komposition, Master, Publishing oder Samples.", legalTermsAccountTitle: "Konto, Alter und Sicherheit", legalTermsAccountBody: "Du musst korrekte Angaben machen, dein Passwort schützen und unbefugte Nutzung melden. Du darfst keine Konten für andere erstellen, Sperren umgehen oder ohne Vertragsfähigkeit nutzen. Minderjährige benötigen die Zustimmung ihrer gesetzlichen Vertretung, soweit dies gesetzlich erforderlich ist.", legalTermsMarketplaceTitle: "Käufe, Lizenzen und Verträge", legalTermsMarketplaceBody: "Vor der Zahlung werden Preis, Währung, Format, Grenzen und Lizenzbedingungen angezeigt. Die konkrete Lizenz bestimmt die erlaubte Nutzung; ihre Version wird als Nachweis der Transaktion gespeichert. Ein Beat-Kauf erwirbt nicht automatisch Komposition oder nicht gewährte Rechte.", legalTermsConductTitle: "Verhalten, Sperrung und Haftung", legalTermsConductBody: "Verboten sind Rechtsverletzungen, nicht autorisierte Uploads, ungeklärte Samples, Betrug, Belästigung, Manipulation von Kennzahlen und Angriffe auf die Sicherheit. Wir können Inhalte entfernen, Funktionen begrenzen oder Konten bei Verstößen, Betrug, rechtlichem Risiko oder Behördenanfragen schließen.", legalPrivacyIntro: "Diese Erklärung beschreibt, welche Daten wir verarbeiten, wenn du Mundo Sonoro besuchst, ein Konto erstellst, kaufst, verkaufst oder mit Produzenten interagierst. Sie gilt zusammen mit den Nutzungsbedingungen.", legalPrivacyDataTitle: "Erhobene Daten", legalPrivacyDataBody: "Wir können Anzeigenamen, E-Mail, geschützte Zugangsdaten, Musikpräferenzen, Kontodaten, Nutzungsaktivität, IP-Adresse, Browser, Sicherheitsereignisse, Kaufdaten und übermittelte Inhalte erfassen. Vollständige Zahlungsdaten verarbeitet der Zahlungsanbieter.", legalPrivacyUseTitle: "Nutzung und Weitergabe", legalPrivacyUseBody: "Wir verwenden Daten für Konten, Marketplace, Zahlungen, Lieferungen, Verträge, Betrugsprävention, Beschwerden, gesetzliche Pflichten und Verbesserungen. Weitergabe erfolgt nur an notwendige Dienstleister oder Behörden.", legalPrivacyRightsTitle: "Sicherheit, Aufbewahrung und Rechte", legalPrivacyRightsBody: "Wir setzen angemessene technische und organisatorische Maßnahmen ein, kein System ist jedoch fehlerfrei. Daten bleiben gespeichert, solange Konto, Transaktion, Pflicht oder berechtigter Verteidigungsbedarf besteht. Du kannst Auskunft, Berichtigung, Aktualisierung, Löschung, Widerspruch oder Informationen zur Verarbeitung verlangen.", legalPrivacyContactTitle: "Übermittlungen und Kontakt", legalPrivacyContactBody: "Einige Dienstleister können Daten in anderen Ländern verarbeiten. Wo erforderlich, verwenden wir gesetzlich verlangte Schutzmaßnahmen. Für Datenschutz, Rechte oder Sicherheitsvorfälle nutze die hier angegebene Rechts-E-Mail.", legalCookiesIntro: "Wir verwenden Cookies und ähnliche Technologien für Sitzungen, Präferenzen und den grundlegenden Betrieb der Plattform.", legalCookiesTypesTitle: "Erforderliche und Präferenz-Cookies", legalCookiesTypesBody: "Erforderliche Cookies ermöglichen Anmeldung, Formularschutz, Sprache und wesentliche Funktionen. Präferenz-Cookies speichern etwa Sprache oder Darstellung.", legalCookiesProvidersTitle: "Externe Anbieter", legalCookiesProvidersBody: "Checkout und Dienste können Cookies oder SDKs von Mercado Pago, Hosting, Speicher-, Sicherheits- oder Analyseanbietern verwenden.", legalCookiesControlTitle: "Steuerung", legalCookiesControlBody: "Du kannst Cookies im Browser löschen oder blockieren. Werden notwendige Cookies deaktiviert, funktionieren Anmeldung oder Zahlung möglicherweise nicht. Wir verkaufen keine personenbezogenen Daten über Cookies.", legalCookiesChangesTitle: "Änderungen", legalCookiesChangesBody: "Bei Änderungen der Technologien aktualisieren wir diese Richtlinie und veröffentlichen die aktuelle Version hier.", legalRefundsIntro: "Diese Informationen erklären Preise, Stornierungen und Widerrufe, ohne zwingende gesetzliche Rechte einzuschränken.", legalRefundsInfoTitle: "Informationen vor dem Vertrag", legalRefundsInfoBody: "Vor der Bestätigung zeigen wir Produkt oder Dienstleistung, Produzent, Preis, Währung, Zahlungsarten, Format, Grenzen, Lieferung und relevante Bedingungen. Lizenz und Vertrag sollten mit der Kaufbestätigung aufbewahrt werden.", legalRefundsWithdrawalTitle: "Widerrufsrecht", legalRefundsWithdrawalBody: "Wenn argentinisches Recht gilt, können Verbraucher das gesetzliche Widerrufsrecht innerhalb der Frist für Fernabsatzverträge ausüben. Der Zugang muss einfach, kostenlos und ohne Registrierung möglich sein.", legalRefundsDigitalTitle: "Digitale Inhalte, Dienste und Abos", legalRefundsDigitalBody: "Lizenzen, Downloads, individuelle Dienste und Abos können unterschiedlichen Regeln unterliegen. Für einen Beginn vor Ablauf der gesetzlichen Frist können wir eine ausdrückliche Zustimmung verlangen.", legalRefundsRequestTitle: "Anfrage", legalRefundsRequestBody: "Schreibe mit E-Mail, Bestellnummer, Produkt und Grund an den Rechtskontakt. Sende keine vollständigen Kartendaten. Wir erfassen die Anfrage und nennen den nächsten Schritt.", legalContentIntro: "Musik und kreative Materialien erfordern klare Genehmigungen. Diese Richtlinie gilt für Beats, Sound-Kits, Dienste, Cover, Texte, Samples und andere veröffentlichte Materialien.", legalContentRightsTitle: "Zusicherungen beim Upload", legalContentRightsBody: "Mit dem Upload versicherst du, die erforderlichen Rechte zu besitzen und dass Veröffentlichung, Preview und Lizenz keine Urheber-, Interpreten-, Publishing-, Marken-, Persönlichkeits-, Datenschutz- oder Vertragsrechte verletzen.", legalContentLicenseTitle: "Technische Nutzungserlaubnis", legalContentLicenseBody: "Du gewährst eine nicht-exklusive, weltweite und auf die Veröffentlichungsdauer beschränkte Lizenz zum Hosten, für Previews, Konvertierung, Anzeige, Store-Werbung und Abwicklung von Käufen. Eigentum an deiner Musik erwerben wir nicht.", legalContentProhibitedTitle: "Meldung und Entfernung", legalContentProhibitedBody: "Melde Verstöße mit URL, Werk, Begründung und deinen Daten an den Rechtskontakt. Wir können blockieren, entfernen, Nachweise verlangen oder Nutzer informieren.", legalContentResponsibilityTitle: "Verantwortung", legalContentResponsibilityBody: "Produzenten sind für Lizenzen, Credits, Genehmigungen und Lieferungen verantwortlich. Käufer müssen die Lizenz einhalten und Komposition, Publishing, Splits, Registrierungen und weitere Genehmigungen verwalten.",
+});
+Object.assign(translations.fr, {
+  legalNotice: "Informations juridiques", legalBack: "Retour à Mundo Sonoro", legalUpdated: "En vigueur depuis le {date}", legalEffectiveDate: "2 décembre 2026", legalTermsTitle: "Conditions d'utilisation", legalPrivacyTitle: "Politique de confidentialité", legalCookiesTitle: "Politique relative aux cookies", legalRefundsTitle: "Modifications, annulations et rétractation", legalContentTitle: "Contenu et droits d'auteur", legalContactTitle: "Contact juridique", legalContactBody: "Pour toute question, demande de droits ou réclamation, écrivez au canal juridique de {entity}. L'identité légale, l'identifiant fiscal et l'adresse du titulaire doivent être complétés dans les paramètres de production avant le lancement.", legalTermsIntro: "Ces Conditions régissent l'accès à Mundo Sonoro et son utilisation, une marketplace où les producteurs proposent des beats, licences, sound kits et services. En créant un compte, en naviguant connecté ou en achetant, vous acceptez ces règles.", legalTermsScopeTitle: "Champ et rôle de la plateforme", legalTermsScopeBody: "Mundo Sonoro fournit la technologie, le catalogue, le paiement et des outils de gestion. Sauf indication contraire, chaque producteur propose ses contenus, définit ses licences et assume ses obligations commerciales. La plateforme ne transfère pas automatiquement la propriété d'une composition, d'un master, du publishing ou d'un sample.", legalTermsAccountTitle: "Compte, âge et sécurité", legalTermsAccountBody: "Vous devez fournir des informations exactes, protéger votre mot de passe et signaler tout usage non autorisé. Vous ne pouvez pas créer un compte pour autrui, contourner une suspension ou utiliser la plateforme sans capacité juridique. Les mineurs doivent obtenir l'autorisation de leur représentant lorsque la loi l'exige.", legalTermsMarketplaceTitle: "Achats, licences et contrats", legalTermsMarketplaceBody: "Avant le paiement, le prix, la devise, le format, les limites et les conditions de licence sont affichés. La licence concernée définit l'utilisation autorisée et ses versions sont conservées comme preuve de la transaction. Acheter un beat n'achète pas automatiquement la composition ni les droits non accordés.", legalTermsConductTitle: "Conduite, suspension et responsabilité", legalTermsConductBody: "Il est interdit de violer des droits, de publier du matériel non autorisé, d'utiliser des samples non libérés, de frauder, harceler, manipuler les statistiques ou attaquer la sécurité. Nous pouvons retirer du contenu, limiter des fonctions ou fermer un compte en cas de violation, fraude, risque juridique ou demande d'une autorité.", legalPrivacyIntro: "Cette Politique explique quelles données nous traitons lorsque vous visitez Mundo Sonoro, créez un compte, achetez, vendez ou échangez avec des producteurs. Elle s'applique avec les Conditions d'utilisation.", legalPrivacyDataTitle: "Données collectées", legalPrivacyDataBody: "Nous pouvons collecter nom affiché, email, identifiants protégés, préférences musicales, données de compte, activité, IP, navigateur, événements de sécurité, données d'achat et informations envoyées lors de la publication ou d'un contact. Les données complètes de paiement sont traitées par le prestataire.", legalPrivacyUseTitle: "Utilisation et partage", legalPrivacyUseBody: "Nous utilisons les données pour les comptes, la marketplace, les paiements, les livraisons, les contrats, la prévention de la fraude, les réclamations, les obligations légales et l'amélioration. Nous les partageons seulement avec les prestataires nécessaires ou les autorités.", legalPrivacyRightsTitle: "Sécurité, conservation et droits", legalPrivacyRightsBody: "Nous appliquons des contrôles raisonnables, sans qu'aucun système soit infaillible. Nous conservons les données tant qu'un compte, une transaction, une obligation ou un besoin de défense existe. Vous pouvez demander accès, correction, mise à jour, suppression, opposition ou des informations sur le traitement.", legalPrivacyContactTitle: "Transferts et contact", legalPrivacyContactBody: "Certains prestataires peuvent traiter des données dans d'autres pays. Nous appliquerons les garanties requises lorsque nécessaire. Pour la confidentialité, vos droits ou la sécurité, utilisez l'email juridique publié ici.", legalCookiesIntro: "Nous utilisons des cookies et technologies similaires pour maintenir les sessions, mémoriser les préférences et comprendre le fonctionnement de base de la plateforme.", legalCookiesTypesTitle: "Cookies nécessaires et de préférence", legalCookiesTypesBody: "Les cookies nécessaires permettent la connexion, la protection des formulaires, la langue et les fonctions essentielles. Les cookies de préférence mémorisent la langue ou l'apparence.", legalCookiesProvidersTitle: "Prestataires externes", legalCookiesProvidersBody: "Le paiement et certains services peuvent utiliser des cookies ou SDK de Mercado Pago, d'hébergement, de stockage, de sécurité ou d'analyse, selon leurs politiques.", legalCookiesControlTitle: "Contrôle", legalCookiesControlBody: "Vous pouvez supprimer ou bloquer les cookies dans votre navigateur. Si vous désactivez les cookies nécessaires, la connexion ou le paiement peuvent ne plus fonctionner. Nous ne vendons pas vos données personnelles via les cookies.", legalCookiesChangesTitle: "Modifications", legalCookiesChangesBody: "Nous mettrons à jour cette politique lorsque les technologies changent et publierons la version en vigueur ici.", legalRefundsIntro: "Ces informations expliquent les prix, annulations et demandes de rétractation sans limiter les droits obligatoires.", legalRefundsInfoTitle: "Informations avant contrat", legalRefundsInfoBody: "Avant la confirmation, nous affichons le produit ou service, le producteur, le prix, la devise, le paiement, le format, les limites, la livraison et les conditions. La licence et le contrat généré doivent être conservés.", legalRefundsWithdrawalTitle: "Droit de rétractation", legalRefundsWithdrawalBody: "Lorsque le droit argentin s'applique, le consommateur peut exercer le droit légal de rétractation dans le délai prévu pour les achats ou contrats à distance. L'accès doit être simple, gratuit et sans inscription.", legalRefundsDigitalTitle: "Contenu numérique, services et abonnements", legalRefundsDigitalBody: "Les licences, téléchargements, services personnalisés et abonnements peuvent avoir des règles différentes. Pour commencer avant la fin du délai légal, nous pouvons demander un accord exprès.", legalRefundsRequestTitle: "Demande", legalRefundsRequestBody: "Écrivez au contact juridique avec votre email, numéro de commande, produit et motif. N'envoyez pas les données complètes de votre carte. Nous enregistrerons la demande et indiquerons la prochaine étape.", legalContentIntro: "La musique et les créations nécessitent des autorisations claires. Cette politique s'applique aux beats, sound kits, services, pochettes, textes, samples et autres éléments publiés.", legalContentRightsTitle: "Garanties de l'auteur de la publication", legalContentRightsBody: "En publiant, vous déclarez posséder les autorisations nécessaires et ne pas porter atteinte aux droits d'auteur, interprètes, publishing, marques, image, vie privée ou contrats. Ne publiez pas de samples, loops ou collaborations sans vérifier licences et splits.", legalContentLicenseTitle: "Autorisation technique", legalContentLicenseBody: "Vous nous accordez une licence non exclusive, mondiale et limitée à la durée de publication pour héberger, lire les previews, convertir, afficher, promouvoir votre boutique et exécuter les opérations demandées. Nous n'acquérons pas la propriété de votre musique.", legalContentProhibitedTitle: "Signalement et retrait", legalContentProhibitedBody: "Signalez une infraction au contact juridique avec l'URL, l'œuvre, l'explication et vos coordonnées. Nous pouvons bloquer, retirer, demander des justificatifs ou informer l'utilisateur.", legalContentResponsibilityTitle: "Responsabilité", legalContentResponsibilityBody: "Les producteurs répondent des licences, crédits, autorisations et livraisons. Les acheteurs doivent respecter la licence et gérer composition, publishing, splits, enregistrements et autorisations supplémentaires.",
+});
 
 Object.assign(translations.es, {
   comments: "Comentarios",
@@ -1741,7 +1834,8 @@ Object.assign(translations.es, {
   navTestimonials: "Historias",
   testimonialsKicker: "Voces de ejemplo",
   testimonialsTitle: "Dos formas de encontrar tu lugar en el sonido.",
-  testimonialsDescription: "Comentarios ilustrativos de productores que venden beats y compradores que buscan su próximo sonido.",
+  testimonialsDescription: "Historias breves de productores y artistas que encuentran su sonido.",
+  testimonialRating: "Cinco estrellas sobre cinco",
   testimonialExampleLabel: "Ejemplo",
   testimonialProducerRole: "Perfil de ejemplo · productor/a",
   testimonialBuyerRole: "Perfil de ejemplo · comprador/a",
@@ -1753,21 +1847,22 @@ Object.assign(translations.es, {
   testimonialProfile6: "Perfil demo 06",
   testimonialProfile7: "Perfil demo 07",
   testimonialProfile8: "Perfil demo 08",
-  testimonialQuote1: "Subí mi catálogo, ordené mis licencias y dejé de mandar links sueltos. Ahora mi tienda explica mi sonido por mí.",
-  testimonialQuote2: "Me gusta que cada beat tiene su espacio y que puedo mostrar mi identidad sin armar una web desde cero.",
-  testimonialQuote3: "Pasé de compartir previews por mensaje a tener un lugar claro para que otros escuchen y compren.",
-  testimonialQuote4: "La tienda me ayuda a presentar mis beats con más confianza y a mantener todo mi catálogo en un solo lugar.",
-  testimonialQuote5: "Puedo buscar por mood y BPM, escuchar previews y encontrar un beat que encaje con la idea que tengo.",
-  testimonialQuote6: "La información de las licencias está mucho más clara; sé qué estoy comprando antes de decidir.",
-  testimonialQuote7: "Guardar favoritos me sirve para volver a esos beats cuando aparece una nueva canción.",
-  testimonialQuote8: "Encontré productores nuevos y pude comparar opciones sin perderme entre mil pestañas.",
+  testimonialQuote1: "Mi catálogo quedó claro y listo para vender.",
+  testimonialQuote2: "Cada beat tiene su propio lugar.",
+  testimonialQuote3: "Ahora compartir mi sonido es mucho más simple.",
+  testimonialQuote4: "Todo mi catálogo vive en un solo lugar.",
+  testimonialQuote5: "Encontré el beat justo para mi idea.",
+  testimonialQuote6: "Las licencias se entienden de verdad.",
+  testimonialQuote7: "Guardo favoritos y vuelvo cuando quiero.",
+  testimonialQuote8: "Comparé productores sin perderme.",
   testimonialsDisclaimer: "Contenido ilustrativo: estos perfiles y comentarios son ejemplos de demostración y no reseñas verificadas de usuarios reales.",
 });
 Object.assign(translations.en, {
   navTestimonials: "Stories",
   testimonialsKicker: "Example voices",
   testimonialsTitle: "Two ways to find your place in sound.",
-  testimonialsDescription: "Illustrative comments from producers who sell beats and buyers looking for their next sound.",
+  testimonialsDescription: "Short stories from producers and artists finding their sound.",
+  testimonialRating: "Five out of five stars",
   testimonialExampleLabel: "Example",
   testimonialProducerRole: "Example profile · producer",
   testimonialBuyerRole: "Example profile · buyer",
@@ -1779,21 +1874,22 @@ Object.assign(translations.en, {
   testimonialProfile6: "Demo profile 06",
   testimonialProfile7: "Demo profile 07",
   testimonialProfile8: "Demo profile 08",
-  testimonialQuote1: "I uploaded my catalog, organized my licenses, and stopped sending scattered links. Now my store explains my sound for me.",
-  testimonialQuote2: "I like that every beat has its own space and I can show my identity without building a website from scratch.",
-  testimonialQuote3: "I went from sharing previews in messages to having a clear place where people can listen and buy.",
-  testimonialQuote4: "The store helps me present my beats with more confidence and keep my whole catalog in one place.",
-  testimonialQuote5: "I can search by mood and BPM, listen to previews, and find a beat that fits the idea I have.",
-  testimonialQuote6: "The license information is much clearer; I know what I am buying before I decide.",
-  testimonialQuote7: "Saving favorites helps me return to those beats when a new song starts taking shape.",
-  testimonialQuote8: "I found new producers and compared options without getting lost across a dozen tabs.",
+  testimonialQuote1: "My catalog is clear and ready to sell.",
+  testimonialQuote2: "Every beat has its own space.",
+  testimonialQuote3: "Sharing my sound is much simpler now.",
+  testimonialQuote4: "My whole catalog lives in one place.",
+  testimonialQuote5: "I found the right beat for my idea.",
+  testimonialQuote6: "The licenses finally make sense.",
+  testimonialQuote7: "I save favorites and come back anytime.",
+  testimonialQuote8: "I compared producers without getting lost.",
   testimonialsDisclaimer: "Illustrative content: these profiles and comments are demonstration examples, not verified reviews from real users.",
 });
 Object.assign(translations.pt, {
   navTestimonials: "Histórias",
   testimonialsKicker: "Vozes de exemplo",
   testimonialsTitle: "Duas formas de encontrar seu lugar no som.",
-  testimonialsDescription: "Comentários ilustrativos de produtores que vendem beats e compradores que buscam seu próximo som.",
+  testimonialsDescription: "Histórias curtas de produtores e artistas encontrando seu som.",
+  testimonialRating: "Cinco estrelas de cinco",
   testimonialExampleLabel: "Exemplo",
   testimonialProducerRole: "Perfil de exemplo · produtor/a",
   testimonialBuyerRole: "Perfil de exemplo · comprador/a",
@@ -1805,21 +1901,22 @@ Object.assign(translations.pt, {
   testimonialProfile6: "Perfil demo 06",
   testimonialProfile7: "Perfil demo 07",
   testimonialProfile8: "Perfil demo 08",
-  testimonialQuote1: "Enviei meu catálogo, organizei minhas licenças e parei de mandar links soltos. Agora minha loja explica meu som por mim.",
-  testimonialQuote2: "Gosto que cada beat tem seu espaço e posso mostrar minha identidade sem criar um site do zero.",
-  testimonialQuote3: "Passei de compartilhar previews por mensagem a ter um lugar claro para as pessoas ouvirem e comprarem.",
-  testimonialQuote4: "A loja me ajuda a apresentar meus beats com mais confiança e manter todo o catálogo em um só lugar.",
-  testimonialQuote5: "Posso buscar por mood e BPM, ouvir previews e encontrar um beat que combine com a ideia que tenho.",
-  testimonialQuote6: "As informações das licenças estão muito mais claras; sei o que estou comprando antes de decidir.",
-  testimonialQuote7: "Salvar favoritos me ajuda a voltar aos beats quando uma nova música começa a surgir.",
-  testimonialQuote8: "Encontrei novos produtores e comparei opções sem me perder entre várias abas.",
+  testimonialQuote1: "Meu catálogo ficou claro e pronto para vender.",
+  testimonialQuote2: "Cada beat tem seu próprio espaço.",
+  testimonialQuote3: "Compartilhar meu som ficou muito mais simples.",
+  testimonialQuote4: "Todo meu catálogo está em um só lugar.",
+  testimonialQuote5: "Encontrei o beat certo para minha ideia.",
+  testimonialQuote6: "As licenças finalmente fazem sentido.",
+  testimonialQuote7: "Salvo favoritos e volto quando quiser.",
+  testimonialQuote8: "Comparei produtores sem me perder.",
   testimonialsDisclaimer: "Conteúdo ilustrativo: estes perfis e comentários são exemplos de demonstração, não avaliações verificadas de usuários reais.",
 });
 Object.assign(translations.it, {
   navTestimonials: "Storie",
   testimonialsKicker: "Voci di esempio",
   testimonialsTitle: "Due modi per trovare il tuo posto nel suono.",
-  testimonialsDescription: "Commenti illustrativi di produttori che vendono beat e acquirenti alla ricerca del prossimo suono.",
+  testimonialsDescription: "Storie brevi di produttori e artisti alla ricerca del proprio suono.",
+  testimonialRating: "Cinque stelle su cinque",
   testimonialExampleLabel: "Esempio",
   testimonialProducerRole: "Profilo di esempio · produttore",
   testimonialBuyerRole: "Profilo di esempio · acquirente",
@@ -1831,21 +1928,22 @@ Object.assign(translations.it, {
   testimonialProfile6: "Profilo demo 06",
   testimonialProfile7: "Profilo demo 07",
   testimonialProfile8: "Profilo demo 08",
-  testimonialQuote1: "Ho caricato il catalogo, organizzato le licenze e smesso di inviare link sparsi. Ora il mio store racconta il mio suono.",
-  testimonialQuote2: "Mi piace che ogni beat abbia il suo spazio e che possa mostrare la mia identità senza costruire un sito da zero.",
-  testimonialQuote3: "Sono passato dal condividere preview nei messaggi ad avere uno spazio chiaro dove ascoltare e acquistare.",
-  testimonialQuote4: "Lo store mi aiuta a presentare i miei beat con più sicurezza e a tenere tutto il catalogo in un unico posto.",
-  testimonialQuote5: "Posso cercare per mood e BPM, ascoltare le preview e trovare un beat adatto alla mia idea.",
-  testimonialQuote6: "Le informazioni sulle licenze sono molto più chiare: so cosa sto acquistando prima di decidere.",
-  testimonialQuote7: "Salvare i preferiti mi aiuta a tornare su quei beat quando nasce una nuova canzone.",
-  testimonialQuote8: "Ho scoperto nuovi produttori e confrontato le opzioni senza perdermi tra mille schede.",
+  testimonialQuote1: "Il mio catalogo è chiaro e pronto per vendere.",
+  testimonialQuote2: "Ogni beat ha il suo spazio.",
+  testimonialQuote3: "Condividere il mio suono è molto più semplice.",
+  testimonialQuote4: "Tutto il catalogo è in un unico posto.",
+  testimonialQuote5: "Ho trovato il beat giusto per la mia idea.",
+  testimonialQuote6: "Le licenze finalmente sono chiare.",
+  testimonialQuote7: "Salvo i preferiti e torno quando voglio.",
+  testimonialQuote8: "Ho confrontato i produttori senza perdermi.",
   testimonialsDisclaimer: "Contenuto illustrativo: questi profili e commenti sono esempi dimostrativi, non recensioni verificate di utenti reali.",
 });
 Object.assign(translations.de, {
   navTestimonials: "Geschichten",
   testimonialsKicker: "Beispielstimmen",
   testimonialsTitle: "Zwei Wege, deinen Platz im Sound zu finden.",
-  testimonialsDescription: "Illustrative Kommentare von Produzenten, die Beats verkaufen, und Käufern auf der Suche nach ihrem nächsten Sound.",
+  testimonialsDescription: "Kurze Geschichten von Produzenten und Künstlern auf der Suche nach ihrem Sound.",
+  testimonialRating: "Fünf von fünf Sternen",
   testimonialExampleLabel: "Beispiel",
   testimonialProducerRole: "Beispielprofil · Produzent",
   testimonialBuyerRole: "Beispielprofil · Käufer",
@@ -1857,21 +1955,22 @@ Object.assign(translations.de, {
   testimonialProfile6: "Demo-Profil 06",
   testimonialProfile7: "Demo-Profil 07",
   testimonialProfile8: "Demo-Profil 08",
-  testimonialQuote1: "Ich habe meinen Katalog hochgeladen, meine Lizenzen geordnet und höre auf, einzelne Links zu verschicken. Jetzt spricht mein Store für meinen Sound.",
-  testimonialQuote2: "Ich mag, dass jeder Beat seinen eigenen Platz hat und ich meine Identität zeigen kann, ohne eine Website von Grund auf zu bauen.",
-  testimonialQuote3: "Aus Previews in Nachrichten wurde ein klarer Ort, an dem andere zuhören und kaufen können.",
-  testimonialQuote4: "Der Store hilft mir, meine Beats selbstbewusster zu präsentieren und meinen ganzen Katalog an einem Ort zu halten.",
-  testimonialQuote5: "Ich kann nach Mood und BPM suchen, Previews hören und einen Beat finden, der zu meiner Idee passt.",
-  testimonialQuote6: "Die Lizenzinformationen sind viel klarer; ich weiß vor der Entscheidung, was ich kaufe.",
-  testimonialQuote7: "Mit Favoriten finde ich Beats wieder, wenn ein neuer Song entsteht.",
-  testimonialQuote8: "Ich habe neue Produzenten entdeckt und Optionen verglichen, ohne mich in unzähligen Tabs zu verlieren.",
+  testimonialQuote1: "Mein Katalog ist klar und bereit zum Verkaufen.",
+  testimonialQuote2: "Jeder Beat hat seinen eigenen Platz.",
+  testimonialQuote3: "Meinen Sound zu teilen ist jetzt viel einfacher.",
+  testimonialQuote4: "Mein ganzer Katalog ist an einem Ort.",
+  testimonialQuote5: "Ich habe den richtigen Beat für meine Idee gefunden.",
+  testimonialQuote6: "Die Lizenzen sind endlich verständlich.",
+  testimonialQuote7: "Ich speichere Favoriten und komme jederzeit zurück.",
+  testimonialQuote8: "Ich verglich Produzenten ohne den Überblick zu verlieren.",
   testimonialsDisclaimer: "Illustrativer Inhalt: Diese Profile und Kommentare sind Demonstrationsbeispiele, keine verifizierten Bewertungen echter Nutzer.",
 });
 Object.assign(translations.fr, {
   navTestimonials: "Histoires",
   testimonialsKicker: "Voix d’exemple",
   testimonialsTitle: "Deux façons de trouver votre place dans le son.",
-  testimonialsDescription: "Commentaires illustratifs de producteurs qui vendent des beats et d’acheteurs à la recherche de leur prochain son.",
+  testimonialsDescription: "De courtes histoires de producteurs et d’artistes à la recherche de leur son.",
+  testimonialRating: "Cinq étoiles sur cinq",
   testimonialExampleLabel: "Exemple",
   testimonialProducerRole: "Profil d’exemple · producteur",
   testimonialBuyerRole: "Profil d’exemple · acheteur",
@@ -1883,15 +1982,225 @@ Object.assign(translations.fr, {
   testimonialProfile6: "Profil démo 06",
   testimonialProfile7: "Profil démo 07",
   testimonialProfile8: "Profil démo 08",
-  testimonialQuote1: "J’ai mis mon catalogue en ligne, organisé mes licences et arrêté d’envoyer des liens dispersés. Ma boutique présente maintenant mon son.",
-  testimonialQuote2: "J’aime que chaque beat ait son espace et pouvoir montrer mon identité sans créer un site de zéro.",
-  testimonialQuote3: "Je suis passé des previews envoyées par message à un endroit clair où l’on peut écouter et acheter.",
-  testimonialQuote4: "La boutique m’aide à présenter mes beats avec plus d’assurance et à garder tout mon catalogue au même endroit.",
-  testimonialQuote5: "Je peux chercher par mood et BPM, écouter les previews et trouver un beat qui correspond à mon idée.",
-  testimonialQuote6: "Les informations sur les licences sont bien plus claires : je sais ce que j’achète avant de décider.",
-  testimonialQuote7: "Enregistrer mes favoris m’aide à retrouver ces beats quand une nouvelle chanson prend forme.",
-  testimonialQuote8: "J’ai découvert de nouveaux producteurs et comparé les options sans me perdre dans une multitude d’onglets.",
+  testimonialQuote1: "Mon catalogue est clair et prêt à vendre.",
+  testimonialQuote2: "Chaque beat a son propre espace.",
+  testimonialQuote3: "Partager mon son est beaucoup plus simple.",
+  testimonialQuote4: "Tout mon catalogue est au même endroit.",
+  testimonialQuote5: "J’ai trouvé le beat idéal pour mon idée.",
+  testimonialQuote6: "Les licences sont enfin claires.",
+  testimonialQuote7: "Je sauvegarde mes favoris et reviens quand je veux.",
+  testimonialQuote8: "J’ai comparé les producteurs sans me perdre.",
   testimonialsDisclaimer: "Contenu illustratif : ces profils et commentaires sont des exemples de démonstration, pas des avis vérifiés d’utilisateurs réels.",
+});
+
+Object.assign(translations.es, {
+  catalogLoadError: "No pudimos cargar esta sección. Volvé a cargar la página para reintentar.",
+  moreBeats: "Mostrar más beats",
+  trialSummary: "Probá tu idea, publicá hasta 10 beats y armá tu tienda pública antes de activar el plan mensual.",
+  trialBeatLimit: "Hasta 10 beats",
+  publicProducerPage: "Página pública de productor",
+  analyticsCatalog: "Analytics y catálogo",
+  monthlySummary: "Para productores que quieren subir beats sin límite y seguir creciendo con sus analíticas.",
+  proPlanName: "Plan Pro",
+  yourWebsite: "Tu web",
+  proSummary: "Todo lo del plan mensual y una landing propia en tu subdominio de Mundo Sonoro.",
+  proDomain: "Subdominio propio en Mundo Sonoro",
+  proIdentity: "Logo, portada, colores y presentación",
+  proCatalog: "SEO y catálogo destacado",
+  createProWeb: "Crear mi web Pro",
+  faqAboutQ: "¿Qué es Mundo Sonoro?",
+  faqAboutA: "Un espacio para descubrir beats y para que los productores construyan una tienda propia, publiquen su catálogo y vendan licencias.",
+  faqProducerQ: "¿Necesito ser productor para usarlo?",
+  faqProducerA: "No. Podés venir a buscar tu próximo sonido como artista, o abrir una tienda si producís música.",
+  faqDomainQ: "¿Qué dirección tiene mi web Pro?",
+  faqDomainA: "Tu web tiene un subdominio propio en Mundo Sonoro.",
+  playlistLoadError: "No pudimos cargar tus playlists.",
+  playlistSignIn: "Iniciá sesión para crear y guardar playlists.",
+  playlistSaved: "Playlist guardada en tu cuenta.",
+  playlistSaveError: "No se pudo guardar la playlist. Probá de nuevo.",
+  playlistDuplicate: "Ese beat ya está en la playlist.",
+  playlistAdded: "Beat agregado a la playlist.",
+  playlistAddError: "No se pudo agregar el beat. Probá de nuevo.",
+  playlistRemoveError: "No se pudo quitar el beat.",
+  playlistReorderError: "No se pudo reordenar la playlist.",
+  playlistAccountRequired: "Creá una cuenta para publicar y compartir esta playlist.",
+  playlistShareError: "No se pudo publicar la playlist. Iniciá sesión para compartirla.",
+  playlistCopied: "Link de playlist copiado.",
+});
+
+Object.assign(translations.en, {
+  catalogLoadError: "This section could not be loaded. Reload the page to try again.",
+  moreBeats: "Show more beats",
+  trialSummary: "Try out your idea, publish up to 10 beats and set up your public store before starting the monthly plan.",
+  trialBeatLimit: "Up to 10 beats",
+  publicProducerPage: "Public producer page",
+  analyticsCatalog: "Analytics and catalog",
+  monthlySummary: "Upload unlimited beats and track your growth with analytics.",
+  proPlanName: "Pro plan",
+  yourWebsite: "Your website",
+  proSummary: "Everything in the monthly plan plus your own landing page on a Mundo Sonoro subdomain.",
+  proDomain: "Your own Mundo Sonoro subdomain",
+  proIdentity: "Logo, cover, colors and introduction",
+  proCatalog: "SEO and featured catalog",
+  createProWeb: "Create my Pro website",
+  faqAboutQ: "What is Mundo Sonoro?",
+  faqAboutA: "A place to discover beats where producers can build a store, publish their catalog and sell licenses.",
+  faqProducerQ: "Do I have to be a producer?",
+  faqProducerA: "No. Discover your next sound as an artist or open a store if you produce music.",
+  faqDomainQ: "What address does my Pro website use?",
+  faqDomainA: "Your website has its own Mundo Sonoro subdomain.",
+  playlistLoadError: "We couldn’t load your playlists.",
+  playlistSignIn: "Sign in to create and save playlists.",
+  playlistSaved: "Playlist saved to your account.",
+  playlistSaveError: "Couldn’t save the playlist. Try again.",
+  playlistDuplicate: "That beat is already in the playlist.",
+  playlistAdded: "Beat added to the playlist.",
+  playlistAddError: "Couldn’t add the beat. Try again.",
+  playlistRemoveError: "Couldn’t remove the beat.",
+  playlistReorderError: "Couldn’t reorder the playlist.",
+  playlistAccountRequired: "Create an account to publish and share this playlist.",
+  playlistShareError: "Couldn’t publish the playlist. Sign in to share it.",
+  playlistCopied: "Playlist link copied.",
+});
+
+Object.assign(translations.pt, {
+  catalogLoadError: "Não foi possível carregar esta seção. Recarregue a página para tentar novamente.",
+  moreBeats: "Mostrar mais beats",
+  trialSummary: "Teste sua ideia, publique até 10 beats e monte sua loja pública antes de ativar o plano mensal.",
+  trialBeatLimit: "Até 10 beats",
+  publicProducerPage: "Página pública de produtor",
+  analyticsCatalog: "Estatísticas e catálogo",
+  monthlySummary: "Publique beats sem limite e acompanhe seu crescimento com estatísticas.",
+  proPlanName: "Plano Pro",
+  yourWebsite: "Seu site",
+  proSummary: "Tudo do plano mensal e uma página própria em um subdomínio do Mundo Sonoro.",
+  proDomain: "Subdomínio próprio no Mundo Sonoro",
+  proIdentity: "Logo, capa, cores e apresentação",
+  proCatalog: "SEO e catálogo em destaque",
+  createProWeb: "Criar meu site Pro",
+  faqAboutQ: "O que é o Mundo Sonoro?",
+  faqAboutA: "Um espaço para descobrir beats onde produtores podem criar uma loja, publicar seu catálogo e vender licenças.",
+  faqProducerQ: "Preciso ser produtor para usar?",
+  faqProducerA: "Não. Encontre seu próximo som como artista ou abra uma loja se você produz música.",
+  faqDomainQ: "Qual é o endereço do meu site Pro?",
+  faqDomainA: "Seu site tem um subdomínio próprio no Mundo Sonoro.",
+  playlistLoadError: "Não foi possível carregar suas playlists.",
+  playlistSignIn: "Entre para criar e salvar playlists.",
+  playlistSaved: "Playlist salva na sua conta.",
+  playlistSaveError: "Não foi possível salvar a playlist. Tente novamente.",
+  playlistDuplicate: "Esse beat já está na playlist.",
+  playlistAdded: "Beat adicionado à playlist.",
+  playlistAddError: "Não foi possível adicionar o beat. Tente novamente.",
+  playlistRemoveError: "Não foi possível remover o beat.",
+  playlistReorderError: "Não foi possível reordenar a playlist.",
+  playlistAccountRequired: "Crie uma conta para publicar e compartilhar esta playlist.",
+  playlistShareError: "Não foi possível publicar a playlist. Entre para compartilhar.",
+  playlistCopied: "Link da playlist copiado.",
+});
+
+Object.assign(translations.it, {
+  catalogLoadError: "Impossibile caricare questa sezione. Ricarica la pagina per riprovare.",
+  moreBeats: "Mostra altri beat",
+  trialSummary: "Prova la tua idea, pubblica fino a 10 beat e crea il tuo negozio pubblico prima di attivare il piano mensile.",
+  trialBeatLimit: "Fino a 10 beat",
+  publicProducerPage: "Pagina pubblica del produttore",
+  analyticsCatalog: "Statistiche e catalogo",
+  monthlySummary: "Carica beat senza limiti e monitora la tua crescita con le statistiche.",
+  proPlanName: "Piano Pro",
+  yourWebsite: "Il tuo sito",
+  proSummary: "Tutto il piano mensile e una pagina sul tuo sottodominio Mundo Sonoro.",
+  proDomain: "Sottodominio personale su Mundo Sonoro",
+  proIdentity: "Logo, copertina, colori e presentazione",
+  proCatalog: "SEO e catalogo in evidenza",
+  createProWeb: "Crea il mio sito Pro",
+  faqAboutQ: "Cos’è Mundo Sonoro?",
+  faqAboutA: "Uno spazio per scoprire beat dove i produttori possono creare un negozio, pubblicare il catalogo e vendere licenze.",
+  faqProducerQ: "Devo essere un produttore per usarlo?",
+  faqProducerA: "No. Puoi cercare il tuo prossimo suono come artista o aprire un negozio se produci musica.",
+  faqDomainQ: "Qual è l’indirizzo del mio sito Pro?",
+  faqDomainA: "Il tuo sito ha un sottodominio personale su Mundo Sonoro.",
+  playlistLoadError: "Impossibile caricare le tue playlist.",
+  playlistSignIn: "Accedi per creare e salvare playlist.",
+  playlistSaved: "Playlist salvata nel tuo account.",
+  playlistSaveError: "Impossibile salvare la playlist. Riprova.",
+  playlistDuplicate: "Questo beat è già nella playlist.",
+  playlistAdded: "Beat aggiunto alla playlist.",
+  playlistAddError: "Impossibile aggiungere il beat. Riprova.",
+  playlistRemoveError: "Impossibile rimuovere il beat.",
+  playlistReorderError: "Impossibile riordinare la playlist.",
+  playlistAccountRequired: "Crea un account per pubblicare e condividere questa playlist.",
+  playlistShareError: "Impossibile pubblicare la playlist. Accedi per condividerla.",
+  playlistCopied: "Link della playlist copiato.",
+});
+
+Object.assign(translations.de, {
+  catalogLoadError: "Dieser Bereich konnte nicht geladen werden. Lade die Seite erneut.",
+  moreBeats: "Mehr Beats anzeigen",
+  trialSummary: "Teste deine Idee, veröffentliche bis zu 10 Beats und richte deinen Shop vor dem Monatsabo ein.",
+  trialBeatLimit: "Bis zu 10 Beats",
+  publicProducerPage: "Öffentliche Produzentenseite",
+  analyticsCatalog: "Statistiken und Katalog",
+  monthlySummary: "Lade unbegrenzt Beats hoch und verfolge deine Entwicklung mit Statistiken.",
+  proPlanName: "Pro-Tarif",
+  yourWebsite: "Deine Website",
+  proSummary: "Alle Leistungen des Monatsabos und eine eigene Seite auf deiner Mundo-Sonoro-Subdomain.",
+  proDomain: "Eigene Subdomain bei Mundo Sonoro",
+  proIdentity: "Logo, Titelbild, Farben und Vorstellung",
+  proCatalog: "SEO und hervorgehobener Katalog",
+  createProWeb: "Meine Pro-Website erstellen",
+  faqAboutQ: "Was ist Mundo Sonoro?",
+  faqAboutA: "Hier kannst du Beats entdecken. Produzenten können einen Shop einrichten, ihren Katalog veröffentlichen und Lizenzen verkaufen.",
+  faqProducerQ: "Muss ich selbst Musik produzieren?",
+  faqProducerA: "Nein. Entdecke als Künstler deinen nächsten Sound oder eröffne einen Shop, wenn du Musik produzierst.",
+  faqDomainQ: "Welche Adresse hat meine Pro-Website?",
+  faqDomainA: "Deine Website hat eine eigene Subdomain bei Mundo Sonoro.",
+  playlistLoadError: "Deine Playlists konnten nicht geladen werden.",
+  playlistSignIn: "Melde dich an, um Playlists zu erstellen und zu speichern.",
+  playlistSaved: "Playlist in deinem Konto gespeichert.",
+  playlistSaveError: "Playlist konnte nicht gespeichert werden. Versuche es erneut.",
+  playlistDuplicate: "Dieser Beat ist bereits in der Playlist.",
+  playlistAdded: "Beat zur Playlist hinzugefügt.",
+  playlistAddError: "Beat konnte nicht hinzugefügt werden. Versuche es erneut.",
+  playlistRemoveError: "Beat konnte nicht entfernt werden.",
+  playlistReorderError: "Playlist konnte nicht neu geordnet werden.",
+  playlistAccountRequired: "Erstelle ein Konto, um diese Playlist zu veröffentlichen und zu teilen.",
+  playlistShareError: "Playlist konnte nicht veröffentlicht werden. Melde dich zum Teilen an.",
+  playlistCopied: "Playlist-Link kopiert.",
+});
+
+Object.assign(translations.fr, {
+  catalogLoadError: "Impossible de charger cette section. Rechargez la page pour réessayer.",
+  moreBeats: "Afficher plus de beats",
+  trialSummary: "Testez votre idée, publiez jusqu’à 10 beats et créez votre boutique avant de passer à l’abonnement mensuel.",
+  trialBeatLimit: "Jusqu’à 10 beats",
+  publicProducerPage: "Page publique de production",
+  analyticsCatalog: "Statistiques et catalogue",
+  monthlySummary: "Publiez des beats sans limite et suivez votre progression grâce aux statistiques.",
+  proPlanName: "Offre Pro",
+  yourWebsite: "Votre site",
+  proSummary: "Tout l’abonnement mensuel et une page sur votre sous-domaine Mundo Sonoro.",
+  proDomain: "Votre sous-domaine Mundo Sonoro",
+  proIdentity: "Logo, couverture, couleurs et présentation",
+  proCatalog: "Référencement et catalogue à la une",
+  createProWeb: "Créer mon site Pro",
+  faqAboutQ: "Qu’est-ce que Mundo Sonoro ?",
+  faqAboutA: "Un espace pour découvrir des beats où les producteurs peuvent créer une boutique, publier leur catalogue et vendre des licences.",
+  faqProducerQ: "Faut-il être producteur pour l’utiliser ?",
+  faqProducerA: "Non. Trouvez votre prochain son en tant qu’artiste ou ouvrez une boutique si vous produisez de la musique.",
+  faqDomainQ: "Quelle est l’adresse de mon site Pro ?",
+  faqDomainA: "Votre site dispose de son propre sous-domaine Mundo Sonoro.",
+  playlistLoadError: "Impossible de charger vos playlists.",
+  playlistSignIn: "Connectez-vous pour créer et enregistrer des playlists.",
+  playlistSaved: "Playlist enregistrée dans votre compte.",
+  playlistSaveError: "Impossible d’enregistrer la playlist. Réessayez.",
+  playlistDuplicate: "Ce beat est déjà dans la playlist.",
+  playlistAdded: "Beat ajouté à la playlist.",
+  playlistAddError: "Impossible d’ajouter le beat. Réessayez.",
+  playlistRemoveError: "Impossible de retirer le beat.",
+  playlistReorderError: "Impossible de réorganiser la playlist.",
+  playlistAccountRequired: "Créez un compte pour publier et partager cette playlist.",
+  playlistShareError: "Impossible de publier la playlist. Connectez-vous pour la partager.",
+  playlistCopied: "Lien de la playlist copié.",
 });
 
 type LanguageContextValue = {
@@ -1914,19 +2223,28 @@ function readStoredLanguage(): Language {
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>("es");
-  useEffect(() => setLanguage(readStoredLanguage()), []);
   useEffect(() => {
-    document.cookie = `mundo-sonoro-language=${language}; Path=/; Max-Age=31536000; SameSite=Lax`;
-    document.documentElement.lang = language;
-    window.localStorage.setItem("mundo-sonoro-language", language);
-  }, [language]);
+    const stored = readStoredLanguage();
+    setLanguage(stored);
+    document.documentElement.lang = stored;
+  }, []);
+  const changeLanguage = useCallback((next: Language) => {
+    setLanguage(next);
+    document.cookie = `mundo-sonoro-language=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    document.documentElement.lang = next;
+    try {
+      window.localStorage.setItem("mundo-sonoro-language", next);
+    } catch {
+      // The cookie still stores the preference when local storage is unavailable.
+    }
+  }, []);
   const value = useMemo(
     () => ({
       language,
-      setLanguage,
+      setLanguage: changeLanguage,
       t: (key: string, fallback?: string) => resolveTranslation(language, key, fallback),
     }),
-    [language],
+    [changeLanguage, language],
   );
   return (
     <LanguageContext.Provider value={value}>
