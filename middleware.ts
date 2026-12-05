@@ -17,6 +17,8 @@ export function middleware(request: NextRequest) {
   if (hostname === "www.mundosonoro.com") {
     const canonicalUrl = request.nextUrl.clone();
     canonicalUrl.hostname = "mundosonoro.com";
+    canonicalUrl.protocol = "https:";
+    canonicalUrl.port = "";
     return NextResponse.redirect(canonicalUrl, 308);
   }
 
