@@ -19,7 +19,7 @@ export function middleware(request: NextRequest) {
     canonicalUrl.hostname = "mundosonoro.com";
     canonicalUrl.protocol = "https:";
     canonicalUrl.port = "";
-    return NextResponse.redirect(canonicalUrl, 308);
+    return NextResponse.redirect(canonicalUrl, 301);
   }
 
   const applyCspToHomePage = request.nextUrl.pathname === "/";
