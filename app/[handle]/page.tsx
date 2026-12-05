@@ -8,6 +8,7 @@ import {
   type PublicProducerStore,
 } from '@/components/storefront/producer-storefront';
 import { JsonLd } from '@/components/seo/json-ld';
+import { isDemonstrationContent } from '@/lib/seo-content';
 
 const getStore = cache(async (handle: string): Promise<PublicProducerStore> => {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
@@ -70,7 +71,9 @@ export async function generateMetadata({
     title: store.landing?.seoTitle || `${name} · Mundo Sonoro`,
     description,
     alternates: { canonical },
-    robots: store.beats.length > 0 ? { index: true, follow: true } : { index: false, follow: false },
+    robots: !isDemonstrationContent(handle, store.producer.username, store.producer.displayName, store.producer.storeName) && store.beats.length > 0
+      ? { index: true, follow: true }
+      : { index: false, follow: true },
     openGraph: {
       title: store.landing?.seoTitle || `${name} · Mundo Sonoro`,
       description,

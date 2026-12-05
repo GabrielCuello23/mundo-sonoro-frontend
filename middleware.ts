@@ -13,6 +13,13 @@ function configuredStoreDomain() {
 }
 
 export function middleware(request: NextRequest) {
+  const hostname = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  if (hostname === "www.mundosonoro.com") {
+    const canonicalUrl = request.nextUrl.clone();
+    canonicalUrl.hostname = "mundosonoro.com";
+    return NextResponse.redirect(canonicalUrl, 308);
+  }
+
   const applyCspToHomePage = request.nextUrl.pathname === "/";
   const nonce = btoa(crypto.randomUUID());
   const contentSecurityPolicy = [
@@ -36,7 +43,6 @@ export function middleware(request: NextRequest) {
     requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
   }
 
-  const hostname = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
   const domain = configuredStoreDomain();
   const suffix = `.${domain}`;
 
@@ -62,5 +68,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

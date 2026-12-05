@@ -4,6 +4,7 @@ import { cache } from "react";
 import { BeatDetailPage } from "@/components/seo/public-detail-page";
 import { JsonLd } from "@/components/seo/json-ld";
 import type { PublicBeat } from "@/components/storefront/producer-storefront";
+import { isDemonstrationContent } from "@/lib/seo-content";
 
 type BeatDetail = PublicBeat & { producer: { username: string; displayName: string; avatarUrl?: string | null } };
 
@@ -26,6 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: `${beat.title} · Beat de ${beat.producer.displayName}`,
     description,
     alternates: { canonical: url },
+    robots: isDemonstrationContent(beat.title, beat.producer.username, beat.producer.displayName)
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
     openGraph: { type: "music.song", url, title: `${beat.title} · Mundo Sonoro`, description, images: beat.cover ? [{ url: beat.cover.imageUrl, alt: beat.title }] : undefined },
     twitter: { card: beat.cover ? "summary_large_image" : "summary", title: `${beat.title} · Mundo Sonoro`, description, images: beat.cover ? [beat.cover.imageUrl] : undefined },
   };

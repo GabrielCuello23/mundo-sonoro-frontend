@@ -1,6 +1,16 @@
 import type { MetadataRoute } from "next";
+import { isDemonstrationContent } from "@/lib/seo-content";
 
-type SitemapItem = { slug?: string; id?: string; updatedAt?: string; handle?: string; hasCustomStore?: boolean };
+type SitemapItem = {
+  slug?: string;
+  id?: string;
+  title?: string;
+  updatedAt?: string;
+  handle?: string;
+  username?: string;
+  hasCustomStore?: boolean;
+  producer?: { username?: string; displayName?: string };
+};
 type CatalogPayload = { items?: SitemapItem[]; pagination?: { totalPages?: number } };
 
 async function getJson<T>(url: string, fallback: T): Promise<T> {
@@ -32,25 +42,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
   const beats = [catalog, ...remainingCatalogPages].flatMap((page) => page.items ?? []);
 
-  const entries: MetadataRoute.Sitemap = [{ url: siteUrl, changeFrequency: "daily", priority: 1 }];
+  const canonicalSiteUrl = new URL("/", siteUrl).toString();
+  const entries: MetadataRoute.Sitemap = [{ url: canonicalSiteUrl, changeFrequency: "daily", priority: 1 }];
   for (const producer of producers) {
-    if (!producer.handle) continue;
+    if (!producer.handle || isDemonstrationContent(producer.handle, producer.username)) continue;
     const url = producer.hasCustomStore && storeDomain
       ? `https://${producer.handle}.${storeDomain}`
-      : `${siteUrl}/${encodeURIComponent(producer.handle)}`;
+      : new URL(`/${encodeURIComponent(producer.handle)}`, canonicalSiteUrl).toString();
     entries.push({ url, lastModified: producer.updatedAt ? new Date(producer.updatedAt) : undefined, changeFrequency: "daily", priority: 0.8 });
   }
   for (const beat of beats) {
-    if (beat.id) entries.push({ url: `${siteUrl}/beat/${encodeURIComponent(beat.id)}`, lastModified: beat.updatedAt ? new Date(beat.updatedAt) : undefined, changeFrequency: "weekly", priority: 0.7 });
+    if (beat.id && !isDemonstrationContent(beat.title, beat.producer?.username, beat.producer?.displayName)) entries.push({ url: new URL(`/beat/${encodeURIComponent(beat.id)}`, canonicalSiteUrl).toString(), lastModified: beat.updatedAt ? new Date(beat.updatedAt) : undefined, changeFrequency: "weekly", priority: 0.7 });
   }
   for (const product of products) {
-    if (product.slug) entries.push({ url: `${siteUrl}/kit/${encodeURIComponent(product.slug)}`, lastModified: product.updatedAt ? new Date(product.updatedAt) : undefined, changeFrequency: "weekly", priority: 0.7 });
+    if (product.slug && !isDemonstrationContent(product.title, product.slug, product.producer?.username)) entries.push({ url: new URL(`/kit/${encodeURIComponent(product.slug)}`, canonicalSiteUrl).toString(), lastModified: product.updatedAt ? new Date(product.updatedAt) : undefined, changeFrequency: "weekly", priority: 0.7 });
   }
   for (const service of services) {
-    if (service.slug) entries.push({ url: `${siteUrl}/service/${encodeURIComponent(service.slug)}`, lastModified: service.updatedAt ? new Date(service.updatedAt) : undefined, changeFrequency: "weekly", priority: 0.6 });
+    if (service.slug && !isDemonstrationContent(service.title, service.slug)) entries.push({ url: new URL(`/service/${encodeURIComponent(service.slug)}`, canonicalSiteUrl).toString(), lastModified: service.updatedAt ? new Date(service.updatedAt) : undefined, changeFrequency: "weekly", priority: 0.6 });
   }
   for (const playlist of playlists) {
-    if (playlist.slug) entries.push({ url: `${siteUrl}/playlist/${encodeURIComponent(playlist.slug)}`, lastModified: playlist.updatedAt ? new Date(playlist.updatedAt) : undefined, changeFrequency: "weekly", priority: 0.5 });
+    if (playlist.slug && !isDemonstrationContent(playlist.title, playlist.slug)) entries.push({ url: new URL(`/playlist/${encodeURIComponent(playlist.slug)}`, canonicalSiteUrl).toString(), lastModified: playlist.updatedAt ? new Date(playlist.updatedAt) : undefined, changeFrequency: "weekly", priority: 0.5 });
   }
   return entries;
 }

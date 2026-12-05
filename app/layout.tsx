@@ -8,7 +8,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Mundo Sonoro — Tu sonido, tu mundo",
+    default: "Mundo Sonoro | Marketplace de beats y licencias",
     template: "%s | Mundo Sonoro",
   },
   description:
@@ -21,14 +21,14 @@ export const metadata: Metadata = {
     locale: "es_AR",
     url: siteUrl,
     siteName: "Mundo Sonoro",
-    title: "Mundo Sonoro — Tu sonido, tu mundo",
+    title: "Mundo Sonoro | Marketplace de beats y licencias",
     description:
       "Descubrí beats, comprá licencias y construí tu tienda para vender tu sonido.",
     images: [{ url: "/opengraph-image", alt: "Mundo Sonoro" }],
   },
   twitter: {
     card: "summary",
-    title: "Mundo Sonoro — Tu sonido, tu mundo",
+    title: "Mundo Sonoro | Marketplace de beats y licencias",
     description:
       "Descubrí beats, comprá licencias y construí tu tienda para vender tu sonido.",
     images: ["/opengraph-image"],

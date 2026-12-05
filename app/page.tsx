@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Marketplace de beats y licencias musicales",
+  title: { absolute: "Mundo Sonoro | Marketplace de beats y licencias" },
   description: "Descubrí beats, comprá licencias y encontrá sound kits y servicios para llevar tu música más lejos.",
   alternates: { canonical: new URL("/", process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").toString() },
 };
@@ -65,6 +65,7 @@ export default async function Home() {
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "Mundo Sonoro",
+          alternateName: "Mundo Sonoro",
           url: siteUrl,
           description: "Marketplace de beats, licencias, sound kits y servicios para productores.",
           publisher: { "@type": "Organization", name: "Mundo Sonoro", url: siteUrl },
