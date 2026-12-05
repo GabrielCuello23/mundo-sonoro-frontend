@@ -989,7 +989,7 @@ export function LandingPage({
                     <p className="line-clamp-2 break-words text-4xl font-black leading-none tracking-[-0.08em] sm:text-6xl">
                       {heroBeat?.title ?? t("catalog")}
                     </p>
-                    <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-black/55">
+                    <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-black/70">
                       {t("soundSelection")}
                     </p>
                   </div>
@@ -1239,13 +1239,13 @@ export function LandingPage({
       >
         <div className="mx-auto grid grid-cols-1 max-w-7xl gap-14 px-6 py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-10 lg:py-32">
           <div>
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#68762e]">
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#4b5a20]">
               {t("producerSectionKicker")}
             </p>
             <h2 className="[overflow-wrap:anywhere] max-w-xl text-5xl font-black leading-[0.94] tracking-[-0.065em] sm:text-7xl">
               {t("producerSectionTitle")}
             </h2>
-            <p className="mt-7 max-w-md text-lg leading-8 text-black/55">
+            <p className="mt-7 max-w-md text-lg leading-8 text-black/70">
               {t("producerSectionDescription")}
             </p>
             <Link
@@ -1264,7 +1264,7 @@ export function LandingPage({
                   <br />
                   <span className="text-black/65">{t("atYourPace")}</span>
                 </p>
-                <p className="mt-4 text-sm leading-6 text-black/55">
+                <p className="mt-4 text-sm leading-6 text-black/70">
                   {t("filesLicensesSales")}
                 </p>
               </div>
@@ -1367,15 +1367,15 @@ export function LandingPage({
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
           <div className="testimonials-heading grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
             <div>
-              <div className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-[#68762e]">
-                <span className="h-px w-10 bg-[#68762e]/50" />
+              <div className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-[#4b5a20]">
+                <span className="h-px w-10 bg-[#4b5a20]/50" />
                 <span>{t("testimonialsKicker")}</span>
               </div>
               <h2 className="[overflow-wrap:anywhere] max-w-3xl text-5xl font-black leading-[0.92] tracking-[-0.07em] sm:text-7xl">
                 {t("testimonialsTitle")}
               </h2>
             </div>
-            <p className="max-w-xl text-lg leading-8 text-black/55 lg:justify-self-end">
+            <p className="max-w-xl text-lg leading-8 text-black/70 lg:justify-self-end">
               {t("testimonialsDescription")}
             </p>
           </div>
@@ -1383,10 +1383,10 @@ export function LandingPage({
           <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {testimonialCards.map((testimonial) => {
               const toneClass = {
-                lime: "bg-[#d8fa6d] text-[#68762e]",
-                coral: "bg-[#ff846c] text-[#a94130]",
-                teal: "bg-[#9eece0] text-[#2b7770]",
-                violet: "bg-[#aca3ff] text-[#5146a4]",
+                lime: "bg-[#d8fa6d] text-[#0b0d0b]",
+                coral: "bg-[#ff846c] text-[#0b0d0b]",
+                teal: "bg-[#9eece0] text-[#0b0d0b]",
+                violet: "bg-[#aca3ff] text-[#0b0d0b]",
               }[testimonial.tone];
               return (
                 <article
@@ -1488,7 +1488,7 @@ export function LandingPage({
                 </span>
                 <span className="text-sm text-black/65">{t("perMonth")}</span>
               </div>
-              <p className="relative mt-4 max-w-sm text-sm leading-6 text-black/55">
+              <p className="relative mt-4 max-w-sm text-sm leading-6 text-black/70">
                 {t("monthlySummary")}
               </p>
               <ul className="relative mt-8 space-y-3 text-sm text-black/75">
@@ -1544,7 +1544,7 @@ export function LandingPage({
             <h2 className="[overflow-wrap:anywhere] text-4xl font-black leading-none tracking-[-0.06em] text-white">
               {t("importantWithoutNoise")}
               <br />
-              <span className="text-white/30">{t("withoutNoise")}</span>
+              <span className="text-white/70">{t("withoutNoise")}</span>
             </h2>
           </div>
           <div className="divide-y divide-white/10">
