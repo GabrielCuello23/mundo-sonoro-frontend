@@ -13,20 +13,54 @@ function configuredStoreDomain() {
 }
 
 export function middleware(request: NextRequest) {
+  const applyCspToHomePage = request.nextUrl.pathname === "/";
+  const nonce = btoa(crypto.randomUUID());
+  const contentSecurityPolicy = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' https: data: blob:",
+    "font-src 'self' https: data:",
+    "connect-src 'self' https: wss:",
+    "media-src 'self' https: data: blob:",
+    "frame-src 'self' https:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests",
+    "require-trusted-types-for 'script'",
+    "trusted-types nextjs",
+  ].join("; ");
+  const requestHeaders = new Headers(request.headers);
+  if (applyCspToHomePage) {
+    requestHeaders.set("x-nonce", nonce);
+    requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
+  }
+
   const hostname = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
   const domain = configuredStoreDomain();
   const suffix = `.${domain}`;
 
-  if (!hostname.endsWith(suffix)) return NextResponse.next();
+  if (!hostname.endsWith(suffix)) {
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    if (applyCspToHomePage) response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+    return response;
+  }
   const slug = hostname.slice(0, -suffix.length);
-  if (!slug || slug.includes(".") || RESERVED_HOSTS.has(slug)) return NextResponse.next();
+  if (!slug || slug.includes(".") || RESERVED_HOSTS.has(slug)) {
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    if (applyCspToHomePage) response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+    return response;
+  }
 
-  const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-mundo-sonoro-store-host", "1");
   requestHeaders.set("x-mundo-sonoro-store-slug", slug);
   const url = request.nextUrl.clone();
   if (url.pathname === "/") url.pathname = `/${slug}`;
-  return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+  const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+  if (applyCspToHomePage) response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+  return response;
 }
 
 export const config = {

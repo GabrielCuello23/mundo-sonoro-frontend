@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LanguageSwitcher,
@@ -48,13 +49,16 @@ import {
   type Playlist,
 } from "@/lib/playlists";
 import { toggleProducerFollow } from "@/lib/public-engagement";
-import {
-  DiscoveryHub,
-  type DiscoveryFilters,
-  type DiscoveryTab,
+import type {
+  DiscoveryFilters,
+  DiscoveryTab,
 } from "@/components/discovery/discovery-hub";
 import { getBackofficeUrl } from "@/lib/auth-redirect";
 import { toast } from "sonner";
+
+const DiscoveryHub = dynamic(
+  () => import("@/components/discovery/discovery-hub").then((module) => module.DiscoveryHub),
+);
 
 export type PublicCatalogBeat = {
   id: string;
@@ -267,7 +271,7 @@ function BeatCard({
           </Link>
           <a
             href={`/${beat.producer.username}`}
-            className="mt-1 flex items-center gap-2 truncate text-sm text-white/50 hover:text-[#d8fa6d]"
+            className="mt-1 flex items-center gap-2 truncate text-sm text-white/65 hover:text-[#d8fa6d]"
           >
             {beat.producer.avatarUrl ? (
               <Image
@@ -285,7 +289,7 @@ function BeatCard({
             )}
             <span className="truncate">{beat.producer.displayName}</span>
           </a>
-          <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/65">
             {beat.mood ?? t("newVibe")} {beat.bpm ? `· ${beat.bpm} BPM` : ""}
           </p>
         </div>
@@ -293,7 +297,7 @@ function BeatCard({
           <p className="text-lg font-semibold text-[#d8fa6d]">
             {license ? formatPrice(license.priceCents, language) : t("consult")}
           </p>
-          <p className="mt-1 text-[10px] uppercase tracking-widest text-white/35">
+          <p className="mt-1 text-[10px] uppercase tracking-widest text-white/65">
             {license?.name ?? t("noLicense")}
           </p>
         </div>
@@ -310,7 +314,7 @@ function BeatCard({
         </a>
       )}
       <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="flex items-center gap-1.5 text-xs text-white/45">
+        <span className="flex items-center gap-1.5 text-xs text-white/65">
           <Heart size={14} fill={liked ? "currentColor" : "none"} />{" "}
           {beat.likeCount} {t("likes")}
         </span>
@@ -336,12 +340,14 @@ function BeatCard({
 }
 
 export function LandingPage({
+  initiallyAuthenticated,
   beats,
   kits,
   services,
   kitCount,
   unavailable,
 }: {
+  initiallyAuthenticated: boolean;
   beats: PublicCatalogBeat[];
   kits: PublicKit[];
   services: PublicService[];
@@ -362,8 +368,8 @@ export function LandingPage({
   const [playlistSaving, setPlaylistSaving] = useState(false);
   const [playlistNotice, setPlaylistNotice] = useState<string | null>(null);
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
-  const [authChecked, setAuthChecked] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const authChecked = true;
+  const isAuthenticated = initiallyAuthenticated;
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [genre, setGenre] = useState("Todos");
@@ -409,19 +415,14 @@ export function LandingPage({
       if (typeof storedDiscovery.discountAlerts === "boolean") setDiscountAlerts(storedDiscovery.discountAlerts);
     }
     setHydrated(true);
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
     let cancelled = false;
-    fetch(`${apiUrl}/auth/me`, { credentials: "include", signal: AbortSignal.timeout(5000) })
-      .then((response) => {
-        if (!response.ok) throw new Error("unauthenticated");
-        if (cancelled) return;
-        setIsAuthenticated(true);
-        setAuthChecked(true);
-        void getMyPlaylists().then((items) => { if (!cancelled) setPlaylists(items); }).catch(() => { if (!cancelled) setPlaylistNotice("playlistLoadError"); });
-      })
-      .catch(() => { if (!cancelled) setAuthChecked(true); });
+    if (initiallyAuthenticated) {
+      void getMyPlaylists()
+        .then((items) => { if (!cancelled) setPlaylists(items); })
+        .catch(() => { if (!cancelled) setPlaylistNotice("playlistLoadError"); });
+    }
     return () => { cancelled = true; };
-  }, []);
+  }, [initiallyAuthenticated]);
 
   useEffect(() => {
     if (hydrated)
@@ -951,7 +952,7 @@ export function LandingPage({
                 <span className="h-8 w-8 rounded-full border-2 border-[#0b0d0b] bg-[#9eece0]" />
                 <span className="h-8 w-8 rounded-full border-2 border-[#0b0d0b] bg-[#aca3ff]" />
               </div>
-              <p className="text-xs leading-5 text-white/45">
+              <p className="text-xs leading-5 text-white/65">
                 {t("artistSpace")}
               </p>
             </div>
@@ -1009,7 +1010,7 @@ export function LandingPage({
                     <span className="min-w-0 truncate font-semibold text-white">
                       {heroBeat?.title ?? t("noReleases")}
                     </span>
-                    {heroBeat && <span className="ml-2 truncate text-white/50">{heroBeat.producer.displayName}</span>}
+                    {heroBeat && <span className="ml-2 truncate text-white/65">{heroBeat.producer.displayName}</span>}
                   </div>
                   <div className="mt-2">
                     <Waveform compact playing={Boolean(heroBeat && activeBeat === heroBeat.id)} />
@@ -1026,7 +1027,7 @@ export function LandingPage({
                   <p className="text-xs font-bold text-white">
                     {t("goFurther")}
                   </p>
-                  <p className="mt-1 text-[10px] uppercase tracking-widest text-white/40">
+                  <p className="mt-1 text-[10px] uppercase tracking-widest text-white/65">
                     {t("withYourStore")}
                   </p>
                 </div>
@@ -1066,7 +1067,7 @@ export function LandingPage({
               {t("exploreTitle")}
             </h2>
           </div>
-          {!unavailable.beats && <span className="text-sm font-semibold text-white/45">
+          {!unavailable.beats && <span className="text-sm font-semibold text-white/65">
             {filteredBeats.length.toLocaleString(language)} {t("published")}
           </span>}
         </div>
@@ -1130,7 +1131,7 @@ export function LandingPage({
             <p className="mt-4 text-lg font-semibold text-white">
               {unavailable.beats ? t("catalogLoadError") : t("noFilteredTitle")}
             </p>
-            <p className="mt-2 text-sm text-white/45">
+            <p className="mt-2 text-sm text-white/65">
               {!unavailable.beats && t("noFilteredHint")}
             </p>
           </div>
@@ -1153,10 +1154,10 @@ export function LandingPage({
               <h2 className="[overflow-wrap:anywhere] max-w-2xl text-4xl font-black leading-none tracking-[-0.06em] text-white sm:text-6xl">
                 {t("readySounds")}
                 <br />
-                <span className="text-white/35">{t("advancingServices")}</span>
+                <span className="text-white/65">{t("advancingServices")}</span>
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-6 text-white/45">
+            <p className="max-w-md text-sm leading-6 text-white/65">
               {t("kitsDescription")}
             </p>
           </div>
@@ -1168,10 +1169,10 @@ export function LandingPage({
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d8fa6d] text-[#0b0d0b]"><Package size={19} /></span>
                   <div>
                     <h3 className="font-bold text-white">{t("soundKits")}</h3>
-                    <p className="text-xs text-white/40">{t("soundKitsHint")}</p>
+                    <p className="text-xs text-white/65">{t("soundKitsHint")}</p>
                   </div>
                 </div>
-                {!unavailable.kits && <span className="text-xs text-white/35">{kitCount.toLocaleString(language)} {t("publishedCount")}</span>}
+                {!unavailable.kits && <span className="text-xs text-white/65">{kitCount.toLocaleString(language)} {t("publishedCount")}</span>}
               </div>
               {kits.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1186,7 +1187,7 @@ export function LandingPage({
                       </div>
                       <div className="p-4">
                         <h4 className="truncate font-bold text-white"><Link href={`/kit/${kit.slug}`} className="hover:text-[#d8fa6d]">{kit.title}</Link></h4>
-                        <p className="mt-1 text-xs text-white/45">{t("byProducer")} {kit.producer.displayName}</p>
+                        <p className="mt-1 text-xs text-white/65">{t("byProducer")} {kit.producer.displayName}</p>
                         <div className="mt-4 flex flex-wrap gap-4"><Link href={`/kit/${kit.slug}`} className="inline-flex items-center text-xs font-bold text-[#d8fa6d]">{t("buy")} <ArrowRight className="ml-2" size={14} /></Link><Link href={`/${kit.producer.username}`} className="inline-flex items-center text-xs font-bold text-white/60">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link></div>
                       </div>
                     </article>
@@ -1196,7 +1197,7 @@ export function LandingPage({
                 <div className="rounded-[1.5rem] border border-dashed border-white/15 bg-white/[0.025] p-8 text-center">
                   <Package className="mx-auto text-[#d8fa6d]" size={26} />
                   <p className="mt-4 font-semibold text-white">{unavailable.kits ? t("catalogLoadError") : t("kitsComing")}</p>
-                  <p className="mt-2 text-sm text-white/45">{!unavailable.kits && t("kitsComingHint")}</p>
+                  <p className="mt-2 text-sm text-white/65">{!unavailable.kits && t("kitsComingHint")}</p>
                 </div>
               )}
             </div>
@@ -1206,7 +1207,7 @@ export function LandingPage({
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff846c] text-[#0b0d0b]"><BriefcaseBusiness size={19} /></span>
                 <div>
                   <h3 className="font-bold text-white">{t("services")}</h3>
-                  <p className="text-xs text-white/40">{t("servicesHint")}</p>
+                  <p className="text-xs text-white/65">{t("servicesHint")}</p>
                 </div>
               </div>
               <div className="space-y-3">
@@ -1215,15 +1216,15 @@ export function LandingPage({
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h4 className="font-bold text-white"><Link href={`/service/${service.slug}`} className="hover:text-[#ffb2a3]">{service.title}</Link></h4>
-                        <p className="mt-1 text-xs text-white/45">{service.producer.displayName} · {service.deliveryDays} {t("days")}</p>
+                        <p className="mt-1 text-xs text-white/65">{service.producer.displayName} · {service.deliveryDays} {t("days")}</p>
                       </div>
                       <span className="shrink-0 text-sm font-bold text-[#ff846c]">{formatPrice(service.priceCents, language)}</span>
                     </div>
-                    <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/45">{service.description}</p>
+                    <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/65">{service.description}</p>
                     <div className="mt-4 flex flex-wrap gap-4"><Link href={`/service/${service.slug}`} className="inline-flex text-xs font-bold text-[#ffb2a3]">{t("requestService")} <ArrowRight className="ml-2" size={14} /></Link><Link href={`/${service.producer.username}#kits-services`} className="inline-flex text-xs font-bold text-white/60">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link></div>
                   </article>
                 )) : (
-                  <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">{unavailable.services ? t("catalogLoadError") : t("servicesComing")}</div>
+                  <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/65">{unavailable.services ? t("catalogLoadError") : t("servicesComing")}</div>
                 )}
               </div>
             </div>
@@ -1261,7 +1262,7 @@ export function LandingPage({
                 <p className="mt-16 text-2xl font-black leading-tight tracking-[-0.05em]">
                   {t("uploadPublish")}
                   <br />
-                  <span className="text-black/40">{t("atYourPace")}</span>
+                  <span className="text-black/65">{t("atYourPace")}</span>
                 </p>
                 <p className="mt-4 text-sm leading-6 text-black/55">
                   {t("filesLicensesSales")}
@@ -1274,7 +1275,7 @@ export function LandingPage({
                   <br />
                   <span className="text-[#9eece0]">{t("yourIdentity")}</span>
                 </p>
-                <p className="mt-4 text-sm leading-6 text-white/50">
+                <p className="mt-4 text-sm leading-6 text-white/65">
                   {t("customizeStore")}
                 </p>
               </div>
@@ -1288,7 +1289,7 @@ export function LandingPage({
                 <p className="mt-10 text-2xl font-black tracking-[-0.05em]">
                   {t("everythingMatters")}
                   <br />
-                  <span className="text-black/45">{t("onePlace")}</span>
+                  <span className="text-black/65">{t("onePlace")}</span>
                 </p>
                 <div className="mt-6 flex items-end gap-2">
                   <span className="h-8 w-6 rounded-t bg-black/15" />
@@ -1317,7 +1318,7 @@ export function LandingPage({
               {t("flowTitle")}
             </h2>
           </div>
-          <p className="max-w-lg text-lg leading-8 text-white/50">
+          <p className="max-w-lg text-lg leading-8 text-white/65">
             {t("flowDescription")}
           </p>
         </div>
@@ -1329,7 +1330,7 @@ export function LandingPage({
             <h3 className="mt-10 text-xl font-bold text-white">
               {t("listenWithoutFriction")}
             </h3>
-            <p className="mt-3 text-sm leading-6 text-white/45">
+            <p className="mt-3 text-sm leading-6 text-white/65">
               {t("listenHint")}
             </p>
           </div>
@@ -1340,7 +1341,7 @@ export function LandingPage({
             <h3 className="mt-10 text-xl font-bold text-white">
               {t("sellClearly")}
             </h3>
-            <p className="mt-3 text-sm leading-6 text-white/45">
+            <p className="mt-3 text-sm leading-6 text-white/65">
               {t("sellHint")}
             </p>
           </div>
@@ -1351,7 +1352,7 @@ export function LandingPage({
             <h3 className="mt-10 text-xl font-bold text-white">
               {t("goFurther")}
             </h3>
-            <p className="mt-3 text-sm leading-6 text-white/45">
+            <p className="mt-3 text-sm leading-6 text-white/65">
               {t("goFurtherHint")}
             </p>
           </div>
@@ -1396,7 +1397,7 @@ export function LandingPage({
                     <span className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ${toneClass}`}>
                       {t(testimonial.profileKey).slice(-2)}
                     </span>
-                    <div className="flex gap-0.5 text-[#d69b26]" aria-label={t("testimonialRating")}>
+                    <div role="img" className="flex gap-0.5 text-[#d69b26]" aria-label={t("testimonialRating")}>
                       {Array.from({ length: 5 }, (_, index) => (
                         <Star key={index} size={13} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />
                       ))}
@@ -1407,14 +1408,14 @@ export function LandingPage({
                   </blockquote>
                   <footer className="mt-auto pt-4">
                     <p className="text-xs font-bold text-black/70">{t(testimonial.profileKey)}</p>
-                    <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-black/35">{t(testimonial.roleKey)}</p>
+                    <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-black/65">{t(testimonial.roleKey)}</p>
                   </footer>
                 </article>
               );
             })}
           </div>
 
-          <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-black/40">
+          <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-black/65">
             {t("testimonialsDisclaimer")}
           </p>
         </div>
@@ -1431,7 +1432,7 @@ export function LandingPage({
                 {t("pricingTitle")}
               </h2>
             </div>
-            <p className="max-w-sm text-sm leading-6 text-white/45">
+            <p className="max-w-sm text-sm leading-6 text-white/65">
               {t("pricingHint")}
             </p>
           </div>
@@ -1439,7 +1440,7 @@ export function LandingPage({
             <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-7 sm:p-9">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-bold text-white">{t("starter")}</h3>
-                <span className="rounded-full border border-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
+                <span className="rounded-full border border-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/65">
                   {t("trial")}
                 </span>
               </div>
@@ -1447,9 +1448,9 @@ export function LandingPage({
                 <span className="text-5xl font-black tracking-[-0.07em] text-white">
                   {formatPrice(0, language)}
                 </span>
-                <span className="text-sm text-white/40">{t("freeTrial")}</span>
+                <span className="text-sm text-white/65">{t("freeTrial")}</span>
               </div>
-              <p className="mt-4 max-w-sm text-sm leading-6 text-white/45">
+              <p className="mt-4 max-w-sm text-sm leading-6 text-white/65">
                 {t("trialSummary")}
               </p>
               <ul className="mt-8 space-y-3 text-sm text-white/70">
@@ -1473,7 +1474,7 @@ export function LandingPage({
                 {t("startFree")} <ArrowRight className="ml-3" size={16} />
               </Link>
             </div>
-            <div className="plan-attention relative z-10 overflow-hidden rounded-[1.75rem] bg-[#d8fa6d] p-7 text-[#0b0d0b] sm:p-9">
+            <div className="relative z-10 overflow-hidden rounded-[1.75rem] bg-[#d8fa6d] p-7 text-[#0b0d0b] sm:p-9">
               <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[30px] border-black/10" />
               <div className="relative flex items-center justify-between">
                 <h3 className="text-xl font-bold">{t("monthly")}</h3>
@@ -1485,7 +1486,7 @@ export function LandingPage({
                 <span className="text-5xl font-black tracking-[-0.07em]">
                   {formatPrice(100, language)}
                 </span>
-                <span className="text-sm text-black/50">{t("perMonth")}</span>
+                <span className="text-sm text-black/65">{t("perMonth")}</span>
               </div>
               <p className="relative mt-4 max-w-sm text-sm leading-6 text-black/55">
                 {t("monthlySummary")}
@@ -1518,7 +1519,7 @@ export function LandingPage({
               </div>
               <div className="relative mt-8 flex items-baseline gap-2">
                 <span className="text-5xl font-black tracking-[-0.07em]">{formatPrice(100, language)}</span>
-                <span className="text-sm text-white/45">{t("perMonth")}</span>
+                <span className="text-sm text-white/65">{t("perMonth")}</span>
               </div>
               <p className="relative mt-4 max-w-sm text-sm leading-6 text-white/55">{t("proSummary")}</p>
               <ul className="relative mt-8 space-y-3 text-sm text-white/75">
@@ -1537,7 +1538,7 @@ export function LandingPage({
       <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10">
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-[0.7fr_1.3fr]">
           <div>
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-white/35">
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-white/65">
               {t("faq")}
             </p>
             <h2 className="[overflow-wrap:anywhere] text-4xl font-black leading-none tracking-[-0.06em] text-white">
@@ -1560,7 +1561,7 @@ export function LandingPage({
                     size={19}
                   />
                 </summary>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-white/45">
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-white/65">
                   {item.a}
                 </p>
               </details>
@@ -1579,7 +1580,7 @@ export function LandingPage({
               Mundo Sonoro
             </span>
           </a>
-          <div className="flex items-center gap-5 text-white/35">
+          <div className="flex items-center gap-5 text-white/65">
             <a
               href="#explore"
               aria-label={t("listenMusic")}
@@ -1590,7 +1591,7 @@ export function LandingPage({
             <span className="ml-3 text-[11px]">© {new Date().getFullYear()} Mundo Sonoro</span>
           </div>
         </div>
-        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-2 px-6 pb-8 text-xs text-white/40 lg:px-10">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-2 px-6 pb-8 text-xs text-white/65 lg:px-10">
           <Link href="/legal/terms" className="transition hover:text-white">{t("legalTermsTitle")}</Link>
           <Link href="/legal/privacy" className="transition hover:text-white">{t("legalPrivacyTitle")}</Link>
           <Link href="/legal/cookies" className="transition hover:text-white">{t("legalCookiesTitle")}</Link>
@@ -1624,7 +1625,7 @@ export function LandingPage({
                 type="button"
                 aria-label={t("closePanel")}
                 onClick={() => setDrawer(null)}
-                className="rounded-full p-2 text-white/50 transition hover:bg-white/10 hover:text-white"
+                className="rounded-full p-2 text-white/65 transition hover:bg-white/10 hover:text-white"
               >
                 <X size={20} />
               </button>
@@ -1633,11 +1634,11 @@ export function LandingPage({
               <>
                 {cart.length === 0 ? (
                   <div className="mt-12 rounded-2xl border border-dashed border-white/15 p-6 text-center">
-                    <ShoppingCart className="mx-auto text-white/40" size={28} />
+                    <ShoppingCart className="mx-auto text-white/65" size={28} />
                     <p className="mt-4 font-semibold text-white">
                       {t("emptyCart")}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-white/45">
+                    <p className="mt-2 text-sm leading-6 text-white/65">
                       {t("addLicenseHint")}
                     </p>
                   </div>
@@ -1653,7 +1654,7 @@ export function LandingPage({
                             <p className="truncate font-semibold text-white">
                               {beat.title}
                             </p>
-                            <p className="mt-1 text-sm text-white/45">
+                            <p className="mt-1 text-sm text-white/65">
                               {beat.producer.displayName} · {license.name}
                             </p>
                           </div>
@@ -1675,7 +1676,7 @@ export function LandingPage({
                                 ),
                               )
                             }
-                            className="text-xs font-semibold text-white/40 hover:text-[#ff846c]"
+                            className="text-xs font-semibold text-white/65 hover:text-[#ff846c]"
                           >
                             {t("remove")}
                           </button>
@@ -1694,14 +1695,14 @@ export function LandingPage({
                 {cart.length > 0 && (
                   <div className="mt-8 border-t border-white/10 pt-5">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-white/50">
+                      <span className="text-white/65">
                         {t("selectedTotal")}
                       </span>
                       <span className="text-xl font-bold text-white">
                         {formatPrice(cartTotal, language)}
                       </span>
                     </div>
-                    <p className="mt-3 text-xs leading-5 text-white/40">
+                    <p className="mt-3 text-xs leading-5 text-white/65">
                       {t("purchaseInStoreHint")}
                     </p>
                   </div>
@@ -1713,13 +1714,13 @@ export function LandingPage({
                   <div className="rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-4">
                     <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d8fa6d]">{t("addToPlaylist")}</p>
                     <p className="mt-2 truncate font-semibold text-white">{playlistPickerBeat.title}</p>
-                    <p className="mt-1 text-xs text-white/45">{t("choosePlaylistHint")}</p>
+                    <p className="mt-1 text-xs text-white/65">{t("choosePlaylistHint")}</p>
                   </div>
                 )}
                 <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                   <p className="text-sm font-semibold text-white">{t("newPlaylist")}</p>
-                  <input value={playlistName} onChange={(event) => setPlaylistName(event.target.value)} placeholder={t("playlistName")} className="mt-3 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#d8fa6d]/60" />
-                  <input value={playlistDescription} onChange={(event) => setPlaylistDescription(event.target.value)} placeholder={t("optionalDescription")} className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#d8fa6d]/60" />
+                  <input value={playlistName} onChange={(event) => setPlaylistName(event.target.value)} placeholder={t("playlistName")} className="mt-3 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/65 focus:border-[#d8fa6d]/60" />
+                  <input value={playlistDescription} onChange={(event) => setPlaylistDescription(event.target.value)} placeholder={t("optionalDescription")} className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/65 focus:border-[#d8fa6d]/60" />
                   <button type="button" disabled={!playlistName.trim() || playlistSaving} onClick={() => void createNewPlaylist()} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#d8fa6d] px-4 py-3 text-xs font-black text-[#0b0d0b] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40">
                     <ListPlus size={15} /> {playlistSaving ? t("saving") : t("createPlaylist")}
                   </button>
@@ -1727,9 +1728,9 @@ export function LandingPage({
                 {playlistNotice && <p className="rounded-xl border border-[#9eece0]/25 bg-[#9eece0]/10 px-4 py-3 text-xs leading-5 text-[#9eece0]">{t(playlistNotice)}</p>}
                 {playlists.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center">
-                    <ListMusic className="mx-auto text-white/40" size={28} />
+                    <ListMusic className="mx-auto text-white/65" size={28} />
                     <p className="mt-4 font-semibold text-white">{t("emptyPlaylists")}</p>
-                    <p className="mt-2 text-sm leading-6 text-white/45">{t("saveBeatsHint")}</p>
+                    <p className="mt-2 text-sm leading-6 text-white/65">{t("saveBeatsHint")}</p>
                   </div>
                 ) : (
                   <>
@@ -1737,25 +1738,25 @@ export function LandingPage({
                       {playlists.map((playlist) => (
                         <button key={playlist.id} type="button" onClick={() => setActivePlaylistId(playlist.id)} className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${activePlaylist?.id === playlist.id ? "border-[#d8fa6d]/50 bg-[#d8fa6d]/10" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}>
                           <span className="min-w-0 truncate text-sm font-semibold text-white">{playlist.name}</span>
-                          <span className="ml-3 shrink-0 text-xs text-white/40">{playlist.items.length} beats</span>
+                          <span className="ml-3 shrink-0 text-xs text-white/65">{playlist.items.length} beats</span>
                         </button>
                       ))}
                     </div>
                     {activePlaylist && (
                       <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                         <div className="flex items-start justify-between gap-3">
-                          <div><p className="font-semibold text-white">{activePlaylist.name}</p><p className="mt-1 text-xs text-white/45">{activePlaylist.description}</p></div>
+                          <div><p className="font-semibold text-white">{activePlaylist.name}</p><p className="mt-1 text-xs text-white/65">{activePlaylist.description}</p></div>
                           <button type="button" onClick={() => void sharePlaylist(activePlaylist)} className="shrink-0 rounded-full bg-white/[0.08] px-3 py-2 text-xs font-bold text-white hover:bg-[#d8fa6d] hover:text-[#0b0d0b]">{t("sharePlaylist")}</button>
                         </div>
                         {playlistPickerBeat && <button type="button" onClick={() => void addBeatToExistingPlaylist(activePlaylist)} className="mt-4 w-full rounded-xl bg-[#d8fa6d] px-4 py-3 text-xs font-black text-[#0b0d0b]">{t("addToThisPlaylist")}</button>}
                         <div className="mt-4 space-y-2">
-                          {activePlaylist.items.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/40">{t("emptyPlaylist")}</p> : activePlaylist.items.map((item, index) => (
+                          {activePlaylist.items.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/65">{t("emptyPlaylist")}</p> : activePlaylist.items.map((item, index) => (
                             <div key={item.id} className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-3">
                               <button type="button" disabled={!item.beat.audio?.audioUrl} aria-label={`${activeBeat === item.beat.id ? t("pause") : t("play")} ${item.beat.title}`} onClick={() => item.beat.audio && togglePlay(item.beat as PublicCatalogBeat)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b]"><Play size={13} fill="currentColor" /></button>
-                              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{item.beat.title}</p><p className="truncate text-xs text-white/40">{item.beat.producer?.displayName ?? "Mundo Sonoro"}</p></div>
-                              <button type="button" aria-label={t("moveUp")} onClick={() => void movePlaylistItem(activePlaylist, index, -1)} className="text-white/35 hover:text-white"><ChevronUp size={15} /></button>
-                              <button type="button" aria-label={t("moveDown")} onClick={() => void movePlaylistItem(activePlaylist, index, 1)} className="text-white/35 hover:text-white"><ChevronDown size={15} /></button>
-                              <button type="button" aria-label={`${t("removeBeat")} ${item.beat.title}`} onClick={() => void removeBeatFromCurrentPlaylist(activePlaylist, item.beat.id)} className="text-white/35 hover:text-[#ff846c]"><X size={15} /></button>
+                              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{item.beat.title}</p><p className="truncate text-xs text-white/65">{item.beat.producer?.displayName ?? "Mundo Sonoro"}</p></div>
+                              <button type="button" aria-label={t("moveUp")} onClick={() => void movePlaylistItem(activePlaylist, index, -1)} className="text-white/65 hover:text-white"><ChevronUp size={15} /></button>
+                              <button type="button" aria-label={t("moveDown")} onClick={() => void movePlaylistItem(activePlaylist, index, 1)} className="text-white/65 hover:text-white"><ChevronDown size={15} /></button>
+                              <button type="button" aria-label={`${t("removeBeat")} ${item.beat.title}`} onClick={() => void removeBeatFromCurrentPlaylist(activePlaylist, item.beat.id)} className="text-white/65 hover:text-[#ff846c]"><X size={15} /></button>
                             </div>
                           ))}
                         </div>
@@ -1768,11 +1769,11 @@ export function LandingPage({
               <>
                 {favoriteBeats.length === 0 ? (
                   <div className="mt-12 rounded-2xl border border-dashed border-white/15 p-6 text-center">
-                    <Heart className="mx-auto text-white/40" size={28} />
+                    <Heart className="mx-auto text-white/65" size={28} />
                     <p className="mt-4 font-semibold text-white">
                       {t("emptyFavorites")}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-white/45">
+                    <p className="mt-2 text-sm leading-6 text-white/65">
                       {t("favoritesHint")}
                     </p>
                   </div>
@@ -1788,7 +1789,7 @@ export function LandingPage({
                             <p className="truncate font-semibold text-white">
                               {beat.title}
                             </p>
-                            <p className="mt-1 text-sm text-white/45">
+                            <p className="mt-1 text-sm text-white/65">
                               {beat.producer.displayName}
                             </p>
                           </div>
