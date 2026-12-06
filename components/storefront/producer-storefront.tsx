@@ -1353,8 +1353,8 @@ function LicenseOption({
   return (
     <>
       <div className="rounded-xl bg-white/[0.05] p-3 text-xs sm:p-4">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex min-w-0 items-start justify-between gap-3 xl:flex-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex min-w-[8rem] flex-[1_1_12rem] items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-white/75">
                 <span className="break-words font-semibold">{license.name}</span>
@@ -1368,32 +1368,29 @@ function LicenseOption({
                 {license.deliveryFormat}
               </span>
             </div>
-            <span className="shrink-0 font-semibold text-[#d8fa6d] xl:hidden">
+            <span className="shrink-0 font-semibold text-[#d8fa6d]">
               {formatPrice(license.priceCents)}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:shrink-0 xl:items-center">
-            <span className="hidden font-semibold text-[#d8fa6d] xl:inline">
-              {formatPrice(license.priceCents)}
-            </span>
+          <div className="flex min-w-0 flex-[2_1_24rem] flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onAddToCart(license)}
-              className="min-h-10 w-full rounded-full border border-[#d8fa6d]/50 px-2 py-1.5 font-bold text-[#d8fa6d] transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b] sm:px-3 xl:w-auto xl:whitespace-nowrap"
+              className="min-h-10 min-w-[7.5rem] flex-[1_1_7.5rem] rounded-full border border-[#d8fa6d]/50 px-2 py-1.5 font-bold text-[#d8fa6d] transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b] sm:px-3 whitespace-nowrap"
             >
               {t("add")}
             </button>
             <button
               type="button"
               onClick={() => setCheckoutOpen(true)}
-              className="min-h-10 w-full rounded-full bg-[#d8fa6d] px-2 py-1.5 font-bold text-[#0b0d0b] transition hover:bg-white sm:px-3 xl:w-auto xl:whitespace-nowrap"
+              className="min-h-10 min-w-[7.5rem] flex-[1_1_7.5rem] rounded-full bg-[#d8fa6d] px-2 py-1.5 font-bold text-[#0b0d0b] transition hover:bg-white sm:px-3 whitespace-nowrap"
             >
               {t("buy")}
             </button>
             <button
               type="button"
               onClick={() => setOfferOpen(true)}
-              className="col-span-2 min-h-10 w-full rounded-full border border-white/20 px-3 py-1.5 font-bold text-white/70 transition hover:border-[#d8fa6d] hover:text-[#d8fa6d] sm:col-span-1 xl:w-auto xl:whitespace-nowrap"
+              className="min-h-10 min-w-[11rem] flex-[1.5_1_11rem] rounded-full border border-white/20 px-3 py-1.5 text-center font-bold text-white/70 transition hover:border-[#d8fa6d] hover:text-[#d8fa6d]"
             >
               <MessageCircle className="mr-1 inline" size={13} />
               {t("makeAnOffer")}
@@ -1402,19 +1399,19 @@ function LicenseOption({
       </div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-white/50 xl:grid-cols-4">
-        <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
+        <span className="min-w-0 break-normal rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {t("streams")}:{" "}
           <strong className="text-white/80">
             {formatLimit(license.maxStreams, t("unlimited"), language)}
           </strong>
         </span>
-        <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
+        <span className="min-w-0 break-normal rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {t("copies")}:{" "}
           <strong className="text-white/80">
             {formatLimit(license.maxDownloads, t("unlimited"), language)}
           </strong>
         </span>
-        <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
+        <span className="min-w-0 break-normal rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {t("videos")}:{" "}
           <strong className="text-white/80">
             {formatLimit(license.maxVideos, t("unlimited"), language)}
