@@ -2500,6 +2500,18 @@ for (const language of Object.keys(visibleFilterCopy) as Language[]) {
   Object.assign(translations[language], visibleFilterCopy[language]);
 }
 
+const offerValidationCopy: Record<Language, Record<string, string>> = {
+  es: { offerExpirationRange: "Elegí una fecha futura dentro de los próximos 30 días." },
+  en: { offerExpirationRange: "Choose a future date within the next 30 days." },
+  pt: { offerExpirationRange: "Escolha uma data futura dentro dos próximos 30 dias." },
+  it: { offerExpirationRange: "Scegli una data futura entro i prossimi 30 giorni." },
+  de: { offerExpirationRange: "Wähle ein zukünftiges Datum innerhalb der nächsten 30 Tage." },
+  fr: { offerExpirationRange: "Choisissez une date future dans les 30 prochains jours." },
+};
+for (const language of Object.keys(offerValidationCopy) as Language[]) {
+  Object.assign(translations[language], offerValidationCopy[language]);
+}
+
 type LanguageContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;

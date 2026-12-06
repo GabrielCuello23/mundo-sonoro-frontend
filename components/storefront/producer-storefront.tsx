@@ -1445,6 +1445,13 @@ function LicenseOption({
   );
 }
 
+const MAX_OFFER_EXPIRATION_DAYS = 30;
+
+function toDateTimeLocalValue(date: Date) {
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return localDate.toISOString().slice(0, 16);
+}
+
 function OfferModal({
   beat,
   license,
@@ -1462,6 +1469,17 @@ function OfferModal({
   const [expiresAt, setExpiresAt] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState("");
+  const now = Date.now();
+  const maxExpiresAtMs = now + MAX_OFFER_EXPIRATION_DAYS * 24 * 60 * 60 * 1000;
+  const selectedExpiresAtMs = expiresAt ? new Date(expiresAt).getTime() : null;
+  const invalidExpiration = selectedExpiresAtMs !== null && (
+    !Number.isFinite(selectedExpiresAtMs) ||
+    selectedExpiresAtMs <= now ||
+    selectedExpiresAtMs > maxExpiresAtMs
+  );
+  const minExpiration = toDateTimeLocalValue(new Date(Math.ceil(now / 60_000) * 60_000));
+  const maxExpiration = toDateTimeLocalValue(new Date(Math.floor(maxExpiresAtMs / 60_000) * 60_000));
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
   const backofficeUrl = process.env.NEXT_PUBLIC_BACKOFFICE_URL || "http://localhost:5173";
 
@@ -1474,6 +1492,13 @@ function OfferModal({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (invalidExpiration) {
+      const message = t("offerExpirationRange");
+      setFormError(message);
+      toast.error(message);
+      return;
+    }
+    setFormError("");
     setSubmitting(true);
     try {
       const response = await fetch(`${apiUrl}/offers`, {
@@ -1489,11 +1514,19 @@ function OfferModal({
         }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.message || t("offerSendError"));
+      const serverMessage = data?.error?.message ?? data?.message;
+      const readableServerMessage = Array.isArray(serverMessage)
+        ? serverMessage.join(" ")
+        : typeof serverMessage === "string"
+          ? serverMessage
+          : null;
+      if (!response.ok) throw new Error(readableServerMessage || t("offerSendError"));
       setSent(true);
       toast.success(t("offerSentToProducer"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("offerSendError"));
+      const message = error instanceof Error ? error.message : t("offerSendError");
+      setFormError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -1502,7 +1535,7 @@ function OfferModal({
   return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`${t("makeOfferFor")} ${beat.title}`}>
     <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#151b16] p-6 text-white shadow-2xl sm:p-8">
       <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">{t("privateNegotiation")}</p><h3 className="mt-2 text-2xl font-black">{t("makeAnOffer")}</h3><p className="mt-2 text-sm text-white/50">{beat.title} · {license.name}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white" aria-label={t("close")}><X size={20} /></button></div>
-      {!authChecked ? <div className="py-12 text-center text-sm text-white/55"><Loader2 className="mx-auto mb-3 animate-spin" size={20} />{t("checkingSession")}</div> : !authenticated ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-5"><p className="font-bold">{t("loginRequired")}</p><p className="mt-2 text-sm leading-6 text-white/55">{t("offerAccountHint")}</p><Link href="/login" className="mt-4 inline-flex rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">{t("signIn")}</Link></div> : sent ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-6 text-center"><CheckCircle2 className="mx-auto text-[#d8fa6d]" size={38} /><h4 className="mt-3 text-xl font-bold">{t("offerSent")}</h4><p className="mt-2 text-sm leading-6 text-white/55">{t("offerConversationBackofficeHint")}</p><div className="mt-5 flex flex-wrap justify-center gap-2"><Link href={backofficeUrl + "/offers"} className="rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">{t("viewNegotiation")}</Link><button type="button" onClick={onClose} className="rounded-full border border-white/20 px-4 py-2.5 text-sm font-bold text-white">{t("close")}</button></div></div> : <form onSubmit={submit} className="mt-7 space-y-5"><div className="rounded-xl bg-white/[0.05] p-4 text-sm text-white/65">{t("publishedPrice")}: <strong className="text-white">{formatPrice(license.priceCents)}</strong></div><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("yourOfferArs")}</span><input required min="1" step="1" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("messageLabel")} <span className="font-normal text-white/35">{t("optional")}</span></span><textarea maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={t("offerMessagePlaceholder")} className="min-h-24 w-full resize-y rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("expiresAt")} <span className="font-normal text-white/35">{t("optionalMaxDays")}</span></span><input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]" /></label><button type="submit" disabled={submitting} className="flex w-full items-center justify-center rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] disabled:opacity-60">{submitting ? t("sending") : t("sendOffer")}</button></form>}
+      {!authChecked ? <div className="py-12 text-center text-sm text-white/55"><Loader2 className="mx-auto mb-3 animate-spin" size={20} />{t("checkingSession")}</div> : !authenticated ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-5"><p className="font-bold">{t("loginRequired")}</p><p className="mt-2 text-sm leading-6 text-white/55">{t("offerAccountHint")}</p><Link href="/login" className="mt-4 inline-flex rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">{t("signIn")}</Link></div> : sent ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-6 text-center"><CheckCircle2 className="mx-auto text-[#d8fa6d]" size={38} /><h4 className="mt-3 text-xl font-bold">{t("offerSent")}</h4><p className="mt-2 text-sm leading-6 text-white/55">{t("offerConversationBackofficeHint")}</p><div className="mt-5 flex flex-wrap justify-center gap-2"><Link href={backofficeUrl + "/offers"} className="rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">{t("viewNegotiation")}</Link><button type="button" onClick={onClose} className="rounded-full border border-white/20 px-4 py-2.5 text-sm font-bold text-white">{t("close")}</button></div></div> : <form onSubmit={submit} className="mt-7 space-y-5"><div className="rounded-xl bg-white/[0.05] p-4 text-sm text-white/65">{t("publishedPrice")}: <strong className="text-white">{formatPrice(license.priceCents)}</strong></div><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("yourOfferArs")}</span><input required min="1" step="1" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("messageLabel")} <span className="font-normal text-white/35">{t("optional")}</span></span><textarea maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={t("offerMessagePlaceholder")} className="min-h-24 w-full resize-y rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("expiresAt")} <span className="font-normal text-white/35">{t("optionalMaxDays")}</span></span><input type="datetime-local" min={minExpiration} max={maxExpiration} value={expiresAt} onChange={(event) => { setExpiresAt(event.target.value); setFormError(""); }} aria-invalid={invalidExpiration} className={`w-full rounded-xl border bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d] ${invalidExpiration ? "border-[#ff846c]" : "border-white/15"}`} />{invalidExpiration && <span className="mt-2 block text-sm text-[#ffb2a3]" role="alert">{t("offerExpirationRange")}</span>}</label>{formError && <p className="rounded-xl border border-[#ff846c]/30 bg-[#ff846c]/10 px-4 py-3 text-sm leading-5 text-[#ffb2a3]" role="alert" aria-live="polite">{formError}</p>}<button type="submit" disabled={submitting || invalidExpiration} className="flex w-full items-center justify-center rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] disabled:opacity-60">{submitting ? t("sending") : t("sendOffer")}</button></form>}
     </div>
   </div>, document.body);
 }
