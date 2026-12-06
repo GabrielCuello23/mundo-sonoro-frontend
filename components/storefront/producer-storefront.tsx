@@ -1351,70 +1351,81 @@ function LicenseOption({
   const [offerOpen, setOfferOpen] = useState(false);
   return (
     <>
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.05] px-3 py-2 text-xs">
-        <span className="min-w-0 text-white/65">
-          {license.name}{" "}
-          {license.exclusive && (
-            <span className="ml-2 rounded-full bg-[#ff846c]/20 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#ffb2a3]">
-              {t("exclusive")}
+      <div className="rounded-xl bg-white/[0.05] p-3 text-xs sm:p-4">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex min-w-0 items-start justify-between gap-3 xl:flex-1">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-white/75">
+                <span className="break-words font-semibold">{license.name}</span>
+                {license.exclusive && (
+                  <span className="rounded-full bg-[#ff846c]/20 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#ffb2a3]">
+                    {t("exclusive")}
+                  </span>
+                )}
+              </div>
+              <span className="mt-1 block text-[11px] text-white/40">
+                {license.deliveryFormat}
+              </span>
+            </div>
+            <span className="shrink-0 font-semibold text-[#d8fa6d] xl:hidden">
+              {formatPrice(license.priceCents)}
             </span>
-          )}
-          <span className="ml-2 text-white/30">{license.deliveryFormat}</span>
-        </span>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="font-semibold text-[#d8fa6d]">
-            {formatPrice(license.priceCents)}
-          </span>
-          <button
-            type="button"
-            onClick={() => onAddToCart(license)}
-            className="rounded-full border border-[#d8fa6d]/50 px-3 py-1.5 font-bold text-[#d8fa6d] transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b]"
-          >
-            Agregar
-          </button>
-          <button
-            type="button"
-            onClick={() => setCheckoutOpen(true)}
-            className="rounded-full bg-[#d8fa6d] px-3 py-1.5 font-bold text-[#0b0d0b] transition hover:bg-white"
-          >
-            {t("buy")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setOfferOpen(true)}
-            className="rounded-full border border-white/20 px-3 py-1.5 font-bold text-white/70 transition hover:border-[#d8fa6d] hover:text-[#d8fa6d]"
-          >
-            <MessageCircle className="mr-1 inline" size={13} />
-            Hacer oferta
-          </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:shrink-0 xl:items-center">
+            <span className="hidden font-semibold text-[#d8fa6d] xl:inline">
+              {formatPrice(license.priceCents)}
+            </span>
+            <button
+              type="button"
+              onClick={() => onAddToCart(license)}
+              className="min-h-10 w-full rounded-full border border-[#d8fa6d]/50 px-2 py-1.5 font-bold text-[#d8fa6d] transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b] sm:px-3 xl:w-auto xl:whitespace-nowrap"
+            >
+              Agregar
+            </button>
+            <button
+              type="button"
+              onClick={() => setCheckoutOpen(true)}
+              className="min-h-10 w-full rounded-full bg-[#d8fa6d] px-2 py-1.5 font-bold text-[#0b0d0b] transition hover:bg-white sm:px-3 xl:w-auto xl:whitespace-nowrap"
+            >
+              {t("buy")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setOfferOpen(true)}
+              className="col-span-2 min-h-10 w-full rounded-full border border-white/20 px-3 py-1.5 font-bold text-white/70 transition hover:border-[#d8fa6d] hover:text-[#d8fa6d] sm:col-span-1 xl:w-auto xl:whitespace-nowrap"
+            >
+              <MessageCircle className="mr-1 inline" size={13} />
+              Hacer oferta
+            </button>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 px-3 pt-2 text-[11px] text-white/45 sm:grid-cols-4">
-        <span>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-white/50 xl:grid-cols-4">
+        <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {t("streams")}:{" "}
-          <strong className="text-white/70">
+          <strong className="text-white/80">
             {formatLimit(license.maxStreams, t("unlimited"))}
           </strong>
         </span>
-        <span>
+        <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {t("copies")}:{" "}
-          <strong className="text-white/70">
+          <strong className="text-white/80">
             {formatLimit(license.maxDownloads, t("unlimited"))}
           </strong>
         </span>
-        <span>
+        <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {t("videos")}:{" "}
-          <strong className="text-white/70">
+          <strong className="text-white/80">
             {formatLimit(license.maxVideos, t("unlimited"))}
           </strong>
         </span>
-        <span>
+        <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {license.commercialUse ? t("commercialUse") : t("nonCommercialUse")}
         </span>
       </div>
       {(license.terms || license.requiresCredit) && (
         <div className="mt-3 px-3 text-[11px] text-white/45">
-          {license.requiresCredit && <p className="text-[#d8fa6d]">Requiere acreditar al productor.</p>}
+          {license.requiresCredit && <p className="rounded-lg border border-[#d8fa6d]/15 bg-[#d8fa6d]/[0.04] px-3 py-2 text-[#d8fa6d]">Requiere acreditar al productor.</p>}
           {license.terms && <details className="mt-2"><summary className="cursor-pointer text-white/60 hover:text-white">{t("terms")}</summary><p className="mt-2 whitespace-pre-wrap leading-5">{license.terms}</p></details>}
         </div>
       )}
