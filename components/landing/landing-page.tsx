@@ -385,7 +385,7 @@ export function LandingPage({
   kitCount,
   unavailable,
 }: {
-  initialUser: { displayName: string } | null;
+  initialUser: { displayName: string; avatarUrl: string | null } | null;
   beats: PublicCatalogBeat[];
   kits: PublicKit[];
   services: PublicService[];
@@ -459,7 +459,7 @@ export function LandingPage({
     if (!initialUser) {
       void getCurrentCommentUser()
         .then((user) => {
-          if (!cancelled && user) setCurrentUser({ displayName: user.displayName });
+          if (!cancelled && user) setCurrentUser({ displayName: user.displayName, avatarUrl: user.avatarUrl ?? null });
         })
         .catch(() => {});
     }
@@ -948,6 +948,25 @@ export function LandingPage({
         {menuOpen && (
           <div id="landing-navigation-menu" className="absolute inset-x-6 top-[88px] z-30 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-white/10 bg-[#131712]/95 p-5 shadow-2xl backdrop-blur sm:inset-x-auto sm:right-10 sm:w-80 min-[1800px]:hidden">
             <div className="flex flex-col gap-4 text-sm text-white/70">
+              {authChecked && isAuthenticated && (
+                <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                  {currentUser.avatarUrl ? (
+                    <Image
+                      src={currentUser.avatarUrl}
+                      alt=""
+                      width={40}
+                      height={40}
+                      unoptimized
+                      className="h-10 w-10 shrink-0 rounded-full border border-white/15 object-cover"
+                    />
+                  ) : (
+                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] font-bold text-[#0b0d0b]">
+                      {currentUser.displayName.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <p className="truncate font-semibold text-white">{currentUser.displayName}</p>
+                </div>
+              )}
               <div className="flex items-center justify-between border-b border-white/10 pb-4 lg:hidden">
                 <span>{t("language")}</span>
                 <LanguageSwitcher dark />
@@ -970,7 +989,6 @@ export function LandingPage({
               {authChecked && (
                 isAuthenticated ? (
                   <div className="flex flex-col gap-4 border-t border-white/10 pt-4">
-                    <p className="font-semibold text-white">{currentUser.displayName}</p>
                     <a
                       href={getBackofficeUrl()}
                       className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"

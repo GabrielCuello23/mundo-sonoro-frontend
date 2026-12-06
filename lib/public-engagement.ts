@@ -37,6 +37,7 @@ export type BeatCommentsResponse = {
 export type AuthenticatedCommentUser = {
   id: string;
   displayName: string;
+  avatarUrl?: string | null;
 };
 
 export async function getBeatComments(beatId: string) {

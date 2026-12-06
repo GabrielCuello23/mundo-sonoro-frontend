@@ -30,7 +30,7 @@ async function getPublicList<T>(path: string): Promise<T[] | null> {
   }
 }
 
-async function getInitialUser(apiUrl: string, cookieHeader: string): Promise<{ displayName: string } | null> {
+async function getInitialUser(apiUrl: string, cookieHeader: string): Promise<{ displayName: string; avatarUrl: string | null } | null> {
   if (!cookieHeader) return null;
   try {
     const response = await fetch(`${apiUrl}/auth/me`, {
@@ -41,7 +41,10 @@ async function getInitialUser(apiUrl: string, cookieHeader: string): Promise<{ d
     if (!response.ok) return null;
     const payload = await response.json();
     const displayName = payload?.user?.displayName;
-    return typeof displayName === "string" ? { displayName } : null;
+    const avatarUrl = payload?.user?.avatarUrl;
+    return typeof displayName === "string"
+      ? { displayName, avatarUrl: typeof avatarUrl === "string" ? avatarUrl : null }
+      : null;
   } catch {
     return null;
   }
