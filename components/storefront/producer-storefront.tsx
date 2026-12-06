@@ -13,6 +13,8 @@ import { CardPayment, initMercadoPago } from "@mercadopago/sdk-react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
+  Bell,
+  BellRing,
   BriefcaseBusiness,
   CheckCircle2,
   Crown,
@@ -44,14 +46,22 @@ import {
   Youtube,
 } from "lucide-react";
 import {
+  fetchLikedBeatIds,
+  fetchProducerEngagement,
   requestFreeDownload,
   toggleBeatLike,
-  toggleProducerFollow,
+  setProducerEngagement,
   toggleProducerFavorite,
   trackBeatEvent,
 } from "@/lib/public-engagement";
 import { LandingBlocks, type LandingDocument } from "@/components/storefront/landing-blocks";
 import { BeatComments } from "@/components/storefront/beat-comments";
+import {
+  readLikedBeatIds,
+  readProducerPreference,
+  writeLikedBeatIds,
+  writeProducerPreference,
+} from "@/lib/viewer-engagement";
 
 export type PublicLicense = {
   id: string;
@@ -259,6 +269,9 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const [likedBeats, setLikedBeats] = useState<string[]>([]);
   const [producerFavorited, setProducerFavorited] = useState(false);
   const [producerFollowing, setProducerFollowing] = useState(false);
+  const [producerSubscribed, setProducerSubscribed] = useState(false);
+  const [producerNotificationsEnabled, setProducerNotificationsEnabled] = useState(false);
+  const [engagementHydrated, setEngagementHydrated] = useState(false);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [searchTerm, setSearchTerm] = useState("");
   const [genreFilter, setGenreFilter] = useState("");
@@ -391,22 +404,54 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
 
   useEffect(() => {
     setCartHydrated(false);
-    try {
-      setLikedBeats(
-        JSON.parse(
-          window.localStorage.getItem("mundo-sonoro:liked-beats") ?? "[]",
-        ),
-      );
-    } catch {
-      setLikedBeats([]);
-    }
-  }, []);
+    setEngagementHydrated(false);
+    setLikedBeats(readLikedBeatIds());
+    const legacyPreferences = {
+      following: readProducerPreference("followedProducers", store.producer.username),
+      subscribed: readProducerPreference("subscribedProducers", store.producer.username),
+      notificationsEnabled: readProducerPreference("notificationProducers", store.producer.username),
+    };
+    setProducerFollowing(legacyPreferences.following);
+    setProducerSubscribed(legacyPreferences.subscribed);
+    setProducerNotificationsEnabled(legacyPreferences.notificationsEnabled);
+    setProducerFavorited(readProducerPreference("favoriteProducers", store.producer.username));
+    setEngagementHydrated(true);
+
+    let cancelled = false;
+    void Promise.all([
+      fetchLikedBeatIds().catch(() => null),
+      fetchProducerEngagement(store.producer.username).catch(() => null),
+    ]).then(([serverLikedBeats, serverStatus]) => {
+      if (cancelled) return;
+      if (serverLikedBeats) setLikedBeats(serverLikedBeats);
+      if (!serverStatus) return;
+      setProducerFollowing(serverStatus.following);
+      setProducerSubscribed(serverStatus.subscribed);
+      setProducerNotificationsEnabled(serverStatus.notificationsEnabled);
+      setProducerFavorited(serverStatus.favorited);
+      const migration = {
+        ...(legacyPreferences.following && !serverStatus.following ? { following: true } : {}),
+        ...(legacyPreferences.subscribed && !serverStatus.subscribed ? { subscribed: true } : {}),
+        ...(legacyPreferences.notificationsEnabled && !serverStatus.notificationsEnabled
+          ? { notificationsEnabled: true }
+          : {}),
+      };
+      if (Object.keys(migration).length > 0) {
+        void setProducerEngagement(store.producer.username, migration)
+          .then((updated) => {
+            if (cancelled) return;
+            setProducerFollowing(updated.following);
+            setProducerSubscribed(updated.subscribed);
+            setProducerNotificationsEnabled(updated.notificationsEnabled);
+          })
+          .catch(() => undefined);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [store.producer.username]);
   useEffect(() => {
-    window.localStorage.setItem(
-      "mundo-sonoro:liked-beats",
-      JSON.stringify(likedBeats),
-    );
-  }, [likedBeats]);
+    if (engagementHydrated) writeLikedBeatIds(likedBeats);
+  }, [engagementHydrated, likedBeats]);
 
   useEffect(() => {
     try {
@@ -445,6 +490,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
     try {
       const result = await toggleProducerFavorite(store.producer.username);
       setProducerFavorited(result.favorited);
+      writeProducerPreference("favoriteProducers", store.producer.username, result.favorited);
       toast.success(result.favorited ? t("producerSaved") : t("producerRemoved"));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("loginToSaveProducer"));
@@ -452,13 +498,39 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   }
 
   async function handleProducerFollow() {
+    const nextFollowing = !producerFollowing;
+    setProducerFollowing(nextFollowing);
     try {
-      const result = await toggleProducerFollow(store.producer.username);
+      const result = await setProducerEngagement(store.producer.username, { following: nextFollowing });
       setProducerFollowing(result.following);
+      writeProducerPreference("followedProducers", store.producer.username, result.following);
       toast.success(result.following ? t("producerFollowed") : t("producerUnfollowed"));
     } catch {
-      toast.error(t("producerFollowError"));
+      setProducerFollowing(!nextFollowing);
+      toast.error(t("engagementUpdateError"));
     }
+  }
+
+  function toggleProducerPreference(
+    key: "subscribedProducers" | "notificationProducers",
+    enabled: boolean,
+    setEnabled: (value: boolean) => void,
+  ) {
+    const next = !enabled;
+    setEnabled(next);
+    const preference = key === "subscribedProducers"
+      ? { subscribed: next }
+      : { notificationsEnabled: next };
+    void setProducerEngagement(store.producer.username, preference)
+      .then((result) => {
+        const updated = key === "subscribedProducers" ? result.subscribed : result.notificationsEnabled;
+        setEnabled(updated);
+        writeProducerPreference(key, store.producer.username, updated);
+      })
+      .catch(() => {
+        setEnabled(enabled);
+        toast.error(t("engagementUpdateError"));
+      });
   }
 
   function addToCart(beat: PublicBeat, license: PublicLicense) {
@@ -654,7 +726,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
           <p className="text-sm text-white/50">
             {t("producerStoreIntro").replace("{name}", store.producer.displayName)}
           </p>
-          <div className="flex items-center gap-4 text-white/35">
+          <div className="flex flex-wrap items-center gap-4 text-white/35">
             {Object.entries(store.producer.socialLinks ?? {}).map(
               ([label, url]) => (
                 <a
@@ -681,6 +753,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             <button
               type="button"
               onClick={() => void handleProducerFavorite()}
+              aria-pressed={producerFavorited}
               className={`flex items-center gap-2 text-xs uppercase tracking-[0.16em] transition ${producerFavorited ? "text-[#d8fa6d]" : "hover:text-[#d8fa6d]"}`}
             >
               <Heart size={15} fill={producerFavorited ? "currentColor" : "none"} />
@@ -689,10 +762,28 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             <button
               type="button"
               onClick={() => void handleProducerFollow()}
+              aria-pressed={producerFollowing}
               className={`flex items-center gap-2 text-xs uppercase tracking-[0.16em] transition ${producerFollowing ? "text-[#9eece0]" : "hover:text-[#9eece0]"}`}
             >
               {producerFollowing ? <UserCheck size={15} /> : <UserPlus size={15} />}
               {producerFollowing ? t("following") : t("follow")}
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleProducerPreference("subscribedProducers", producerSubscribed, setProducerSubscribed)}
+              aria-pressed={producerSubscribed}
+              className={`rounded-full px-3 py-2 text-xs font-bold transition ${producerSubscribed ? "bg-[#9eece0] text-[#0b0d0b]" : "border border-white/15 text-white hover:border-[#9eece0] hover:text-[#9eece0]"}`}
+            >
+              {producerSubscribed ? t("subscribed") : t("subscribe")}
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleProducerPreference("notificationProducers", producerNotificationsEnabled, setProducerNotificationsEnabled)}
+              aria-label={`${producerNotificationsEnabled ? t("disableAlerts") : t("enableAlerts")} ${store.producer.displayName}`}
+              aria-pressed={producerNotificationsEnabled}
+              className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${producerNotificationsEnabled ? "border-[#d8fa6d]/50 bg-[#d8fa6d]/10 text-[#d8fa6d]" : "border-white/10 text-white/65 hover:text-white"}`}
+            >
+              {producerNotificationsEnabled ? <BellRing size={15} /> : <Bell size={15} />}
             </button>
             <span className="text-xs uppercase tracking-[0.16em]">
               {formatBeatCount(store.beats.length, t, language)}

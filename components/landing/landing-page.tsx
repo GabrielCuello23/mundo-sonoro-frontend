@@ -40,7 +40,14 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { getCurrentCommentUser, toggleBeatLike, trackBeatEvent } from "@/lib/public-engagement";
+import {
+  fetchLikedBeatIds,
+  fetchProducerEngagements,
+  getCurrentCommentUser,
+  setProducerEngagement,
+  toggleBeatLike,
+  trackBeatEvent,
+} from "@/lib/public-engagement";
 import {
   addBeatToPlaylist,
   createPlaylist,
@@ -50,12 +57,12 @@ import {
   updatePlaylist,
   type Playlist,
 } from "@/lib/playlists";
-import { toggleProducerFollow } from "@/lib/public-engagement";
 import type {
   DiscoveryFilters,
   DiscoveryTab,
 } from "@/components/discovery/discovery-hub";
 import { getBackofficeUrl } from "@/lib/auth-redirect";
+import { readLikedBeatIds, writeDiscoveryPreferences, writeLikedBeatIds } from "@/lib/viewer-engagement";
 import { toast } from "sonner";
 
 const DiscoveryHub = dynamic(
@@ -431,19 +438,33 @@ export function LandingPage({
   const [savedSearches, setSavedSearches] = useState<Array<{ id: string; label: string; query: string; genre: string; createdAt: string }>>([]);
   const [hydrated, setHydrated] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const pendingLikeIds = useRef(new Set<string>());
+  const legacyProducerPreferencesRef = useRef({
+    following: [] as string[],
+    subscribed: [] as string[],
+    notificationsEnabled: [] as string[],
+  });
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const storedFavorites = readLocalValue("mundo-sonoro:favorites");
-    if (Array.isArray(storedFavorites)) setFavorites(storedFavorites.filter((id) => typeof id === "string"));
+    setFavorites(readLikedBeatIds());
     const storedCart = readLocalValue("mundo-sonoro:cart");
     if (Array.isArray(storedCart)) setCartItems(storedCart.filter((item) => typeof item?.beatId === "string" && typeof item?.licenseId === "string"));
     const storedDiscovery = readLocalValue("mundo-sonoro:discovery");
     if (storedDiscovery && typeof storedDiscovery === "object") {
-      if (Array.isArray(storedDiscovery.followedProducers)) setFollowedProducers(storedDiscovery.followedProducers);
-      if (Array.isArray(storedDiscovery.subscribedProducers)) setSubscribedProducers(storedDiscovery.subscribedProducers);
-      if (Array.isArray(storedDiscovery.notificationProducers)) setNotificationProducers(storedDiscovery.notificationProducers);
+      if (Array.isArray(storedDiscovery.followedProducers)) {
+        setFollowedProducers(storedDiscovery.followedProducers);
+        legacyProducerPreferencesRef.current.following = storedDiscovery.followedProducers;
+      }
+      if (Array.isArray(storedDiscovery.subscribedProducers)) {
+        setSubscribedProducers(storedDiscovery.subscribedProducers);
+        legacyProducerPreferencesRef.current.subscribed = storedDiscovery.subscribedProducers;
+      }
+      if (Array.isArray(storedDiscovery.notificationProducers)) {
+        setNotificationProducers(storedDiscovery.notificationProducers);
+        legacyProducerPreferencesRef.current.notificationsEnabled = storedDiscovery.notificationProducers;
+      }
       if (Array.isArray(storedDiscovery.historyIds)) setHistoryIds(storedDiscovery.historyIds);
       const searches = storedDiscovery.savedSearches;
       if (Array.isArray(searches)) {
@@ -475,12 +496,47 @@ export function LandingPage({
     return () => { cancelled = true; };
   }, [currentUser]);
 
+  const producerHandles = useMemo(
+    () => [...new Set(beats.map((beat) => beat.producer.username))],
+    [beats],
+  );
+
+  useEffect(() => {
+    if (!hydrated) return;
+    let cancelled = false;
+    void Promise.all([fetchLikedBeatIds(), fetchProducerEngagements(producerHandles)])
+      .then(([likedBeatIds, producerStatuses]) => {
+        if (cancelled) return;
+        setFavorites(likedBeatIds);
+        setFollowedProducers(producerHandles.filter((handle) => producerStatuses[handle]?.following));
+        setSubscribedProducers(producerHandles.filter((handle) => producerStatuses[handle]?.subscribed));
+        setNotificationProducers(producerHandles.filter((handle) => producerStatuses[handle]?.notificationsEnabled));
+
+        const legacyPreferences = legacyProducerPreferencesRef.current;
+        for (const handle of producerHandles) {
+          const status = producerStatuses[handle];
+          const migration = {
+            ...(legacyPreferences.following.includes(handle) && !status?.following ? { following: true } : {}),
+            ...(legacyPreferences.subscribed.includes(handle) && !status?.subscribed ? { subscribed: true } : {}),
+            ...(legacyPreferences.notificationsEnabled.includes(handle) && !status?.notificationsEnabled ? { notificationsEnabled: true } : {}),
+          };
+          if (Object.keys(migration).length > 0) {
+            void setProducerEngagement(handle, migration).then((updated) => {
+              if (cancelled) return;
+              if (updated.following) setFollowedProducers((current) => [...new Set([...current, handle])]);
+              if (updated.subscribed) setSubscribedProducers((current) => [...new Set([...current, handle])]);
+              if (updated.notificationsEnabled) setNotificationProducers((current) => [...new Set([...current, handle])]);
+            }).catch(() => undefined);
+          }
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [hydrated, producerHandles]);
+
   useEffect(() => {
     if (hydrated)
-      writeLocalValue(
-        "mundo-sonoro:favorites",
-        JSON.stringify(favorites),
-      );
+      writeLikedBeatIds(favorites);
   }, [favorites, hydrated]);
   useEffect(() => {
     if (hydrated)
@@ -491,7 +547,7 @@ export function LandingPage({
   }, [cartItems, hydrated]);
   useEffect(() => {
     if (!hydrated) return;
-    writeLocalValue("mundo-sonoro:discovery", JSON.stringify({
+    writeDiscoveryPreferences({
       followedProducers,
       subscribedProducers,
       notificationProducers,
@@ -499,7 +555,7 @@ export function LandingPage({
       discountAlerts,
       historyIds,
       savedSearches,
-    }));
+    });
   }, [discountAlerts, followedProducers, historyIds, hydrated, kitAlerts, notificationProducers, savedSearches, subscribedProducers]);
   useEffect(
     () => () => {
@@ -629,12 +685,6 @@ export function LandingPage({
     audioRef.current = audio;
     void audio.play().catch(handleError);
   };
-  const toggleFavorite = (beatId: string) =>
-    setFavorites((current) =>
-      current.includes(beatId)
-        ? current.filter((id) => id !== beatId)
-        : [...current, beatId],
-    );
   const addToCart = (beat: PublicCatalogBeat) => {
     const license = beat.licenses[0];
     if (!license) return;
@@ -751,12 +801,26 @@ export function LandingPage({
   };
   const activePlaylist = playlists.find((playlist) => playlist.id === activePlaylistId) ?? playlists[0] ?? null;
   const toggleLike = async (beat: PublicCatalogBeat) => {
+    if (pendingLikeIds.current.has(beat.id)) return;
+    pendingLikeIds.current.add(beat.id);
+    const wasLiked = favorites.includes(beat.id);
+    setFavorites((current) =>
+      wasLiked ? current.filter((id) => id !== beat.id) : [...new Set([...current, beat.id])],
+    );
     try {
       const result = await toggleBeatLike(beat.id);
+      setFavorites((current) =>
+        result.liked ? [...new Set([...current, beat.id])] : current.filter((id) => id !== beat.id),
+      );
       setLikeCounts((current) => ({ ...current, [beat.id]: result.likeCount }));
       void trackBeatEvent(beat.id, "FAVORITE", { liked: result.liked });
     } catch {
-      // The catalog remains usable if engagement is temporarily unavailable.
+      setFavorites((current) =>
+        wasLiked ? [...new Set([...current, beat.id])] : current.filter((id) => id !== beat.id),
+      );
+      toast.error(t("likeError"));
+    } finally {
+      pendingLikeIds.current.delete(beat.id);
     }
   };
   const shareBeat = async (beat: PublicCatalogBeat) => {
@@ -774,15 +838,59 @@ export function LandingPage({
       // El usuario puede cancelar el diálogo nativo.
     }
   };
-  const toggleFollow = (username: string) => {
-    setFollowedProducers((current) => current.includes(username) ? current.filter((item) => item !== username) : [...current, username]);
-    if (isAuthenticated) void toggleProducerFollow(username).catch(() => undefined);
+  const toggleFollow = async (username: string) => {
+    const wasFollowing = followedProducers.includes(username);
+    const nextFollowing = !wasFollowing;
+    setFollowedProducers((current) =>
+      nextFollowing ? [...new Set([...current, username])] : current.filter((item) => item !== username),
+    );
+    try {
+      const result = await setProducerEngagement(username, { following: nextFollowing });
+      setFollowedProducers((current) =>
+        result.following ? [...new Set([...current, username])] : current.filter((item) => item !== username),
+      );
+    } catch {
+      setFollowedProducers((current) =>
+        wasFollowing ? [...new Set([...current, username])] : current.filter((item) => item !== username),
+      );
+      toast.error(t("engagementUpdateError"));
+    }
   };
-  const toggleSubscription = (username: string) => {
-    setSubscribedProducers((current) => current.includes(username) ? current.filter((item) => item !== username) : [...current, username]);
+  const toggleSubscription = async (username: string) => {
+    const wasSubscribed = subscribedProducers.includes(username);
+    const nextSubscribed = !wasSubscribed;
+    setSubscribedProducers((current) =>
+      nextSubscribed ? [...new Set([...current, username])] : current.filter((item) => item !== username),
+    );
+    try {
+      const result = await setProducerEngagement(username, { subscribed: nextSubscribed });
+      setSubscribedProducers((current) =>
+        result.subscribed ? [...new Set([...current, username])] : current.filter((item) => item !== username),
+      );
+    } catch {
+      setSubscribedProducers((current) =>
+        wasSubscribed ? [...new Set([...current, username])] : current.filter((item) => item !== username),
+      );
+      toast.error(t("engagementUpdateError"));
+    }
   };
-  const toggleProducerNotifications = (username: string) => {
-    setNotificationProducers((current) => current.includes(username) ? current.filter((item) => item !== username) : [...current, username]);
+  const toggleProducerNotifications = async (username: string) => {
+    const wereEnabled = notificationProducers.includes(username);
+    const nextEnabled = !wereEnabled;
+    setNotificationProducers((current) =>
+      nextEnabled ? [...new Set([...current, username])] : current.filter((item) => item !== username),
+    );
+    try {
+      const result = await setProducerEngagement(username, { notificationsEnabled: nextEnabled });
+      setNotificationProducers((current) =>
+        result.notificationsEnabled ? [...new Set([...current, username])] : current.filter((item) => item !== username),
+      );
+    } catch {
+      setNotificationProducers((current) =>
+        wereEnabled ? [...new Set([...current, username])] : current.filter((item) => item !== username),
+      );
+      toast.error(t("engagementUpdateError"));
+    }
   };
   const saveDiscoverySearch = () => {
     const query = searchTerm.trim();
@@ -1219,10 +1327,7 @@ export function LandingPage({
                 active={activeBeat === beat.id}
                 liked={favorites.includes(beat.id)}
                 onPlay={() => togglePlay(beat)}
-                onLike={() => {
-                  toggleFavorite(beat.id);
-                  void toggleLike(beat);
-                }}
+                onLike={() => void toggleLike(beat)}
                 onShare={() => void shareBeat(beat)}
                 onAddToCart={() => addToCart(beat)}
                 onAddToPlaylist={() => openPlaylistPicker(beat)}

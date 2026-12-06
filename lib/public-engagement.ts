@@ -1,4 +1,13 @@
 const visitorStorageKey = "mundo-sonoro:visitor-id";
+const visitorCookieName = "mundo_sonoro_visitor_id";
+
+export type ProducerEngagement = {
+  producerId: string;
+  following: boolean;
+  favorited: boolean;
+  subscribed: boolean;
+  notificationsEnabled: boolean;
+};
 
 function apiUrl(): string {
   return (
@@ -9,11 +18,30 @@ function apiUrl(): string {
 }
 
 export function getVisitorId(): string {
-  const current = window.localStorage.getItem(visitorStorageKey);
-  if (current) return current;
-  const created = crypto.randomUUID();
-  window.localStorage.setItem(visitorStorageKey, created);
-  return created;
+  const cookieValue = document.cookie
+    .split("; ")
+    .find((cookie) => cookie.startsWith(`${visitorCookieName}=`))
+    ?.slice(visitorCookieName.length + 1);
+  const stored = window.localStorage.getItem(visitorStorageKey);
+  const visitorId = (cookieValue && decodeURIComponent(cookieValue)) || stored || crypto.randomUUID();
+  window.localStorage.setItem(visitorStorageKey, visitorId);
+
+  const configuredDomain = process.env.NEXT_PUBLIC_STORE_DOMAIN
+    ?.replace(/^https?:\/\//, "")
+    .split("/")[0]
+    .replace(/^\./, "");
+  const sharedDomains = [configuredDomain, "mundosonoro.com", "trucoargentino.app"].filter(
+    (domain): domain is string => Boolean(domain),
+  );
+  const cookieDomain = sharedDomains.find(
+    (domain) =>
+      window.location.hostname === domain ||
+      window.location.hostname.endsWith(`.${domain}`),
+  );
+  const domain = cookieDomain ? `; Domain=.${cookieDomain}` : "";
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${visitorCookieName}=${encodeURIComponent(visitorId)}; Path=/; Max-Age=31536000; SameSite=Lax${domain}${secure}`;
+  return visitorId;
 }
 
 export type BeatComment = {
@@ -126,6 +154,64 @@ export async function toggleProducerFollow(handle: string) {
     followersCount: number;
     displayName: string;
   };
+}
+
+export async function fetchLikedBeatIds() {
+  const query = new URLSearchParams({ visitorId: getVisitorId() });
+  const response = await fetch(`${apiUrl()}/public/catalog/liked-beats?${query}`, {
+    credentials: "include",
+  });
+  if (!response.ok) throw new Error("LIKED_BEATS_LOAD_FAILED");
+  return (await response.json()) as string[];
+}
+
+export async function fetchProducerEngagement(handle: string) {
+  const query = new URLSearchParams({ visitorId: getVisitorId() });
+  const response = await fetch(
+    `${apiUrl()}/public/producers/${encodeURIComponent(handle)}/engagement?${query}`,
+    { credentials: "include" },
+  );
+  if (!response.ok) throw new Error("PRODUCER_ENGAGEMENT_LOAD_FAILED");
+  const data = (await response.json()) as Record<string, ProducerEngagement>;
+  return data[handle] ?? Object.values(data)[0] ?? null;
+}
+
+export async function fetchProducerEngagements(handles: string[]) {
+  if (handles.length === 0) return {} as Record<string, ProducerEngagement>;
+  const visitorId = getVisitorId();
+  const responses: Record<string, ProducerEngagement>[] = [];
+  for (let index = 0; index < handles.length; index += 20) {
+    const batch = handles.slice(index, index + 20);
+    const query = new URLSearchParams({ handles: batch.join(","), visitorId });
+    const response = await fetch(`${apiUrl()}/public/producers/engagement?${query}`, {
+      credentials: "include",
+    });
+    if (!response.ok) throw new Error("PRODUCER_ENGAGEMENT_LOAD_FAILED");
+    responses.push((await response.json()) as Record<string, ProducerEngagement>);
+  }
+  return Object.assign({}, ...responses) as Record<string, ProducerEngagement>;
+}
+
+export async function setProducerEngagement(
+  handle: string,
+  changes: {
+    following?: boolean;
+    subscribed?: boolean;
+    notificationsEnabled?: boolean;
+  },
+) {
+  const response = await fetch(
+    `${apiUrl()}/public/producers/${encodeURIComponent(handle)}/engagement`,
+    {
+      method: "PATCH",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId: getVisitorId(), ...changes }),
+    },
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.message ?? "PRODUCER_ENGAGEMENT_UPDATE_FAILED");
+  return data as ProducerEngagement;
 }
 
 export async function trackBeatEvent(
