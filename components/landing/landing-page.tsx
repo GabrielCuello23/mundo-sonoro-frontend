@@ -40,7 +40,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { toggleBeatLike, trackBeatEvent } from "@/lib/public-engagement";
+import { getCurrentCommentUser, toggleBeatLike, trackBeatEvent } from "@/lib/public-engagement";
 import {
   addBeatToPlaylist,
   createPlaylist,
@@ -456,13 +456,24 @@ export function LandingPage({
     }
     setHydrated(true);
     let cancelled = false;
-    if (initialUser) {
-      void getMyPlaylists()
-        .then((items) => { if (!cancelled) setPlaylists(items); })
-        .catch(() => { if (!cancelled) setPlaylistNotice("playlistLoadError"); });
+    if (!initialUser) {
+      void getCurrentCommentUser()
+        .then((user) => {
+          if (!cancelled && user) setCurrentUser({ displayName: user.displayName });
+        })
+        .catch(() => {});
     }
     return () => { cancelled = true; };
   }, [initialUser]);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    let cancelled = false;
+    void getMyPlaylists()
+      .then((items) => { if (!cancelled) setPlaylists(items); })
+      .catch(() => { if (!cancelled) setPlaylistNotice("playlistLoadError"); });
+    return () => { cancelled = true; };
+  }, [currentUser]);
 
   useEffect(() => {
     if (hydrated)
