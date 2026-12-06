@@ -378,14 +378,14 @@ function BeatCard({
 }
 
 export function LandingPage({
-  initiallyAuthenticated,
+  initialUser,
   beats,
   kits,
   services,
   kitCount,
   unavailable,
 }: {
-  initiallyAuthenticated: boolean;
+  initialUser: { displayName: string } | null;
   beats: PublicCatalogBeat[];
   kits: PublicKit[];
   services: PublicService[];
@@ -393,6 +393,7 @@ export function LandingPage({
   unavailable: { beats: boolean; kits: boolean; services: boolean };
 }) {
   const { t, language } = useLanguage();
+  const [currentUser, setCurrentUser] = useState(initialUser);
   const [beatLimit, setBeatLimit] = useState(MAX_LANDING_BEATS);
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -408,7 +409,7 @@ export function LandingPage({
   const [playlistNotice, setPlaylistNotice] = useState<string | null>(null);
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
   const authChecked = true;
-  const isAuthenticated = initiallyAuthenticated;
+  const isAuthenticated = currentUser !== null;
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [genre, setGenre] = useState("Todos");
@@ -455,13 +456,13 @@ export function LandingPage({
     }
     setHydrated(true);
     let cancelled = false;
-    if (initiallyAuthenticated) {
+    if (initialUser) {
       void getMyPlaylists()
         .then((items) => { if (!cancelled) setPlaylists(items); })
         .catch(() => { if (!cancelled) setPlaylistNotice("playlistLoadError"); });
     }
     return () => { cancelled = true; };
-  }, [initiallyAuthenticated]);
+  }, [initialUser]);
 
   useEffect(() => {
     if (hydrated)
@@ -783,6 +784,23 @@ export function LandingPage({
     setGenre(savedSearch.genre);
     setDiscoveryTab("forYou");
   };
+  const signOut = async () => {
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
+      const response = await fetch(`${apiUrl}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("logout");
+      setCurrentUser(null);
+      setPlaylists([]);
+      setActivePlaylistId(null);
+      setPlaylistPickerBeat(null);
+      setMenuOpen(false);
+    } catch {
+      toast.error(t("logoutError"));
+    }
+  };
   const heroBeat = beats.find((beat) => beat.audio?.audioUrl);
   const favoriteBeats = beats.filter((beat) => favorites.includes(beat.id));
 
@@ -870,12 +888,21 @@ export function LandingPage({
             </button>
             <div className="hidden items-center gap-3 min-[1800px]:flex">
               {authChecked && isAuthenticated ? (
-                <a
-                  href={getBackofficeUrl()}
-                  className="rounded-full bg-[#d8fa6d] px-5 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white"
-                >
-                  {t("goToBackoffice")} <ArrowRight className="ml-2 inline" size={16} />
-                </a>
+                <>
+                  <a
+                    href={getBackofficeUrl()}
+                    className="rounded-full bg-[#d8fa6d] px-5 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white"
+                  >
+                    {t("goToBackoffice")} <ArrowRight className="ml-2 inline" size={16} />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void signOut()}
+                    className="px-4 py-2 text-sm font-medium text-white/70 transition hover:text-white"
+                  >
+                    {t("logout")}
+                  </button>
+                </>
               ) : (
                 <>
                   {authChecked && <Link href="/login" className="px-4 py-2 text-sm font-medium text-white/70 transition hover:text-white">{t("signIn")}</Link>}
@@ -929,28 +956,38 @@ export function LandingPage({
               <a href="#pricing" onClick={() => setMenuOpen(false)}>
                 {t("navPlans")}
               </a>
-              {authChecked && !isAuthenticated && (
-                <div className="flex flex-col gap-4 border-t border-white/10 pt-4">
-                  <Link href="/login" onClick={() => setMenuOpen(false)}>{t("signIn")}</Link>
-                  <Link href="/register" onClick={() => setMenuOpen(false)}>{t("navRegister")}</Link>
-                </div>
-              )}
-              {authChecked && isAuthenticated ? (
-                <a
-                  href={getBackofficeUrl()}
-                  className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {t("goToBackoffice")} <ArrowRight className="ml-2 inline" size={15} />
-                </a>
-              ) : (
-                <Link
-                  href="/register?type=producer"
-                  className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {t("navStore")} <ArrowRight className="ml-2 inline" size={15} />
-                </Link>
+              {authChecked && (
+                isAuthenticated ? (
+                  <div className="flex flex-col gap-4 border-t border-white/10 pt-4">
+                    <p className="font-semibold text-white">{currentUser.displayName}</p>
+                    <a
+                      href={getBackofficeUrl()}
+                      className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {t("goToBackoffice")} <ArrowRight className="ml-2 inline" size={15} />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void signOut()}
+                      className="text-left"
+                    >
+                      {t("logout")}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-4 border-t border-white/10 pt-4">
+                    <Link href="/login" onClick={() => setMenuOpen(false)}>{t("signIn")}</Link>
+                    <Link href="/register" onClick={() => setMenuOpen(false)}>{t("navRegister")}</Link>
+                    <Link
+                      href="/register?type=producer"
+                      className="rounded-full bg-[#d8fa6d] px-4 py-3 font-bold text-[#0b0d0b]"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {t("navStore")} <ArrowRight className="ml-2 inline" size={15} />
+                    </Link>
+                  </div>
+                )
               )}
             </div>
           </div>

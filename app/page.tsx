@@ -30,17 +30,20 @@ async function getPublicList<T>(path: string): Promise<T[] | null> {
   }
 }
 
-async function getInitialAuthentication(apiUrl: string, cookieHeader: string): Promise<boolean> {
-  if (!cookieHeader) return false;
+async function getInitialUser(apiUrl: string, cookieHeader: string): Promise<{ displayName: string } | null> {
+  if (!cookieHeader) return null;
   try {
     const response = await fetch(`${apiUrl}/auth/me`, {
       headers: { cookie: cookieHeader },
       cache: "no-store",
       signal: AbortSignal.timeout(4000),
     });
-    return response.ok;
+    if (!response.ok) return null;
+    const payload = await response.json();
+    const displayName = payload?.user?.displayName;
+    return typeof displayName === "string" ? { displayName } : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -50,11 +53,11 @@ export default async function Home() {
   const cookieStore = await cookies();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const cookieHeader = cookieStore.getAll().map(({ name, value }) => `${name}=${value}`).join("; ");
-  const [beats, kits, services, initiallyAuthenticated] = await Promise.all([
+  const [beats, kits, services, initialUser] = await Promise.all([
     getPublicList<LandingPageProps["beats"][number]>("/public/catalog?page=1&pageSize=60&sort=popular"),
     getPublicList<LandingPageProps["kits"][number]>("/public/digital-products?type=SOUND_KIT"),
     getPublicList<LandingPageProps["services"][number]>("/public/services"),
-    getInitialAuthentication(apiUrl, cookieHeader),
+    getInitialUser(apiUrl, cookieHeader),
   ]);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   return (
@@ -72,7 +75,7 @@ export default async function Home() {
         }}
       />
       <LandingPage
-        initiallyAuthenticated={initiallyAuthenticated}
+        initialUser={initialUser}
         beats={(beats ?? []).map(({ id, title, genre, mood, bpm, tags, createdAt, producer, audio, cover, licenses, likeCount, scheduledAt, freeDownloadEnabled, freeDownloadMode }) => ({
           id, title, genre, mood, bpm, tags, createdAt, producer, likeCount, scheduledAt, freeDownloadEnabled, freeDownloadMode,
           audio: { audioUrl: audio.audioUrl },

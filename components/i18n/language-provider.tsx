@@ -464,7 +464,7 @@ Object.assign(translations.es, {
   registeredAs: "Tu cuenta quedó registrada como {role}.",
   producer: "productor",
   buyer: "usuario comprador",
-  goToBackoffice: "Ir a mi backoffice",
+  goToBackoffice: "Ir al backoffice",
   guestPurchaseHint:
     "También podés comprar como invitado sin crear una cuenta.",
   joinListening: "Sumate a la escucha",
@@ -1452,6 +1452,8 @@ Object.assign(translations.fr, {
 Object.assign(translations.es, {
   returnToWorld: "Volvé a tu mundo",
   signIn: "Iniciar sesión",
+  logout: "Cerrar sesión",
+  logoutError: "No pudimos cerrar la sesión. Intentá de nuevo.",
   alreadyHaveAccount: "¿Ya tenés una cuenta?",
   accessYourMusic: "Accedé a tus playlists, recomendaciones y compras.",
   signingIn: "Ingresando…",
@@ -1470,6 +1472,8 @@ Object.assign(translations.es, {
 Object.assign(translations.en, {
   returnToWorld: "Return to your world",
   signIn: "Sign in",
+  logout: "Sign out",
+  logoutError: "We could not sign you out. Try again.",
   alreadyHaveAccount: "Already have an account?",
   accessYourMusic: "Access your playlists, recommendations, and purchases.",
   signingIn: "Signing in…",
@@ -1488,6 +1492,8 @@ Object.assign(translations.en, {
 Object.assign(translations.pt, {
   returnToWorld: "Volte ao seu mundo",
   signIn: "Entrar",
+  logout: "Sair",
+  logoutError: "Não foi possível sair da sua conta. Tente novamente.",
   alreadyHaveAccount: "Já tem uma conta?",
   accessYourMusic: "Acesse suas playlists, recomendações e compras.",
   signingIn: "Entrando…",
@@ -1506,6 +1512,8 @@ Object.assign(translations.pt, {
 Object.assign(translations.it, {
   returnToWorld: "Torna al tuo mondo",
   signIn: "Accedi",
+  logout: "Esci",
+  logoutError: "Non è stato possibile uscire. Riprova.",
   alreadyHaveAccount: "Hai già un account?",
   accessYourMusic: "Accedi alle tue playlist, ai consigli e agli acquisti.",
   signingIn: "Accesso…",
@@ -1524,6 +1532,8 @@ Object.assign(translations.it, {
 Object.assign(translations.de, {
   returnToWorld: "Kehre in deine Welt zurück",
   signIn: "Anmelden",
+  logout: "Abmelden",
+  logoutError: "Du konntest nicht abgemeldet werden. Bitte versuche es erneut.",
   alreadyHaveAccount: "Hast du bereits ein Konto?",
   accessYourMusic: "Greife auf deine Playlists, Empfehlungen und Käufe zu.",
   signingIn: "Anmeldung…",
@@ -1542,6 +1552,8 @@ Object.assign(translations.de, {
 Object.assign(translations.fr, {
   returnToWorld: "Retournez dans votre monde",
   signIn: "Se connecter",
+  logout: "Se déconnecter",
+  logoutError: "Impossible de vous déconnecter. Réessayez.",
   alreadyHaveAccount: "Vous avez déjà un compte ?",
   accessYourMusic: "Accédez à vos playlists, recommandations et achats.",
   signingIn: "Connexion…",
