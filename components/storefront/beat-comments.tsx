@@ -1,22 +1,114 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Loader2, MessageCircle, Send } from "lucide-react";
+import { Heart, Loader2, MessageCircle, Send } from "lucide-react";
 import { useLanguage } from "@/components/i18n/language-provider";
 import {
   createBeatComment,
   getBeatComments,
   getCurrentCommentUser,
+  toggleBeatCommentLike,
   type AuthenticatedCommentUser,
   type BeatComment,
 } from "@/lib/public-engagement";
 
 function formatCommentDate(value: string, language: string) {
   const locale = language === "es" ? "es-AR" : language;
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
+    new Date(value),
+  );
+}
+
+type CommentCardProps = {
+  comment: BeatComment;
+  language: string;
+  replyTarget: string | null;
+  replyContent: string;
+  replying: boolean;
+  liking: boolean;
+  onReply: (comment: BeatComment) => void;
+  onReplyContent: (value: string) => void;
+  onReplySubmit: (event: FormEvent<HTMLFormElement>, parentId: string) => void;
+  onLike: (comment: BeatComment) => void;
+  displayAuthor: (comment: BeatComment) => string;
+};
+
+function CommentCard(props: CommentCardProps) {
+  const { t } = useLanguage();
+  const { comment } = props;
+  return (
+    <article className="rounded-xl bg-white/[0.04] p-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-white/80">{props.displayAuthor(comment)}</p>
+        <time className="shrink-0 text-[10px] text-white/35">
+          {formatCommentDate(comment.createdAt, props.language)}
+        </time>
+      </div>
+      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/60">{comment.content}</p>
+      <div className="mt-3 flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => props.onLike(comment)}
+          disabled={props.liking}
+          aria-label={t(comment.likedByViewer ? "unlikeComment" : "likeComment")}
+          aria-pressed={comment.likedByViewer}
+          className={`inline-flex items-center gap-1.5 text-xs transition hover:text-[#ff8eaa] disabled:opacity-50 ${comment.likedByViewer ? "text-[#ff8eaa]" : "text-white/45"}`}
+        >
+          <Heart size={14} fill={comment.likedByViewer ? "currentColor" : "none"} />
+          <span>{comment.likeCount}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => props.onReply(comment)}
+          className="text-xs font-semibold text-white/45 transition hover:text-[#d8fa6d]"
+        >
+          {t("reply")}
+        </button>
+      </div>
+
+      {props.replyTarget === comment.id && (
+        <form
+          onSubmit={(event) => props.onReplySubmit(event, comment.id)}
+          className="mt-3 flex gap-2"
+        >
+          <textarea
+            required
+            maxLength={2000}
+            autoFocus
+            value={props.replyContent}
+            onChange={(event) => props.onReplyContent(event.target.value)}
+            placeholder={t("replyPlaceholder")}
+            aria-label={t("replyTo")}
+            className="min-h-12 flex-1 resize-y rounded-xl border border-white/10 bg-black/15 px-3 py-2 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
+          />
+          <button
+            type="submit"
+            disabled={props.replying || !props.replyContent.trim()}
+            aria-label={t("publishReply")}
+            className="self-end rounded-full bg-[#d8fa6d] p-3 text-[#0b0d0b] disabled:opacity-50"
+          >
+            {props.replying ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+          </button>
+        </form>
+      )}
+
+      {comment.replies.length > 0 && (
+        <div className="mt-4 space-y-3 border-l border-white/10 pl-3 sm:pl-4">
+          {comment.replies.map((reply) => (
+            <CommentCard key={reply.id} {...props} comment={reply} />
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function updateComment(items: BeatComment[], id: string, update: (comment: BeatComment) => BeatComment): BeatComment[] {
+  return items.map((comment) =>
+    comment.id === id
+      ? update(comment)
+      : { ...comment, replies: updateComment(comment.replies, id, update) },
+  );
 }
 
 export function BeatComments({ beatId }: { beatId: string }) {
@@ -30,7 +122,11 @@ export function BeatComments({ beatId }: { beatId: string }) {
   const [anonymous, setAnonymous] = useState(true);
   const [content, setContent] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [replyTarget, setReplyTarget] = useState<string | null>(null);
+  const [replyContent, setReplyContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [replying, setReplying] = useState(false);
+  const [likingId, setLikingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,38 +144,13 @@ export function BeatComments({ beatId }: { beatId: string }) {
         setLoaded(true);
       })
       .catch((loadError) => {
-        if (active) {
-          setError(loadError instanceof Error ? loadError.message : "COMMENTS_LOAD_FAILED");
-        }
+        if (active) setError(loadError instanceof Error ? loadError.message : "COMMENTS_LOAD_FAILED");
       })
       .finally(() => {
         if (active) setLoading(false);
       });
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [beatId, loaded, open]);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitting(true);
-    setError(null);
-    try {
-      const comment = await createBeatComment(beatId, {
-        content: content.trim(),
-        anonymous,
-        ...(anonymous && displayName.trim() ? { displayName: displayName.trim() } : {}),
-      });
-      setComments((current) => [comment, ...current]);
-      setTotal((current) => current + 1);
-      setContent("");
-      setDisplayName("");
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "COMMENTS_SUBMIT_FAILED");
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   function displayAuthor(comment: BeatComment) {
     if (comment.isAnonymous) return comment.authorName || t("anonymousUser");
@@ -87,9 +158,62 @@ export function BeatComments({ beatId }: { beatId: string }) {
   }
 
   function errorMessage(value: string) {
-    return value === "COMMENTS_LOAD_FAILED" || value === "COMMENTS_SUBMIT_FAILED"
-      ? t(value === "COMMENTS_LOAD_FAILED" ? "commentsLoadError" : "commentsSubmitError")
-      : value;
+    const keys: Record<string, string> = {
+      COMMENTS_LOAD_FAILED: "commentsLoadError",
+      COMMENTS_SUBMIT_FAILED: "commentsSubmitError",
+      COMMENT_LIKE_FAILED: "commentLikeError",
+    };
+    return keys[value] ? t(keys[value]) : value;
+  }
+
+  async function submitComment(event: FormEvent<HTMLFormElement>, parentId?: string) {
+    event.preventDefault();
+    if (parentId) setReplying(true);
+    else setSubmitting(true);
+    setError(null);
+    try {
+      const comment = await createBeatComment(beatId, {
+        content: (parentId ? replyContent : content).trim(),
+        anonymous,
+        ...(anonymous && displayName.trim() ? { displayName: displayName.trim() } : {}),
+        ...(parentId ? { parentId } : {}),
+      });
+      if (parentId) {
+        setComments((current) => updateComment(current, parentId, (parent) => ({
+          ...parent,
+          replies: [...parent.replies, comment],
+        })));
+        setReplyTarget(null);
+        setReplyContent("");
+      } else {
+        setComments((current) => [comment, ...current]);
+        setContent("");
+        setDisplayName("");
+      }
+      setTotal((current) => current + 1);
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "COMMENTS_SUBMIT_FAILED");
+    } finally {
+      setSubmitting(false);
+      setReplying(false);
+    }
+  }
+
+  async function likeComment(comment: BeatComment) {
+    setLikingId(comment.id);
+    setError(null);
+    try {
+      const result = await toggleBeatCommentLike(beatId, comment.id);
+      setComments((current) => updateComment(current, comment.id, (item) => ({
+        ...item,
+        likedByViewer: result.liked,
+        likeCount: result.likeCount,
+      })));
+    } catch (likeError) {
+      setError(likeError instanceof Error ? likeError.message : "COMMENT_LIKE_FAILED");
+    } finally {
+      setLikingId(null);
+    }
   }
 
   return (
@@ -101,113 +225,57 @@ export function BeatComments({ beatId }: { beatId: string }) {
         aria-expanded={open}
       >
         <span className="flex items-center gap-2">
-          <MessageCircle size={15} />
-          {t("comments")}
-          {loaded && <span className="text-white/30">({total})</span>}
+          <MessageCircle size={15} />{t("comments")}{loaded && <span className="text-white/30">({total})</span>}
         </span>
         <span className="text-[#d8fa6d]">{open ? t("hide") : t("viewComments")}</span>
       </button>
-
       {open && (
         <div className="mt-4 space-y-4">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-6 text-sm text-white/45">
-              <Loader2 size={16} className="animate-spin" />
-              {t("loadingComments")}
+              <Loader2 size={16} className="animate-spin" />{t("loadingComments")}
             </div>
-          ) : error ? (
-            <p className="rounded-xl border border-[#ff846c]/30 bg-[#ff846c]/10 p-3 text-sm text-[#ffb2a3]">
-              {errorMessage(error)}
-            </p>
+          ) : error && !comments.length ? (
+            <p className="rounded-xl border border-[#ff846c]/30 bg-[#ff846c]/10 p-3 text-sm text-[#ffb2a3]">{errorMessage(error)}</p>
           ) : (
             <>
+              {error && <p role="alert" className="text-sm text-[#ffb2a3]">{errorMessage(error)}</p>}
               <div className="space-y-3">
                 {comments.length === 0 ? (
-                  <p className="rounded-xl bg-white/[0.04] p-4 text-sm text-white/45">
-                    {t("noCommentsYet")}
-                  </p>
-                ) : (
-                  comments.map((comment) => (
-                    <article key={comment.id} className="rounded-xl bg-white/[0.04] p-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="text-sm font-semibold text-white/80">{displayAuthor(comment)}</p>
-                        <time className="shrink-0 text-[10px] text-white/35">
-                          {formatCommentDate(comment.createdAt, language)}
-                        </time>
-                      </div>
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/60">
-                        {comment.content}
-                      </p>
-                    </article>
-                  ))
-                )}
-              </div>
-
-              <form onSubmit={submit} className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                <label className="block">
-                  <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-white/45">
-                    {t("writeComment")}
-                  </span>
-                  <textarea
-                    required
-                    maxLength={2000}
-                    value={content}
-                    onChange={(event) => setContent(event.target.value)}
-                    placeholder={t("commentPlaceholder")}
-                    className="min-h-24 w-full resize-y rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
+                  <p className="rounded-xl bg-white/[0.04] p-4 text-sm text-white/45">{t("noCommentsYet")}</p>
+                ) : comments.map((comment) => (
+                  <CommentCard
+                    key={comment.id}
+                    comment={comment}
+                    language={language}
+                    replyTarget={replyTarget}
+                    replyContent={replyContent}
+                    replying={replying}
+                    liking={likingId === comment.id}
+                    onReply={(target) => { setReplyTarget(target.id); setReplyContent(""); }}
+                    onReplyContent={setReplyContent}
+                    onReplySubmit={submitComment}
+                    onLike={likeComment}
+                    displayAuthor={displayAuthor}
                   />
+                ))}
+              </div>
+              <form onSubmit={(event) => submitComment(event)} className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <label className="block">
+                  <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-white/45">{t("writeComment")}</span>
+                  <textarea required maxLength={2000} value={content} onChange={(event) => setContent(event.target.value)} placeholder={t("commentPlaceholder")} className="min-h-24 w-full resize-y rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" />
                 </label>
-
                 {account ? (
                   <fieldset>
                     <legend className="mb-2 text-xs font-semibold text-white/45">{t("commentPublishAs")}</legend>
                     <div className="flex flex-wrap gap-2">
-                      <label className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-white/65">
-                        <input
-                          type="radio"
-                          name={`comment-identity-${beatId}`}
-                          checked={!anonymous}
-                          onChange={() => setAnonymous(false)}
-                        />
-                        {account.displayName}
-                      </label>
-                      <label className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-white/65">
-                        <input
-                          type="radio"
-                          name={`comment-identity-${beatId}`}
-                          checked={anonymous}
-                          onChange={() => setAnonymous(true)}
-                        />
-                        {t("anonymousUser")}
-                      </label>
+                      <label className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-white/65"><input type="radio" name={`comment-identity-${beatId}`} checked={!anonymous} onChange={() => setAnonymous(false)} />{account.displayName}</label>
+                      <label className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-white/65"><input type="radio" name={`comment-identity-${beatId}`} checked={anonymous} onChange={() => setAnonymous(true)} />{t("anonymousUser")}</label>
                     </div>
                   </fieldset>
-                ) : (
-                  <p className="text-xs leading-5 text-white/45">{t("commentGuestHint")}</p>
-                )}
-
-                {anonymous && (
-                  <label className="block">
-                    <span className="mb-2 block text-xs font-semibold text-white/45">{t("commentAliasLabel")}</span>
-                    <input
-                      maxLength={80}
-                      value={displayName}
-                      onChange={(event) => setDisplayName(event.target.value)}
-                      placeholder={t("commentAliasPlaceholder")}
-                      className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
-                    />
-                  </label>
-                )}
-
-                {error && <p className="text-sm text-[#ffb2a3]">{errorMessage(error)}</p>}
-                <button
-                  type="submit"
-                  disabled={submitting || !content.trim()}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Send size={15} />
-                  {submitting ? t("sendingComment") : t("publishComment")}
-                </button>
+                ) : <p className="text-xs leading-5 text-white/45">{t("commentGuestHint")}</p>}
+                {anonymous && <label className="block"><span className="mb-2 block text-xs font-semibold text-white/45">{t("commentAliasLabel")}</span><input maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder={t("commentAliasPlaceholder")} className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" /></label>}
+                <button type="submit" disabled={submitting || !content.trim()} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"><Send size={15} />{submitting ? t("sendingComment") : t("publishComment")}</button>
               </form>
             </>
           )}

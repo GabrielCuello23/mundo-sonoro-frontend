@@ -136,7 +136,7 @@ export function RegisterPage() {
 
   return (
     <main className="min-h-screen bg-[#0b0d0b] px-6 py-10 text-[#f4f3ec] sm:py-16">
-      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
         <div className="hidden lg:block">
           <Link
             href="/"

@@ -15,6 +15,8 @@ import {
   BriefcaseBusiness,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   CircleDollarSign,
   Disc3,
@@ -155,6 +157,42 @@ const testimonialCards = [
   { quoteKey: "testimonialQuote7", profileKey: "testimonialProfile7", roleKey: "testimonialBuyerRole", tone: "coral" },
   { quoteKey: "testimonialQuote8", profileKey: "testimonialProfile8", roleKey: "testimonialBuyerRole", tone: "violet" },
 ] as const;
+
+function TestimonialCard({
+  testimonial,
+}: {
+  testimonial: (typeof testimonialCards)[number];
+}) {
+  const { t } = useLanguage();
+  const toneClass = {
+    lime: "bg-[#d8fa6d] text-[#0b0d0b]",
+    coral: "bg-[#ff846c] text-[#0b0d0b]",
+    teal: "bg-[#9eece0] text-[#0b0d0b]",
+    violet: "bg-[#aca3ff] text-[#0b0d0b]",
+  }[testimonial.tone];
+
+  return (
+    <article className="flex min-h-[194px] flex-col rounded-2xl border border-black/10 bg-white p-5 shadow-[0_14px_40px_rgba(11,13,11,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(11,13,11,0.12)]">
+      <div className="flex items-center justify-between gap-3">
+        <span className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ${toneClass}`}>
+          {t(testimonial.profileKey).slice(-2)}
+        </span>
+        <div role="img" className="flex gap-0.5 text-[#d69b26]" aria-label={t("testimonialRating")}>
+          {Array.from({ length: 5 }, (_, index) => (
+            <Star key={index} size={13} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />
+          ))}
+        </div>
+      </div>
+      <blockquote className="mt-5 text-base font-semibold leading-6 tracking-[-0.02em] text-black/80">
+        “{t(testimonial.quoteKey)}”
+      </blockquote>
+      <footer className="mt-auto pt-4">
+        <p className="text-xs font-bold text-black/70">{t(testimonial.profileKey)}</p>
+        <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-black/65">{t(testimonial.roleKey)}</p>
+      </footer>
+    </article>
+  );
+}
 
 function Waveform({
   color = "bg-[#d8fa6d]",
@@ -356,6 +394,7 @@ export function LandingPage({
 }) {
   const { t, language } = useLanguage();
   const [beatLimit, setBeatLimit] = useState(MAX_LANDING_BEATS);
+  const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeBeat, setActiveBeat] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -1380,39 +1419,31 @@ export function LandingPage({
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {testimonialCards.map((testimonial) => {
-              const toneClass = {
-                lime: "bg-[#d8fa6d] text-[#0b0d0b]",
-                coral: "bg-[#ff846c] text-[#0b0d0b]",
-                teal: "bg-[#9eece0] text-[#0b0d0b]",
-                violet: "bg-[#aca3ff] text-[#0b0d0b]",
-              }[testimonial.tone];
-              return (
-                <article
-                  key={testimonial.quoteKey}
-                  className="flex min-h-[194px] flex-col rounded-2xl border border-black/10 bg-white p-5 shadow-[0_14px_40px_rgba(11,13,11,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(11,13,11,0.12)]"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ${toneClass}`}>
-                      {t(testimonial.profileKey).slice(-2)}
-                    </span>
-                    <div role="img" className="flex gap-0.5 text-[#d69b26]" aria-label={t("testimonialRating")}>
-                      {Array.from({ length: 5 }, (_, index) => (
-                        <Star key={index} size={13} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />
-                      ))}
-                    </div>
-                  </div>
-                  <blockquote className="mt-5 text-base font-semibold leading-6 tracking-[-0.02em] text-black/80">
-                    “{t(testimonial.quoteKey)}”
-                  </blockquote>
-                  <footer className="mt-auto pt-4">
-                    <p className="text-xs font-bold text-black/70">{t(testimonial.profileKey)}</p>
-                    <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-black/65">{t(testimonial.roleKey)}</p>
-                  </footer>
-                </article>
-              );
-            })}
+          <div className="mt-12 hidden grid-cols-1 gap-4 lg:grid lg:grid-cols-4">
+            {testimonialCards.map((testimonial) => (
+              <TestimonialCard key={testimonial.quoteKey} testimonial={testimonial} />
+            ))}
+          </div>
+          <div className="mt-12 flex items-center gap-3 lg:hidden">
+            <button
+              type="button"
+              aria-label={t("previousTestimonial")}
+              onClick={() => setActiveTestimonialIndex((index) => (index - 1 + testimonialCards.length) % testimonialCards.length)}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white text-black transition hover:bg-black hover:text-white"
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <div className="min-w-0 flex-1">
+              <TestimonialCard testimonial={testimonialCards[activeTestimonialIndex]} />
+            </div>
+            <button
+              type="button"
+              aria-label={t("nextTestimonial")}
+              onClick={() => setActiveTestimonialIndex((index) => (index + 1) % testimonialCards.length)}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white text-black transition hover:bg-black hover:text-white"
+            >
+              <ChevronRight size={20} />
+            </button>
           </div>
 
           <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-black/65">

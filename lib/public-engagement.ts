@@ -23,6 +23,10 @@ export type BeatComment = {
   content: string;
   isAnonymous: boolean;
   createdAt: string;
+  parentId?: string | null;
+  likeCount: number;
+  likedByViewer: boolean;
+  replies: BeatComment[];
 };
 
 export type BeatCommentsResponse = {
@@ -36,7 +40,8 @@ export type AuthenticatedCommentUser = {
 };
 
 export async function getBeatComments(beatId: string) {
-  const response = await fetch(`${apiUrl()}/public/catalog/beats/${beatId}/comments`, {
+  const query = new URLSearchParams({ visitorId: getVisitorId() });
+  const response = await fetch(`${apiUrl()}/public/catalog/beats/${beatId}/comments?${query}`, {
     credentials: "include",
   });
   const data = await response.json().catch(() => ({}));
@@ -53,7 +58,7 @@ export async function getCurrentCommentUser() {
 
 export async function createBeatComment(
   beatId: string,
-  input: { content: string; anonymous: boolean; displayName?: string },
+  input: { content: string; anonymous: boolean; displayName?: string; parentId?: string },
 ) {
   const response = await fetch(`${apiUrl()}/public/catalog/beats/${beatId}/comments`, {
     method: "POST",
@@ -64,6 +69,21 @@ export async function createBeatComment(
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data?.message ?? "COMMENTS_SUBMIT_FAILED");
   return data as BeatComment;
+}
+
+export async function toggleBeatCommentLike(beatId: string, commentId: string) {
+  const response = await fetch(
+    `${apiUrl()}/public/catalog/beats/${beatId}/comments/${commentId}/like`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId: getVisitorId() }),
+    },
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.message ?? "COMMENT_LIKE_FAILED");
+  return data as { commentId: string; liked: boolean; likeCount: number };
 }
 
 export async function toggleBeatLike(beatId: string) {

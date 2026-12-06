@@ -1830,12 +1830,21 @@ Object.assign(translations.fr, {
   commentsSubmitError: "Impossible de publier le commentaire.",
 });
 
+Object.assign(translations.es, { reply: "Responder", replyTo: "Responder al comentario", replyPlaceholder: "Escribí una respuesta…", publishReply: "Publicar respuesta", likeComment: "Me gusta este comentario", unlikeComment: "Quitar me gusta", commentLikeError: "No pudimos actualizar el me gusta." });
+Object.assign(translations.en, { reply: "Reply", replyTo: "Reply to comment", replyPlaceholder: "Write a reply…", publishReply: "Publish reply", likeComment: "Like this comment", unlikeComment: "Unlike this comment", commentLikeError: "We could not update the like." });
+Object.assign(translations.pt, { reply: "Responder", replyTo: "Responder ao comentário", replyPlaceholder: "Escreva uma resposta…", publishReply: "Publicar resposta", likeComment: "Curtir este comentário", unlikeComment: "Remover curtida", commentLikeError: "Não foi possível atualizar a curtida." });
+Object.assign(translations.it, { reply: "Rispondi", replyTo: "Rispondi al commento", replyPlaceholder: "Scrivi una risposta…", publishReply: "Pubblica risposta", likeComment: "Mi piace questo commento", unlikeComment: "Rimuovi mi piace", commentLikeError: "Non è stato possibile aggiornare il mi piace." });
+Object.assign(translations.de, { reply: "Antworten", replyTo: "Auf Kommentar antworten", replyPlaceholder: "Antwort schreiben…", publishReply: "Antwort veröffentlichen", likeComment: "Kommentar gefällt mir", unlikeComment: "Gefällt mir nicht mehr", commentLikeError: "Like konnte nicht aktualisiert werden." });
+Object.assign(translations.fr, { reply: "Répondre", replyTo: "Répondre au commentaire", replyPlaceholder: "Écrire une réponse…", publishReply: "Publier la réponse", likeComment: "J’aime ce commentaire", unlikeComment: "Retirer le j’aime", commentLikeError: "Impossible de mettre à jour le j’aime." });
+
 Object.assign(translations.es, {
   navTestimonials: "Historias",
   testimonialsKicker: "Voces de ejemplo",
   testimonialsTitle: "Dos formas de encontrar tu lugar en el sonido.",
   testimonialsDescription: "Historias breves de productores y artistas que encuentran su sonido.",
   testimonialRating: "Cinco estrellas sobre cinco",
+  previousTestimonial: "Comentario anterior",
+  nextTestimonial: "Comentario siguiente",
   testimonialExampleLabel: "Ejemplo",
   testimonialProducerRole: "Perfil de ejemplo · productor/a",
   testimonialBuyerRole: "Perfil de ejemplo · comprador/a",
@@ -1863,6 +1872,8 @@ Object.assign(translations.en, {
   testimonialsTitle: "Two ways to find your place in sound.",
   testimonialsDescription: "Short stories from producers and artists finding their sound.",
   testimonialRating: "Five out of five stars",
+  previousTestimonial: "Previous testimonial",
+  nextTestimonial: "Next testimonial",
   testimonialExampleLabel: "Example",
   testimonialProducerRole: "Example profile · producer",
   testimonialBuyerRole: "Example profile · buyer",
@@ -1890,6 +1901,8 @@ Object.assign(translations.pt, {
   testimonialsTitle: "Duas formas de encontrar seu lugar no som.",
   testimonialsDescription: "Histórias curtas de produtores e artistas encontrando seu som.",
   testimonialRating: "Cinco estrelas de cinco",
+  previousTestimonial: "Depoimento anterior",
+  nextTestimonial: "Próximo depoimento",
   testimonialExampleLabel: "Exemplo",
   testimonialProducerRole: "Perfil de exemplo · produtor/a",
   testimonialBuyerRole: "Perfil de exemplo · comprador/a",
@@ -1917,6 +1930,8 @@ Object.assign(translations.it, {
   testimonialsTitle: "Due modi per trovare il tuo posto nel suono.",
   testimonialsDescription: "Storie brevi di produttori e artisti alla ricerca del proprio suono.",
   testimonialRating: "Cinque stelle su cinque",
+  previousTestimonial: "Testimonianza precedente",
+  nextTestimonial: "Testimonianza successiva",
   testimonialExampleLabel: "Esempio",
   testimonialProducerRole: "Profilo di esempio · produttore",
   testimonialBuyerRole: "Profilo di esempio · acquirente",
@@ -1944,6 +1959,8 @@ Object.assign(translations.de, {
   testimonialsTitle: "Zwei Wege, deinen Platz im Sound zu finden.",
   testimonialsDescription: "Kurze Geschichten von Produzenten und Künstlern auf der Suche nach ihrem Sound.",
   testimonialRating: "Fünf von fünf Sternen",
+  previousTestimonial: "Vorheriges Beispiel",
+  nextTestimonial: "Nächstes Beispiel",
   testimonialExampleLabel: "Beispiel",
   testimonialProducerRole: "Beispielprofil · Produzent",
   testimonialBuyerRole: "Beispielprofil · Käufer",
@@ -1971,6 +1988,8 @@ Object.assign(translations.fr, {
   testimonialsTitle: "Deux façons de trouver votre place dans le son.",
   testimonialsDescription: "De courtes histoires de producteurs et d’artistes à la recherche de leur son.",
   testimonialRating: "Cinq étoiles sur cinq",
+  previousTestimonial: "Témoignage précédent",
+  nextTestimonial: "Témoignage suivant",
   testimonialExampleLabel: "Exemple",
   testimonialProducerRole: "Profil d’exemple · producteur",
   testimonialBuyerRole: "Profil d’exemple · acheteur",
