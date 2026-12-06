@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CardPayment, initMercadoPago } from "@mercadopago/sdk-react";
 import { CheckCircle2, Disc3, ExternalLink, Loader2, X } from "lucide-react";
@@ -59,6 +59,7 @@ export function SubscriptionCheckout() {
   const [redirectingToMercadoPago, setRedirectingToMercadoPago] =
     useState(false);
   const [ticketCode, setTicketCode] = useState("");
+  const ticketInputRef = useRef<HTMLInputElement>(null);
   const [redeemingTicket, setRedeemingTicket] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<ProducerPlan>("MONTHLY");
   const publicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY;
@@ -155,6 +156,16 @@ export function SubscriptionCheckout() {
     }
   }, [publicKey, language, loadStatus, t]);
 
+  useEffect(() => {
+    if (
+      !loading &&
+      new URLSearchParams(window.location.search).get("mode") === "code"
+    ) {
+      ticketInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      ticketInputRef.current?.focus();
+    }
+  }, [loading]);
+
   async function submitPayment(formData: {
     token: string;
     payment_method_id: string;
@@ -248,10 +259,19 @@ export function SubscriptionCheckout() {
             (typeof data?.error === "string"
               ? data.error
               : data?.error?.message);
-        throw new Error(message || t("freeTicketRedeemError"));
+        throw new Error(
+          message === "SUBSCRIPTION_TICKET_PLAN_MISMATCH"
+            ? t("ticketPlanMismatch")
+            : message || t("freeTicketRedeemError"),
+        );
       }
       setTicketCode("");
-      toast.success(t("freeTicketActivated"));
+      const months = Number(data.accessDurationMonths) || 1;
+      toast.success(
+        months === 1
+          ? t("freeTicketActivatedOneMonth")
+          : t("freeTicketActivatedMultipleMonths").replace("{months}", String(months)),
+      );
       await loadStatus();
     } catch (caught) {
       toast.error(
@@ -303,7 +323,7 @@ export function SubscriptionCheckout() {
               <Loader2 size={17} className="animate-spin" />
               {t("loadingPlan")}
             </div>
-          ) : status?.planActive && (status.isTrial || status.isFree) && selectedPlan !== "PRO" ? (
+          ) : status?.isActive && status.isFree && status.subscriptionPlan === selectedPlan ? (
             <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-5">
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="text-[#d8fa6d]" size={23} />
@@ -360,10 +380,10 @@ export function SubscriptionCheckout() {
                       className={`rounded-2xl border p-4 text-left transition ${isSelected ? "border-[#d8fa6d] bg-[#d8fa6d]/10" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}
                     >
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-bold text-white">{plan === "PRO" ? "Plan Pro" : "Plan mensual"}</span>
-                        {plan === "PRO" && <span className="rounded-full bg-[#d8fa6d] px-2 py-1 text-[10px] font-black text-[#0b0d0b]">LANDING</span>}
+                        <span className="font-bold text-white">{plan === "PRO" ? t("planProName") : t("planMonthlyName")}</span>
+                        {plan === "PRO" && <span className="rounded-full bg-[#d8fa6d] px-2 py-1 text-[10px] font-black text-[#0b0d0b]">{t("planProBadge")}</span>}
                       </div>
-                      <p className="mt-2 text-sm text-white/55">{formatSubscriptionPrice(price, status?.currency ?? "ARS", language)} / mes</p>
+                      <p className="mt-2 text-sm text-white/55">{formatSubscriptionPrice(price, status?.currency ?? "ARS", language)} {t("perMonth")}</p>
                     </button>
                   );
                 })}
@@ -394,6 +414,7 @@ export function SubscriptionCheckout() {
                 </p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <input
+                    ref={ticketInputRef}
                     value={ticketCode}
                     onChange={(event) =>
                       setTicketCode(event.target.value.replace(/\D/g, "").slice(0, 9))
