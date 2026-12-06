@@ -21,11 +21,14 @@ const getStore = cache(async (handle: string): Promise<PublicProducerStore> => {
 
 async function getStoreExtras(handle: string) {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
-  const [extrasResponse, membershipsResponse] = await Promise.all([
+  const [extrasResponse, membershipsResponse, playlistsResponse] = await Promise.all([
     fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}/extras`, {
       next: { revalidate: 300 },
     }),
     fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}/memberships`, {
+      next: { revalidate: 300 },
+    }),
+    fetch(`${apiUrl}/public/playlists/producer/${encodeURIComponent(handle)}`, {
       next: { revalidate: 300 },
     }),
   ]);
@@ -33,9 +36,11 @@ async function getStoreExtras(handle: string) {
   const memberships = membershipsResponse.ok
     ? ((await membershipsResponse.json()) as PublicMemberships)
     : { plans: [], contents: [] };
+  const playlists = playlistsResponse.ok ? await playlistsResponse.json() : [];
   return {
     extras: { products: extras.products ?? [], services: extras.services ?? [] },
     memberships: { plans: memberships.plans ?? [], contents: memberships.contents ?? [] },
+    playlists: Array.isArray(playlists) ? playlists : [],
   };
 }
 

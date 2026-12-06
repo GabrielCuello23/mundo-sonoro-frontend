@@ -2233,6 +2233,66 @@ Object.assign(translations.fr, {
   playlistShareError: "Impossible de publier la playlist. Connectez-vous pour la partager.",
   playlistCopied: "Lien de la playlist copié.",
 });
+Object.assign(translations.es, {
+  publicPlaylists: "Playlists públicas",
+  publicPlaylistDefaultDescription: "Una selección de beats para escuchar y descubrir.",
+  copyPlaylist: "Copiar playlist",
+  playlistCopying: "Copiando…",
+  playlistCopySignIn: "Iniciá sesión para copiar esta playlist a tu cuenta.",
+  playlistCopySuccess: "Playlist copiada a tu cuenta.",
+  playlistCopyError: "No se pudo copiar la playlist. Probá de nuevo.",
+  playlistCopySuffix: "copia",
+});
+Object.assign(translations.en, {
+  publicPlaylists: "Public playlists",
+  publicPlaylistDefaultDescription: "A selection of beats to listen to and discover.",
+  copyPlaylist: "Copy playlist",
+  playlistCopying: "Copying…",
+  playlistCopySignIn: "Sign in to copy this playlist to your account.",
+  playlistCopySuccess: "Playlist copied to your account.",
+  playlistCopyError: "Couldn’t copy the playlist. Try again.",
+  playlistCopySuffix: "copy",
+});
+Object.assign(translations.pt, {
+  publicPlaylists: "Playlists públicas",
+  publicPlaylistDefaultDescription: "Uma seleção de beats para ouvir e descobrir.",
+  copyPlaylist: "Copiar playlist",
+  playlistCopying: "Copiando…",
+  playlistCopySignIn: "Entre para copiar esta playlist para sua conta.",
+  playlistCopySuccess: "Playlist copiada para sua conta.",
+  playlistCopyError: "Não foi possível copiar a playlist. Tente novamente.",
+  playlistCopySuffix: "cópia",
+});
+Object.assign(translations.it, {
+  publicPlaylists: "Playlist pubbliche",
+  publicPlaylistDefaultDescription: "Una selezione di beat da ascoltare e scoprire.",
+  copyPlaylist: "Copia playlist",
+  playlistCopying: "Copia in corso…",
+  playlistCopySignIn: "Accedi per copiare questa playlist nel tuo account.",
+  playlistCopySuccess: "Playlist copiata nel tuo account.",
+  playlistCopyError: "Impossibile copiare la playlist. Riprova.",
+  playlistCopySuffix: "copia",
+});
+Object.assign(translations.de, {
+  publicPlaylists: "Öffentliche Playlists",
+  publicPlaylistDefaultDescription: "Eine Auswahl an Beats zum Anhören und Entdecken.",
+  copyPlaylist: "Playlist kopieren",
+  playlistCopying: "Wird kopiert…",
+  playlistCopySignIn: "Melde dich an, um diese Playlist in dein Konto zu kopieren.",
+  playlistCopySuccess: "Playlist in dein Konto kopiert.",
+  playlistCopyError: "Playlist konnte nicht kopiert werden. Versuche es erneut.",
+  playlistCopySuffix: "Kopie",
+});
+Object.assign(translations.fr, {
+  publicPlaylists: "Playlists publiques",
+  publicPlaylistDefaultDescription: "Une sélection de beats à écouter et à découvrir.",
+  copyPlaylist: "Copier la playlist",
+  playlistCopying: "Copie en cours…",
+  playlistCopySignIn: "Connectez-vous pour copier cette playlist dans votre compte.",
+  playlistCopySuccess: "Playlist copiée dans votre compte.",
+  playlistCopyError: "Impossible de copier la playlist. Réessayez.",
+  playlistCopySuffix: "copie",
+});
 
 type LanguageContextValue = {
   language: Language;

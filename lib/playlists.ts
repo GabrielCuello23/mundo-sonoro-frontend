@@ -54,3 +54,6 @@ export function reorderPlaylist(playlistId: string, beatIds: string[]) {
   return request<Playlist>(`/playlists/${playlistId}/items/reorder`, { method: "PATCH", body: JSON.stringify({ beatIds }) });
 }
 export function getPublicPlaylist(slug: string) { return request<Omit<Playlist, "isPublic"> & { owner: { username: string | null; displayName: string } }>(`/public/playlists/${encodeURIComponent(slug)}`); }
+export function copyPublicPlaylist(slug: string, name: string) {
+  return request<Playlist>(`/playlists/copy/${encodeURIComponent(slug)}`, { method: "POST", body: JSON.stringify({ name }) });
+}

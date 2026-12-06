@@ -202,6 +202,7 @@ export type PublicProducerStore = {
   bundles: PublicBundle[];
   extras?: { products: PublicDigitalProduct[]; services: PublicServiceOffering[] };
   memberships?: PublicMemberships;
+  playlists?: Array<{ name: string; description: string | null; slug: string; itemCount: number }>;
 };
 
 function socialIcon(label: string) {
@@ -913,6 +914,24 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
           </div>
         )}
       </section>
+
+      {store.playlists && store.playlists.length > 0 && (
+        <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 lg:px-10">
+          <div className="mb-8">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#d8fa6d]">{t("publicPlaylists")}</p>
+            <h2 className="text-3xl font-black tracking-[-0.05em] text-white sm:text-5xl">{t("publicPlaylists")}</h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {store.playlists.map((playlist) => (
+              <Link key={playlist.slug} href={`/playlist/${encodeURIComponent(playlist.slug)}`} className="group rounded-2xl border border-white/10 bg-white/[0.045] p-6 transition hover:border-[#d8fa6d]/50 hover:bg-white/[0.07]">
+                <h3 className="text-xl font-bold text-white group-hover:text-[#d8fa6d]">{playlist.name}</h3>
+                <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-white/55">{playlist.description || t("publicPlaylistDefaultDescription")}</p>
+                <p className="mt-5 text-xs font-bold uppercase tracking-wider text-white/40">{playlist.itemCount} {t("beats")}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {(memberships.plans.length > 0 || memberships.contents.length > 0) && (
         <section className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
