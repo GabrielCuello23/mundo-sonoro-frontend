@@ -215,7 +215,8 @@ function socialIcon(label: string) {
 }
 
 function formatPrice(cents: number): string {
-  return new Intl.NumberFormat("es-AR", {
+  const activeLanguage = typeof document === "undefined" ? "es" : document.documentElement.lang || "es";
+  return new Intl.NumberFormat(activeLanguage === "es" ? "es-AR" : activeLanguage, {
     style: "currency",
     currency: "ARS",
     maximumFractionDigits: 0,
@@ -233,12 +234,13 @@ function formatMembershipPrice(cents: number, currency: string, language: string
 function formatBeatCount(
   count: number,
   translate: (key: string, fallback?: string) => string,
+  language: string,
 ): string {
-  return `${count} ${count === 1 ? translate("publishedBeat", "published beat") : translate("publishedBeats", "published beats")}`;
+  return `${count.toLocaleString(language)} ${count === 1 ? translate("publishedBeat") : translate("publishedBeats")}`;
 }
 
-function formatLimit(value: number | null, unlimited: string): string {
-  return value === null ? unlimited : value.toLocaleString();
+function formatLimit(value: number | null, unlimited: string, language: string): string {
+  return value === null ? unlimited : value.toLocaleString(language);
 }
 
 type BeatSort = "newest" | "oldest" | "likes" | "priceAsc" | "priceDesc";
@@ -435,7 +437,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
       setLikeCounts((current) => ({ ...current, [beat.id]: result.likeCount }));
       void trackBeatEvent(beat.id, "FAVORITE", { liked: result.liked });
     } catch {
-      toast.error(t("likeError", "Could not update the like."));
+      toast.error(t("likeError",));
     }
   }
 
@@ -499,8 +501,8 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
       else await navigator.clipboard.writeText(url);
       toast.success(
         canShare
-          ? t("beatShared", "Beat shared.")
-          : t("linkCopied", "Link copied."),
+          ? t("beatShared",)
+          : t("linkCopied",),
       );
       void trackBeatEvent(beat.id, "SHARE");
     } catch {
@@ -650,8 +652,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
         </div>
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-white/10 py-5">
           <p className="text-sm text-white/50">
-            Escuchá la selección de {store.producer.displayName} y elegí cómo
-            querés licenciar cada sonido.
+            {t("producerStoreIntro").replace("{name}", store.producer.displayName)}
           </p>
           <div className="flex items-center gap-4 text-white/35">
             {Object.entries(store.producer.socialLinks ?? {}).map(
@@ -694,7 +695,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
               {producerFollowing ? t("following") : t("follow")}
             </button>
             <span className="text-xs uppercase tracking-[0.16em]">
-              {formatBeatCount(store.beats.length, t)}
+              {formatBeatCount(store.beats.length, t, language)}
             </span>
           </div>
         </div>
@@ -840,7 +841,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-white/45">
             <span>
-              {filteredBeats.length} {t("results")}
+              {filteredBeats.length.toLocaleString(language)} {t("results")}
             </span>
             {activeFilterCount > 0 && (
               <button
@@ -870,10 +871,10 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
           <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] px-6 py-20 text-center">
             <Music2 className="mx-auto text-white/25" size={36} />
             <p className="mt-4 text-lg font-semibold text-white/70">
-              Este productor todavía no publicó beats.
+              {t("producerBeatsEmpty")}
             </p>
             <p className="mt-2 text-sm text-white/35">
-              Volvé pronto para descubrir nuevos sonidos.
+              {t("producerBeatsEmptyHint")}
             </p>
           </div>
         ) : filteredBeats.length === 0 ? (
@@ -970,11 +971,11 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
                         <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur">{product.type.replaceAll("_", " ")}</span>
                       </div>
                       <div className="p-4">
-                        <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-white"><Link href={`/kit/${product.slug}`} className="hover:text-[#d8fa6d]">{product.title}</Link></h3><span className="text-sm font-bold text-[#d8fa6d]">Desde {formatPrice(product.licenses?.[0]?.priceCents ?? product.priceCents)}</span></div>
+                        <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-white"><Link href={`/kit/${product.slug}`} className="hover:text-[#d8fa6d]">{product.title}</Link></h3><span className="text-sm font-bold text-[#d8fa6d]">{t("startingAt")} {formatPrice(product.licenses?.[0]?.priceCents ?? product.priceCents)}</span></div>
                         <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/45">{product.description ?? product.licenseName}</p>
-                        {product.preview?.audioUrl && <audio className="mt-3 h-8 w-full" controls preload="none" src={product.preview.audioUrl}>Tu navegador no soporta audio.</audio>}
-                        {product.soundCount ? <p className="mt-2 text-xs text-white/35">{product.soundCount} sonidos · {product.licenses?.length ?? 0} licencias</p> : null}
-                        <button type="button" onClick={() => setSelectedDigitalProduct(product)} className="mt-4 w-full rounded-full bg-[#d8fa6d] px-4 py-2.5 text-xs font-bold text-[#0b0d0b]">Comprar kit</button>
+                        {product.preview?.audioUrl && <audio className="mt-3 h-8 w-full" controls preload="none" src={product.preview.audioUrl}>{t("audioUnsupported")}</audio>}
+                        {product.soundCount ? <p className="mt-2 text-xs text-white/35">{product.soundCount.toLocaleString(language)} {t("soundsLabel")} · {(product.licenses?.length ?? 0).toLocaleString(language)} {t("licensesLabel")}</p> : null}
+                        <button type="button" onClick={() => setSelectedDigitalProduct(product)} className="mt-4 w-full rounded-full bg-[#d8fa6d] px-4 py-2.5 text-xs font-bold text-[#0b0d0b]">{t("buyKit")}</button>
                       </div>
                     </article>
                   ))}
@@ -990,10 +991,10 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
                 <div className="space-y-3">
                   {extras.services.map((service) => (
                     <article key={service.id} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
-                      <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white"><Link href={`/service/${service.slug ?? service.id}`} className="hover:text-[#ffb2a3]">{service.title}</Link></h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[#ff846c]">Desde {formatPrice(service.priceCents)}</span></div>
+                      <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white"><Link href={`/service/${service.slug ?? service.id}`} className="hover:text-[#ffb2a3]">{service.title}</Link></h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[#ff846c]">{t("startingAt")} {formatPrice(service.priceCents)}</span></div>
                       <p className="mt-3 text-sm leading-6 text-white/45">{service.description}</p>
-                      <p className="mt-3 text-xs text-white/40">Entrega en {service.deliveryDays} días · {service.revisionsIncluded} revisión{service.revisionsIncluded === 1 ? "" : "es"}</p>
-                      <button type="button" onClick={() => setSelectedService(service)} className="mt-4 w-full rounded-full border border-[#ff846c]/50 px-4 py-2.5 text-xs font-bold text-[#ffb2a3]">Solicitar servicio</button>
+                      <p className="mt-3 text-xs text-white/40">{t("deliveryInDays").replace("{days}", service.deliveryDays.toLocaleString(language))} · {service.revisionsIncluded.toLocaleString(language)} {t(service.revisionsIncluded === 1 ? "revisionSingular" : "revisionPlural")}</p>
+                      <button type="button" onClick={() => setSelectedService(service)} className="mt-4 w-full rounded-full border border-[#ff846c]/50 px-4 py-2.5 text-xs font-bold text-[#ffb2a3]">{t("requestService")}</button>
                     </article>
                   ))}
                 </div>
@@ -1079,7 +1080,7 @@ function BundleCard({
             </h3>
             <p className="mt-2 text-sm leading-6 text-white/55">
               {bundle.description ||
-                `${bundle.items.length} ${t("beats") || "beats"} ${t("withLicense", "with license")} ${bundle.licenseType.toLowerCase()}.`}
+                `${bundle.items.length} ${t("beats") || "beats"} ${t("withLicense",)} ${bundle.licenseType.toLowerCase()}.`}
             </p>
           </div>
           <div className="shrink-0 text-right">
@@ -1147,7 +1148,7 @@ function PublicBeatCard({
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onAddToCart: (license: PublicLicense) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const firstLicense = beat.licenses[0];
   const [showLicenses, setShowLicenses] = useState(false);
   const [freeDownloadOpen, setFreeDownloadOpen] = useState(false);
@@ -1238,7 +1239,7 @@ function PublicBeatCard({
                 </span>
               )}
               <span>
-                {beat.bpm ? `${beat.bpm} BPM` : "Instrumental"}
+                {beat.bpm ? `${beat.bpm} BPM` : t("instrumental")}
                 {beat.musicalKey ? ` · ${beat.musicalKey}` : ""}
                 {beat.mood ? ` · ${beat.mood}` : ""}
               </span>
@@ -1247,7 +1248,7 @@ function PublicBeatCard({
           {firstLicense && (
             <div className="shrink-0 text-right">
               <p className="text-lg font-semibold text-[#d8fa6d]">
-                Desde {formatPrice(firstLicense.priceCents)}
+                {t("startingAt")} {formatPrice(firstLicense.priceCents)}
               </p>
               <p className="mt-1 text-[10px] uppercase tracking-widest text-white/35">
                 {firstLicense.name}
@@ -1273,16 +1274,16 @@ function PublicBeatCard({
           preload="none"
           src={beat.audio.audioUrl}
         >
-          Tu navegador no soporta reproducción de audio.
+          {t("audioUnsupported")}
         </audio>
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
           <span className="flex items-center gap-2 text-xs text-white/45">
             <Heart size={14} fill={liked ? "currentColor" : "none"} />{" "}
-            {beat.likeCount} likes · <ShoppingBag size={14} />{" "}
+            {beat.likeCount.toLocaleString(language)} {t("likes")} · <ShoppingBag size={14} />{" "}
             {beat.licenses.length}{" "}
             {beat.licenses.length === 1
-              ? "licencia disponible"
-              : "licencias disponibles"}
+              ? t("availableLicenseSingular")
+              : t("availableLicensesPlural")}
           </span>
           <button
             type="button"
@@ -1346,7 +1347,7 @@ function LicenseOption({
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onAddToCart: (license: PublicLicense) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [offerOpen, setOfferOpen] = useState(false);
   return (
@@ -1380,7 +1381,7 @@ function LicenseOption({
               onClick={() => onAddToCart(license)}
               className="min-h-10 w-full rounded-full border border-[#d8fa6d]/50 px-2 py-1.5 font-bold text-[#d8fa6d] transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b] sm:px-3 xl:w-auto xl:whitespace-nowrap"
             >
-              Agregar
+              {t("add")}
             </button>
             <button
               type="button"
@@ -1395,7 +1396,7 @@ function LicenseOption({
               className="col-span-2 min-h-10 w-full rounded-full border border-white/20 px-3 py-1.5 font-bold text-white/70 transition hover:border-[#d8fa6d] hover:text-[#d8fa6d] sm:col-span-1 xl:w-auto xl:whitespace-nowrap"
             >
               <MessageCircle className="mr-1 inline" size={13} />
-              Hacer oferta
+              {t("makeAnOffer")}
             </button>
         </div>
       </div>
@@ -1404,19 +1405,19 @@ function LicenseOption({
         <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {t("streams")}:{" "}
           <strong className="text-white/80">
-            {formatLimit(license.maxStreams, t("unlimited"))}
+            {formatLimit(license.maxStreams, t("unlimited"), language)}
           </strong>
         </span>
         <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {t("copies")}:{" "}
           <strong className="text-white/80">
-            {formatLimit(license.maxDownloads, t("unlimited"))}
+            {formatLimit(license.maxDownloads, t("unlimited"), language)}
           </strong>
         </span>
         <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
           {t("videos")}:{" "}
           <strong className="text-white/80">
-            {formatLimit(license.maxVideos, t("unlimited"))}
+            {formatLimit(license.maxVideos, t("unlimited"), language)}
           </strong>
         </span>
         <span className="min-w-0 break-words rounded-lg bg-black/10 px-3 py-2 leading-snug">
@@ -1425,7 +1426,7 @@ function LicenseOption({
       </div>
       {(license.terms || license.requiresCredit) && (
         <div className="mt-3 px-3 text-[11px] text-white/45">
-          {license.requiresCredit && <p className="rounded-lg border border-[#d8fa6d]/15 bg-[#d8fa6d]/[0.04] px-3 py-2 text-[#d8fa6d]">Requiere acreditar al productor.</p>}
+          {license.requiresCredit && <p className="rounded-lg border border-[#d8fa6d]/15 bg-[#d8fa6d]/[0.04] px-3 py-2 text-[#d8fa6d]">{t("creditProducer")}</p>}
           {license.terms && <details className="mt-2"><summary className="cursor-pointer text-white/60 hover:text-white">{t("terms")}</summary><p className="mt-2 whitespace-pre-wrap leading-5">{license.terms}</p></details>}
         </div>
       )}
@@ -1453,6 +1454,7 @@ function OfferModal({
   license: PublicLicense;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [amount, setAmount] = useState(String(Math.max(1, Math.round(license.priceCents / 100))));
@@ -1487,20 +1489,20 @@ function OfferModal({
         }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.message || "No se pudo enviar la oferta.");
+      if (!response.ok) throw new Error(data?.message || t("offerSendError"));
       setSent(true);
-      toast.success("Oferta enviada al productor.");
+      toast.success(t("offerSentToProducer"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo enviar la oferta.");
+      toast.error(error instanceof Error ? error.message : t("offerSendError"));
     } finally {
       setSubmitting(false);
     }
   }
 
-  return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`Oferta para ${beat.title}`}>
+  return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`${t("makeOfferFor")} ${beat.title}`}>
     <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#151b16] p-6 text-white shadow-2xl sm:p-8">
-      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">Negociación privada</p><h3 className="mt-2 text-2xl font-black">Hacer una oferta</h3><p className="mt-2 text-sm text-white/50">{beat.title} · {license.name}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white" aria-label="Cerrar"><X size={20} /></button></div>
-      {!authChecked ? <div className="py-12 text-center text-sm text-white/55"><Loader2 className="mx-auto mb-3 animate-spin" size={20} />Verificando sesión…</div> : !authenticated ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-5"><p className="font-bold">Necesitás iniciar sesión</p><p className="mt-2 text-sm leading-6 text-white/55">Las ofertas y conversaciones quedan asociadas a tu cuenta.</p><Link href="/login" className="mt-4 inline-flex rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">Iniciar sesión</Link></div> : sent ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-6 text-center"><CheckCircle2 className="mx-auto text-[#d8fa6d]" size={38} /><h4 className="mt-3 text-xl font-bold">Oferta enviada</h4><p className="mt-2 text-sm leading-6 text-white/55">Podés seguir la conversación desde el módulo Ofertas del backoffice.</p><div className="mt-5 flex flex-wrap justify-center gap-2"><Link href={backofficeUrl + "/offers"} className="rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">Ver negociación</Link><button type="button" onClick={onClose} className="rounded-full border border-white/20 px-4 py-2.5 text-sm font-bold text-white">Cerrar</button></div></div> : <form onSubmit={submit} className="mt-7 space-y-5"><div className="rounded-xl bg-white/[0.05] p-4 text-sm text-white/65">Precio publicado: <strong className="text-white">{formatPrice(license.priceCents)}</strong></div><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">Tu oferta en ARS</span><input required min="1" step="1" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">Mensaje <span className="font-normal text-white/35">(opcional)</span></span><textarea maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Contale al productor qué necesitás…" className="min-h-24 w-full resize-y rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">Vence el <span className="font-normal text-white/35">(opcional, máximo 30 días)</span></span><input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]" /></label><button type="submit" disabled={submitting} className="flex w-full items-center justify-center rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] disabled:opacity-60">{submitting ? "Enviando…" : "Enviar oferta"}</button></form>}
+      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">{t("privateNegotiation")}</p><h3 className="mt-2 text-2xl font-black">{t("makeAnOffer")}</h3><p className="mt-2 text-sm text-white/50">{beat.title} · {license.name}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white" aria-label={t("close")}><X size={20} /></button></div>
+      {!authChecked ? <div className="py-12 text-center text-sm text-white/55"><Loader2 className="mx-auto mb-3 animate-spin" size={20} />{t("checkingSession")}</div> : !authenticated ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-5"><p className="font-bold">{t("loginRequired")}</p><p className="mt-2 text-sm leading-6 text-white/55">{t("offerAccountHint")}</p><Link href="/login" className="mt-4 inline-flex rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">{t("signIn")}</Link></div> : sent ? <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-6 text-center"><CheckCircle2 className="mx-auto text-[#d8fa6d]" size={38} /><h4 className="mt-3 text-xl font-bold">{t("offerSent")}</h4><p className="mt-2 text-sm leading-6 text-white/55">{t("offerConversationBackofficeHint")}</p><div className="mt-5 flex flex-wrap justify-center gap-2"><Link href={backofficeUrl + "/offers"} className="rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b]">{t("viewNegotiation")}</Link><button type="button" onClick={onClose} className="rounded-full border border-white/20 px-4 py-2.5 text-sm font-bold text-white">{t("close")}</button></div></div> : <form onSubmit={submit} className="mt-7 space-y-5"><div className="rounded-xl bg-white/[0.05] p-4 text-sm text-white/65">{t("publishedPrice")}: <strong className="text-white">{formatPrice(license.priceCents)}</strong></div><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("yourOfferArs")}</span><input required min="1" step="1" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("messageLabel")} <span className="font-normal text-white/35">{t("optional")}</span></span><textarea maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={t("offerMessagePlaceholder")} className="min-h-24 w-full resize-y rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("expiresAt")} <span className="font-normal text-white/35">{t("optionalMaxDays")}</span></span><input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]" /></label><button type="submit" disabled={submitting} className="flex w-full items-center justify-center rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] disabled:opacity-60">{submitting ? t("sending") : t("sendOffer")}</button></form>}
     </div>
   </div>, document.body);
 }
@@ -1512,7 +1514,7 @@ function FreeDownloadModal({
   beat: PublicBeat;
   onClose: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -1530,7 +1532,7 @@ function FreeDownloadModal({
       toast.error(
         error instanceof Error
           ? error.message
-          : t("downloadError", "Could not prepare the download."),
+          : t("downloadError",),
       );
     } finally {
       setSubmitting(false);
@@ -1580,16 +1582,19 @@ function FreeDownloadModal({
                 {formatLimit(
                   beat.freeDownloadLicense.maxStreams,
                   t("unlimited"),
+                  language,
                 )}{" "}
                 · {t("copies")}:{" "}
                 {formatLimit(
                   beat.freeDownloadLicense.maxDownloads,
                   t("unlimited"),
+                  language,
                 )}{" "}
                 · {t("videos")}:{" "}
                 {formatLimit(
                   beat.freeDownloadLicense.maxVideos,
                   t("unlimited"),
+                  language,
                 )}
                 .
               </p>
@@ -1633,7 +1638,7 @@ function FreeDownloadModal({
               className="block text-sm font-semibold text-white/70"
               htmlFor="free-download-email"
             >
-              Email
+              {t("email")}
               <input
                 id="free-download-email"
                 required
@@ -1642,7 +1647,7 @@ function FreeDownloadModal({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 font-normal text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
-                placeholder="you@email.com"
+                placeholder={t("emailPlaceholder")}
               />
             </label>
             <button
@@ -1693,14 +1698,14 @@ function CartModal({
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">{t("secureCheckout")}</p>
             <h3 className="mt-2 text-3xl font-black text-white">{t("cart")}</h3>
-            <p className="mt-2 text-sm text-white/45">Podés cambiar la licencia de un beat desde el listado antes de continuar.</p>
+            <p className="mt-2 text-sm text-white/45">{t("changeCartLicenseHint")}</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 transition hover:bg-white/10 hover:text-white" aria-label={t("close")}>
             <X size={20} />
           </button>
         </div>
         {items.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-white/50">Tu carrito está vacío.</div>
+          <div className="mt-8 rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-white/50">{t("emptyCart")}</div>
         ) : (
           <>
             <div className="mt-6 space-y-3">
@@ -1708,11 +1713,11 @@ function CartModal({
                 <div key={`${item.beatId}-${item.licenseId}`} className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                   <div className="min-w-0">
                     <p className="truncate font-bold text-white">{item.title}</p>
-                    <p className="mt-1 text-xs text-white/45">{item.licenseName} · {item.deliveryFormat}{item.exclusive ? " · Exclusiva" : ""}</p>
+                    <p className="mt-1 text-xs text-white/45">{item.licenseName} · {item.deliveryFormat}{item.exclusive ? ` · ${t("exclusive")}` : ""}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
                     <span className="font-bold text-[#d8fa6d]">{formatPrice(item.priceCents)}</span>
-                    <button type="button" onClick={() => onRemove(item.beatId)} className="rounded-full p-2 text-white/40 hover:bg-white/10 hover:text-[#ffb2a3]" aria-label={`Quitar ${item.title}`}>
+                    <button type="button" onClick={() => onRemove(item.beatId)} className="rounded-full p-2 text-white/40 hover:bg-white/10 hover:text-[#ffb2a3]" aria-label={`${t("remove")} ${item.title}`}>
                       <X size={15} />
                     </button>
                   </div>
@@ -1724,7 +1729,7 @@ function CartModal({
               <span className="text-2xl font-black text-white">{formatPrice(totalCents)}</span>
             </div>
             <button type="button" onClick={() => setCheckoutOpen(true)} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">
-              <ShoppingCart size={16} /> Continuar al pago
+              <ShoppingCart size={16} /> {t("continueToPayment")}
             </button>
           </>
         )}
@@ -1761,6 +1766,7 @@ function ServiceRequestModal({
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onClose: () => void;
 }) {
+  const { t, language } = useLanguage();
   const [email, setEmail] = useState("");
   const [brief, setBrief] = useState("");
   const [reference, setReference] = useState<File | null>(null);
@@ -1790,28 +1796,28 @@ function ServiceRequestModal({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!email.trim() || !brief.trim()) { toast.error("Completá tu email y el briefing."); return; }
+    if (!email.trim() || !brief.trim()) { toast.error(t("serviceOrderRequired")); return; }
     setSubmitting(true);
     try {
       const referenceAssetIds = reference ? [await uploadReference(reference)] : [];
       const response = await fetch(`${apiUrl}/service-orders`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offeringId: service.id, buyerEmail: email.trim(), brief: brief.trim(), priceCents: service.priceCents, referenceAssetIds }) });
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.message || "Necesitás iniciar sesión para solicitar un servicio.");
+      if (!response.ok) throw new Error(data?.message || t("loginToRequestService"));
       setOrder({ id: data.id, title: service.title, priceCents: data.agreedPriceCents ?? service.priceCents });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo crear el pedido.");
+      toast.error(error instanceof Error ? error.message : t("serviceOrderCreateError"));
     } finally { setSubmitting(false); }
   }
 
   if (order) return <CheckoutModal serviceOrder={order} contactEmail={contactEmail} paypalEmail={paypalEmail} paymentMethods={paymentMethods} onClose={onClose} />;
-  return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`Solicitar ${service.title}`}>
+  return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`${t("requestServiceFor")} ${service.title}`}>
     <form onSubmit={submit} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-8">
-      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff846c]">Solicitud personalizada</p><h3 className="mt-2 text-2xl font-black text-white">{service.title}</h3><p className="mt-2 text-sm text-white/50">Desde {formatPrice(service.priceCents)} · entrega en {service.deliveryDays} días · {service.revisionsIncluded} revisión{service.revisionsIncluded === 1 ? "" : "es"}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10" aria-label="Cerrar"><X size={20} /></button></div>
-      <label className="mt-6 block text-sm font-semibold text-white/70">Email de contacto<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="tu@email.com" className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#ff846c]" /></label>
-      <label className="mt-5 block text-sm font-semibold text-white/70">Briefing<textarea required value={brief} onChange={(event) => setBrief(event.target.value)} placeholder="Contá referencias, género, BPM, tonalidad, fecha y qué necesitás recibir…" className="mt-2 min-h-36 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#ff846c]" /></label>
-      <label className="mt-5 block text-sm font-semibold text-white/70">Archivo de referencia <span className="font-normal text-white/35">(opcional)</span><input type="file" accept="audio/*,.pdf,.doc,.docx,.zip" onChange={(event) => setReference(event.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm text-white/55 file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white" /></label>
-      <div className="mt-6 rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-4 text-sm leading-6 text-white/60">Después de enviar el briefing vas a poder pagar el pedido con Mercado Pago. El productor podrá aceptar, entregar archivos y recibir solicitudes de revisión desde su panel.</div>
-      <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={onClose} className="rounded-full border border-white/15 px-5 py-3 text-sm font-bold text-white/70">Cancelar</button><button disabled={submitting} className="flex items-center gap-2 rounded-full bg-[#ff846c] px-5 py-3 text-sm font-bold text-[#0b0d0b]">{submitting && <Loader2 size={16} className="animate-spin" />}Crear pedido</button></div>
+      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff846c]">{t("customRequest")}</p><h3 className="mt-2 text-2xl font-black text-white">{service.title}</h3><p className="mt-2 text-sm text-white/50">{t("startingAt")} {formatPrice(service.priceCents)} · {t("deliveryInDays").replace("{days}", service.deliveryDays.toLocaleString(language))} · {service.revisionsIncluded.toLocaleString(language)} {t(service.revisionsIncluded === 1 ? "revisionSingular" : "revisionPlural")}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10" aria-label={t("close")}><X size={20} /></button></div>
+      <label className="mt-6 block text-sm font-semibold text-white/70">{t("contactEmail")}<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("emailPlaceholder")} className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#ff846c]" /></label>
+      <label className="mt-5 block text-sm font-semibold text-white/70">{t("briefing")}<textarea required value={brief} onChange={(event) => setBrief(event.target.value)} placeholder={t("briefingPlaceholder")} className="mt-2 min-h-36 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#ff846c]" /></label>
+      <label className="mt-5 block text-sm font-semibold text-white/70">{t("referenceFile")} <span className="font-normal text-white/35">{t("optional")}</span><input type="file" accept="audio/*,.pdf,.doc,.docx,.zip" onChange={(event) => setReference(event.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm text-white/55 file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white" /></label>
+      <div className="mt-6 rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-4 text-sm leading-6 text-white/60">{t("serviceOrderInfo")}</div>
+      <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={onClose} className="rounded-full border border-white/15 px-5 py-3 text-sm font-bold text-white/70">{t("cancel")}</button><button disabled={submitting} className="flex items-center gap-2 rounded-full bg-[#ff846c] px-5 py-3 text-sm font-bold text-[#0b0d0b]">{submitting && <Loader2 size={16} className="animate-spin" />}{t("createOrder")}</button></div>
     </form>
   </div>, document.body);
 }
@@ -1839,7 +1845,7 @@ function CheckoutModal({
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onClose: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [email, setEmail] = useState("");
   const error = null;
   const [couponCode, setCouponCode] = useState("");
@@ -2016,10 +2022,10 @@ function CheckoutModal({
               {t("secureCheckout")}
             </p>
             <h3 className="mt-2 text-2xl font-black text-white">
-              {serviceOrder ? serviceOrder.title : digitalProduct ? digitalProduct.title : bundle ? bundle.name : cartItems ? `${cartItems.length} beats seleccionados` : `${license?.name} · ${beat?.title}`}
+              {serviceOrder ? serviceOrder.title : digitalProduct ? digitalProduct.title : bundle ? bundle.name : cartItems ? t("selectedBeats").replace("{count}", cartItems.length.toLocaleString(language)) : `${license?.name} · ${beat?.title}`}
             </h3>
             <p className="mt-2 text-sm text-white/45">
-              {t("total", "Total")}:{" "}
+              {t("total",)}:{" "}
               <span className="font-semibold text-white">
                 {formatPrice(quote?.totalCents ?? baseAmountCents)}
               </span>
@@ -2034,9 +2040,9 @@ function CheckoutModal({
             )}
             {digitalProduct && digitalProduct.licenses?.length > 0 && (
               <label className="mt-4 block text-left text-xs font-semibold uppercase tracking-widest text-white/45">
-                Licencia del kit
+                {t("kitLicense")}
                 <select value={digitalProductLicenseId} onChange={(event) => setDigitalProductLicenseId(event.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-3 text-sm normal-case tracking-normal text-white outline-none focus:border-[#d8fa6d]">
-                  {digitalProduct.licenses.filter((item) => item.enabled).map((item) => <option key={item.id} value={item.id}>{item.name} · {formatPrice(item.priceCents)} · {item.futureParticipation ? "participación futura" : "royalty-free"}</option>)}
+                  {digitalProduct.licenses.filter((item) => item.enabled).map((item) => <option key={item.id} value={item.id}>{item.name} · {formatPrice(item.priceCents)} · {item.futureParticipation ? t("futureParticipation") : t("royaltyFree")}</option>)}
                 </select>
               </label>
             )}
@@ -2067,7 +2073,7 @@ function CheckoutModal({
                 const response = await fetch(`${api}/digital-purchases/${result.digitalProductPurchaseId}/downloads`, { credentials: "include", headers: result.purchaseAccessToken ? { "x-purchase-access-token": result.purchaseAccessToken } : undefined });
                 const data = await response.json();
                 (data.files ?? []).filter((file: { downloadUrl?: string | null }) => file.downloadUrl).forEach((file: { downloadUrl: string }) => window.open(file.downloadUrl, "_blank", "noopener,noreferrer"));
-              }}>Descargar kit</button>
+              }}>{t("downloadKit")}</button>
             )}
             <button
               type="button"
@@ -2091,7 +2097,7 @@ function CheckoutModal({
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@email.com"
+              placeholder={t("emailPlaceholder")}
               className="mb-5 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
             />
             <div className="mb-5 flex gap-2">
@@ -2119,7 +2125,7 @@ function CheckoutModal({
               </p>
             )}
             <label className="mb-2 mt-5 block text-sm font-semibold text-white/70" htmlFor="referral-code">
-              Código de invitación <span className="font-normal text-white/40">(opcional)</span>
+              {t("inviteCode")} <span className="font-normal text-white/40">{t("optional")}</span>
             </label>
             <input
               id="referral-code"
@@ -2129,14 +2135,14 @@ function CheckoutModal({
               className="mb-5 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm uppercase text-white outline-none placeholder:normal-case placeholder:text-white/25 focus:border-[#d8fa6d]"
             />
             <div className="mb-5 rounded-2xl border border-[#d8fa6d]/25 bg-[#d8fa6d]/[0.06] p-4">
-              <p className="text-sm font-bold text-white">Resumen de derechos antes del pago</p>
+              <p className="text-sm font-bold text-white">{t("rightsSummaryBeforePayment")}</p>
               <div className="mt-3 space-y-3 text-xs leading-5 text-white/65">
-                {checkoutRightsItems.length > 0 ? checkoutRightsItems.map((item) => <div key={`${item.title}-${item.licenseName}`} className="rounded-xl border border-white/10 bg-black/10 p-3"><p className="font-semibold text-white">{item.title} · {item.licenseName}</p><p>Formato: {item.deliveryFormat} · Uso comercial: {item.commercialUse ? "Sí" : "No"} · Exclusiva: {item.exclusive ? "Sí" : "No"}</p><p>Límites: {formatLimit(item.maxStreams, "sin límite")} streams · {formatLimit(item.maxDownloads, "sin límite")} descargas · {formatLimit(item.maxVideos, "sin límite")} videos.</p><p>{item.requiresCredit ? "Requiere acreditar al productor." : "No requiere crédito según esta licencia."}{item.terms ? ` Condiciones: ${item.terms}` : ""}</p></div>) : <p>El paquete se regirá por la licencia incluida y sus condiciones quedan detalladas en el contrato generado.</p>}
-                <p><strong className="text-white">Master:</strong> el alcance del instrumental se rige por la licencia seleccionada y no se transfieren derechos no indicados.</p>
-                <p><strong className="text-white">Composición:</strong> la compra no modifica automáticamente titularidades ni porcentajes de autoría.</p>
-                <p><strong className="text-white">Publishing:</strong> cualquier porcentaje no indicado requiere un acuerdo separado.</p>
+                {checkoutRightsItems.length > 0 ? checkoutRightsItems.map((item) => <div key={`${item.title}-${item.licenseName}`} className="rounded-xl border border-white/10 bg-black/10 p-3"><p className="font-semibold text-white">{item.title} · {item.licenseName}</p><p>{t("format")}: {item.deliveryFormat} · {t("commercialUse")}: {item.commercialUse ? t("yes") : t("no")} · {t("exclusive")}: {item.exclusive ? t("yes") : t("no")}</p><p>{t("limits")}: {formatLimit(item.maxStreams, t("unlimited"), language)} {t("streams")} · {formatLimit(item.maxDownloads, t("unlimited"), language)} {t("downloads")} · {formatLimit(item.maxVideos, t("unlimited"), language)} {t("videos")}.</p><p>{item.requiresCredit ? t("creditProducerRequired") : t("creditProducerNotRequired")}{item.terms ? ` ${t("termsLabel")}: ${item.terms}` : ""}</p></div>) : <p>{t("bundleLicenseTerms")}</p>}
+                <p><strong className="text-white">{t("masterRights")}:</strong> {t("instrumentalLicenseScope")}</p>
+                <p><strong className="text-white">{t("compositionRights")}:</strong> {t("compositionOwnership")}</p>
+                <p><strong className="text-white">{t("publishingRights")}:</strong> {t("separatePublishingAgreement")}</p>
               </div>
-              <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-white/80"><input type="checkbox" checked={rightsAccepted} onChange={(event) => setRightsAccepted(event.target.checked)} className="mt-1 h-4 w-4 accent-[#d8fa6d]" /><span>Acepto el resumen de derechos y las condiciones de la licencia. Esta aceptación quedará registrada junto con la compra.</span></label>
+              <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-white/80"><input type="checkbox" checked={rightsAccepted} onChange={(event) => setRightsAccepted(event.target.checked)} className="mt-1 h-4 w-4 accent-[#d8fa6d]" /><span>{t("acceptRightsSummary")}</span></label>
               <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-white/80">
                 <input type="checkbox" checked={platformTermsAccepted} onChange={(event) => setPlatformTermsAccepted(event.target.checked)} className="mt-1 h-4 w-4 accent-[#d8fa6d]" />
                 <span>{t("legalCheckoutConsent")} <Link href="/legal/terms" target="_blank" className="font-semibold text-[#d8fa6d] hover:text-white">{t("legalTermsTitle")}</Link> {t("and")} <Link href="/legal/privacy" target="_blank" className="font-semibold text-[#d8fa6d] hover:text-white">{t("legalPrivacyTitle")}</Link>.</span>

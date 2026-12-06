@@ -1074,6 +1074,7 @@ Object.assign(translations.de, {
 
 Object.assign(translations.es, {
   beats: "beats",
+  kits: "kits",
   withLicense: "con licencia",
   total: "Total",
   likeError: "No se pudo actualizar el like.",
@@ -1083,6 +1084,7 @@ Object.assign(translations.es, {
 });
 Object.assign(translations.en, {
   beats: "beats",
+  kits: "kits",
   withLicense: "with license",
   total: "Total",
   likeError: "Could not update the like.",
@@ -1091,7 +1093,8 @@ Object.assign(translations.en, {
   downloadError: "Could not prepare the download.",
 });
 Object.assign(translations.pt, {
-  beats: "beats",
+  beats: "instrumentais",
+  kits: "kits",
   withLicense: "com licença",
   total: "Total",
   likeError: "Não foi possível atualizar o like.",
@@ -1100,7 +1103,8 @@ Object.assign(translations.pt, {
   downloadError: "Não foi possível preparar o download.",
 });
 Object.assign(translations.it, {
-  beats: "beat",
+  beats: "basi",
+  kits: "kit",
   withLicense: "con licenza",
   total: "Totale",
   likeError: "Impossibile aggiornare il like.",
@@ -1110,6 +1114,7 @@ Object.assign(translations.it, {
 });
 Object.assign(translations.de, {
   beats: "Beats",
+  kits: "Kits",
   withLicense: "mit Lizenz",
   total: "Gesamt",
   likeError: "Like konnte nicht aktualisiert werden.",
@@ -1118,7 +1123,8 @@ Object.assign(translations.de, {
   downloadError: "Download konnte nicht vorbereitet werden.",
 });
 Object.assign(translations.fr, {
-  beats: "beats",
+  beats: "instrus",
+  kits: "kits",
   withLicense: "avec licence",
   total: "Total",
   likeError: "Impossible de mettre à jour le like.",
@@ -2294,6 +2300,206 @@ Object.assign(translations.fr, {
   playlistCopySuffix: "copie",
 });
 
+Object.assign(translations.es, {
+  producerStoreIntro: "Escuchá la selección de {name} y elegí cómo querés licenciar cada sonido.",
+  producerBeatsEmpty: "Este productor todavía no publicó beats.",
+  producerBeatsEmptyHint: "Volvé pronto para descubrir nuevos sonidos.",
+  availableLicenseSingular: "licencia disponible",
+  availableLicensesPlural: "licencias disponibles",
+  likes: "me gusta",
+  offerSendError: "No se pudo enviar la oferta.", offerSentToProducer: "Oferta enviada al productor.", makeOfferFor: "Oferta para", privateNegotiation: "Negociación privada", makeAnOffer: "Hacer una oferta", checkingSession: "Verificando sesión…", loginRequired: "Necesitás iniciar sesión", offerAccountHint: "Las ofertas y conversaciones quedan asociadas a tu cuenta.", offerSent: "Oferta enviada", offerConversationBackofficeHint: "Podés seguir la conversación desde el módulo Ofertas del backoffice.", viewNegotiation: "Ver negociación", publishedPrice: "Precio publicado", yourOfferArs: "Tu oferta en ARS", messageLabel: "Mensaje", optional: "(opcional)", offerMessagePlaceholder: "Contale al productor qué necesitás…", expiresAt: "Vence el", optionalMaxDays: "(opcional, máximo 30 días)", sending: "Enviando…", sendOffer: "Enviar oferta",
+  instrumental: "Instrumental", add: "Agregar", creditProducer: "Requiere acreditar al productor.",
+});
+Object.assign(translations.en, {
+  producerStoreIntro: "Listen to {name}’s selection and choose how you want to license each sound.",
+  producerBeatsEmpty: "This producer has not published any beats yet.",
+  producerBeatsEmptyHint: "Come back soon to discover new sounds.",
+  availableLicenseSingular: "license available",
+  availableLicensesPlural: "licenses available",
+  likes: "likes",
+  offerSendError: "We could not send the offer.", offerSentToProducer: "Offer sent to the producer.", makeOfferFor: "Offer for", privateNegotiation: "Private negotiation", makeAnOffer: "Make an offer", checkingSession: "Checking session…", loginRequired: "You need to sign in", offerAccountHint: "Offers and conversations are linked to your account.", offerSent: "Offer sent", offerConversationBackofficeHint: "You can continue the conversation in the Offers section of the back office.", viewNegotiation: "View negotiation", publishedPrice: "Listed price", yourOfferArs: "Your offer in ARS", messageLabel: "Message", optional: "(optional)", offerMessagePlaceholder: "Tell the producer what you need…", expiresAt: "Expires on", optionalMaxDays: "(optional, up to 30 days)", sending: "Sending…", sendOffer: "Send offer",
+  instrumental: "Instrumental", add: "Add", creditProducer: "Producer credit is required.",
+});
+Object.assign(translations.pt, {
+  producerStoreIntro: "Ouça a seleção de {name} e escolha como quer licenciar cada som.",
+  producerBeatsEmpty: "Este produtor ainda não publicou beats.",
+  producerBeatsEmptyHint: "Volte em breve para descobrir novos sons.",
+  availableLicenseSingular: "licença disponível",
+  availableLicensesPlural: "licenças disponíveis",
+  likes: "curtidas",
+  offerSendError: "Não foi possível enviar a oferta.", offerSentToProducer: "Oferta enviada ao produtor.", makeOfferFor: "Oferta para", privateNegotiation: "Negociação privada", makeAnOffer: "Fazer uma oferta", checkingSession: "Verificando sessão…", loginRequired: "Você precisa entrar na sua conta", offerAccountHint: "As ofertas e conversas ficam vinculadas à sua conta.", offerSent: "Oferta enviada", offerConversationBackofficeHint: "Você pode continuar a conversa na seção Ofertas do backoffice.", viewNegotiation: "Ver negociação", publishedPrice: "Preço anunciado", yourOfferArs: "Sua oferta em ARS", messageLabel: "Mensagem", optional: "(opcional)", offerMessagePlaceholder: "Conte ao produtor o que você precisa…", expiresAt: "Vence em", optionalMaxDays: "(opcional, máximo de 30 dias)", sending: "Enviando…", sendOffer: "Enviar oferta",
+  instrumental: "Instrumental", add: "Adicionar", creditProducer: "É necessário creditar o produtor.",
+});
+Object.assign(translations.it, {
+  producerStoreIntro: "Ascolta la selezione di {name} e scegli come vuoi concedere in licenza ogni suono.",
+  producerBeatsEmpty: "Questo produttore non ha ancora pubblicato beat.",
+  producerBeatsEmptyHint: "Torna presto per scoprire nuovi suoni.",
+  availableLicenseSingular: "licenza disponibile",
+  availableLicensesPlural: "licenze disponibili",
+  likes: "mi piace",
+  offerSendError: "Impossibile inviare l’offerta.", offerSentToProducer: "Offerta inviata al produttore.", makeOfferFor: "Offerta per", privateNegotiation: "Trattativa privata", makeAnOffer: "Fai un’offerta", checkingSession: "Verifica della sessione…", loginRequired: "Devi accedere", offerAccountHint: "Le offerte e le conversazioni sono associate al tuo account.", offerSent: "Offerta inviata", offerConversationBackofficeHint: "Puoi continuare la conversazione nella sezione Offerte del backoffice.", viewNegotiation: "Vedi trattativa", publishedPrice: "Prezzo pubblicato", yourOfferArs: "La tua offerta in ARS", messageLabel: "Messaggio", optional: "(facoltativo)", offerMessagePlaceholder: "Spiega al produttore cosa ti serve…", expiresAt: "Scade il", optionalMaxDays: "(facoltativo, massimo 30 giorni)", sending: "Invio…", sendOffer: "Invia offerta",
+  instrumental: "Strumentale", add: "Aggiungi", creditProducer: "È obbligatorio indicare il produttore.",
+});
+Object.assign(translations.de, {
+  producerStoreIntro: "Höre die Auswahl von {name} an und wähle, wie du jeden Sound lizenzieren möchtest.",
+  producerBeatsEmpty: "Dieser Produzent hat noch keine Beats veröffentlicht.",
+  producerBeatsEmptyHint: "Komm bald wieder und entdecke neue Sounds.",
+  availableLicenseSingular: "Lizenz verfügbar",
+  availableLicensesPlural: "Lizenzen verfügbar",
+  likes: "Likes",
+  offerSendError: "Das Angebot konnte nicht gesendet werden.", offerSentToProducer: "Angebot an den Produzenten gesendet.", makeOfferFor: "Angebot für", privateNegotiation: "Private Verhandlung", makeAnOffer: "Angebot machen", checkingSession: "Sitzung wird geprüft…", loginRequired: "Bitte melde dich an", offerAccountHint: "Angebote und Gespräche sind mit deinem Konto verknüpft.", offerSent: "Angebot gesendet", offerConversationBackofficeHint: "Du kannst das Gespräch im Bereich Angebote des Backoffice fortsetzen.", viewNegotiation: "Verhandlung ansehen", publishedPrice: "Angebotener Preis", yourOfferArs: "Dein Angebot in ARS", messageLabel: "Nachricht", optional: "(optional)", offerMessagePlaceholder: "Sag dem Produzenten, was du brauchst…", expiresAt: "Läuft ab am", optionalMaxDays: "(optional, höchstens 30 Tage)", sending: "Wird gesendet…", sendOffer: "Angebot senden",
+  instrumental: "Instrumental", add: "Hinzufügen", creditProducer: "Der Produzent muss genannt werden.",
+});
+Object.assign(translations.fr, {
+  producerStoreIntro: "Écoutez la sélection de {name} et choisissez comment obtenir une licence pour chaque son.",
+  producerBeatsEmpty: "Ce producteur n’a pas encore publié de beats.",
+  producerBeatsEmptyHint: "Revenez bientôt pour découvrir de nouveaux sons.",
+  availableLicenseSingular: "licence disponible",
+  availableLicensesPlural: "licences disponibles",
+  likes: "mentions J’aime",
+  offerSendError: "Impossible d’envoyer l’offre.", offerSentToProducer: "Offre envoyée au producteur.", makeOfferFor: "Offre pour", privateNegotiation: "Négociation privée", makeAnOffer: "Faire une offre", checkingSession: "Vérification de la session…", loginRequired: "Vous devez vous connecter", offerAccountHint: "Les offres et les conversations sont associées à votre compte.", offerSent: "Offre envoyée", offerConversationBackofficeHint: "Vous pouvez poursuivre la conversation dans la section Offres du backoffice.", viewNegotiation: "Voir la négociation", publishedPrice: "Prix affiché", yourOfferArs: "Votre offre en ARS", messageLabel: "Message", optional: "(facultatif)", offerMessagePlaceholder: "Indiquez au producteur ce dont vous avez besoin…", expiresAt: "Expire le", optionalMaxDays: "(facultatif, 30 jours maximum)", sending: "Envoi…", sendOffer: "Envoyer l’offre",
+  instrumental: "Instrumental", add: "Ajouter", creditProducer: "Le producteur doit être crédité.",
+});
+
+Object.assign(translations.es, { publicPlaylistLabel: "Playlist pública", curatedBy: "Curada por", publicPlaylistEmpty: "Esta playlist todavía no tiene beats publicados.", sharePlaylistMessage: "Escuchá esta playlist en Mundo Sonoro", exploreMoreBeats: "Explorar más beats" });
+Object.assign(translations.en, { publicPlaylistLabel: "Public playlist", curatedBy: "Curated by", publicPlaylistEmpty: "This playlist does not have any published beats yet.", sharePlaylistMessage: "Listen to this playlist on Mundo Sonoro", exploreMoreBeats: "Explore more beats" });
+Object.assign(translations.pt, { publicPlaylistLabel: "Playlist pública", curatedBy: "Curada por", publicPlaylistEmpty: "Esta playlist ainda não tem beats publicados.", sharePlaylistMessage: "Ouça esta playlist no Mundo Sonoro", exploreMoreBeats: "Explore mais beats" });
+Object.assign(translations.it, { publicPlaylistLabel: "Playlist pubblica", curatedBy: "A cura di", publicPlaylistEmpty: "Questa playlist non contiene ancora beat pubblicati.", sharePlaylistMessage: "Ascolta questa playlist su Mundo Sonoro", exploreMoreBeats: "Scopri altri beat" });
+Object.assign(translations.de, { publicPlaylistLabel: "Öffentliche Playlist", curatedBy: "Kuratiert von", publicPlaylistEmpty: "Diese Playlist enthält noch keine veröffentlichten Beats.", sharePlaylistMessage: "Höre dir diese Playlist auf Mundo Sonoro an", exploreMoreBeats: "Weitere Beats entdecken" });
+Object.assign(translations.fr, { publicPlaylistLabel: "Playlist publique", curatedBy: "Sélectionnée par", publicPlaylistEmpty: "Cette playlist ne contient pas encore de beats publiés.", sharePlaylistMessage: "Écoutez cette playlist sur Mundo Sonoro", exploreMoreBeats: "Découvrir d’autres beats" });
+
+Object.assign(translations.es, {
+  serviceOrderRequired: "Completá tu email y el briefing.",
+  loginToRequestService: "Necesitás iniciar sesión para solicitar un servicio.",
+  serviceOrderCreateError: "No se pudo crear el pedido.",
+  requestServiceFor: "Solicitar",
+  customRequest: "Solicitud personalizada",
+  deliveryInDays: "entrega en {days} días",
+  contactEmail: "Email de contacto",
+  emailPlaceholder: "tu@email.com",
+  briefing: "Briefing",
+  briefingPlaceholder: "Contá referencias, género, BPM, tonalidad, fecha y qué necesitás recibir…",
+  referenceFile: "Archivo de referencia",
+  serviceOrderInfo: "Después de enviar el briefing vas a poder pagar el pedido con Mercado Pago. El productor podrá aceptar, entregar archivos y recibir solicitudes de revisión desde su panel.",
+  cancel: "Cancelar",
+  createOrder: "Crear pedido",
+});
+Object.assign(translations.en, {
+  serviceOrderRequired: "Enter your email and project brief.",
+  loginToRequestService: "Sign in to request a service.",
+  serviceOrderCreateError: "Could not create the order.",
+  requestServiceFor: "Request",
+  customRequest: "Custom request",
+  deliveryInDays: "delivery in {days} days",
+  contactEmail: "Contact email",
+  emailPlaceholder: "you@email.com",
+  briefing: "Project brief",
+  briefingPlaceholder: "Share references, genre, BPM, key, deadline, and what you need…",
+  referenceFile: "Reference file",
+  serviceOrderInfo: "After you submit the brief, you can pay for the order with Mercado Pago. The producer can accept it, deliver files, and receive revision requests from their dashboard.",
+  cancel: "Cancel",
+  createOrder: "Create order",
+});
+Object.assign(translations.pt, {
+  serviceOrderRequired: "Preencha seu email e o briefing.",
+  loginToRequestService: "Entre na sua conta para solicitar um serviço.",
+  serviceOrderCreateError: "Não foi possível criar o pedido.",
+  requestServiceFor: "Solicitar",
+  customRequest: "Solicitação personalizada",
+  deliveryInDays: "entrega em {days} dias",
+  contactEmail: "Email de contato",
+  emailPlaceholder: "seu@email.com",
+  briefing: "Briefing",
+  briefingPlaceholder: "Conte referências, gênero, BPM, tonalidade, prazo e o que você precisa…",
+  referenceFile: "Arquivo de referência",
+  serviceOrderInfo: "Depois de enviar o briefing, você poderá pagar o pedido com Mercado Pago. O produtor poderá aceitá-lo, entregar arquivos e receber solicitações de revisão pelo painel.",
+  cancel: "Cancelar",
+  createOrder: "Criar pedido",
+});
+Object.assign(translations.it, {
+  serviceOrderRequired: "Inserisci la tua email e il brief.",
+  loginToRequestService: "Accedi per richiedere un servizio.",
+  serviceOrderCreateError: "Impossibile creare l’ordine.",
+  requestServiceFor: "Richiedi",
+  customRequest: "Richiesta personalizzata",
+  deliveryInDays: "consegna in {days} giorni",
+  contactEmail: "Email di contatto",
+  emailPlaceholder: "tu@email.com",
+  briefing: "Brief",
+  briefingPlaceholder: "Indica riferimenti, genere, BPM, tonalità, scadenza e cosa ti serve…",
+  referenceFile: "File di riferimento",
+  serviceOrderInfo: "Dopo aver inviato il brief potrai pagare l’ordine con Mercado Pago. Il produttore potrà accettarlo, consegnare file e ricevere richieste di revisione dal pannello.",
+  cancel: "Annulla",
+  createOrder: "Crea ordine",
+});
+Object.assign(translations.de, {
+  serviceOrderRequired: "Gib deine E-Mail-Adresse und das Briefing ein.",
+  loginToRequestService: "Melde dich an, um einen Service anzufragen.",
+  serviceOrderCreateError: "Der Auftrag konnte nicht erstellt werden.",
+  requestServiceFor: "Anfragen",
+  customRequest: "Individuelle Anfrage",
+  deliveryInDays: "Lieferung in {days} Tagen",
+  contactEmail: "Kontakt-E-Mail",
+  emailPlaceholder: "du@email.com",
+  briefing: "Briefing",
+  briefingPlaceholder: "Nenne Referenzen, Genre, BPM, Tonart, Termin und was du benötigst…",
+  referenceFile: "Archivo de referencia",
+  serviceOrderInfo: "Después de enviar el briefing, podés pagar el pedido con Mercado Pago. El productor podrá aceptarlo, entregar archivos y recibir solicitudes de revisión desde su panel.",
+  cancel: "Cancelar",
+  createOrder: "Crear pedido",
+});
+Object.assign(translations.fr, {
+  serviceOrderRequired: "Saisissez votre e-mail et le brief.",
+  loginToRequestService: "Connectez-vous pour demander un service.",
+  serviceOrderCreateError: "Impossible de créer la commande.",
+  requestServiceFor: "Demander",
+  customRequest: "Demande personnalisée",
+  deliveryInDays: "livraison sous {days} jours",
+  contactEmail: "E-mail de contact",
+  emailPlaceholder: "vous@email.com",
+  briefing: "Brief",
+  briefingPlaceholder: "Indiquez références, genre, BPM, tonalité, échéance et besoins…",
+  referenceFile: "Fichier de référence",
+  serviceOrderInfo: "Après l’envoi du brief, vous pourrez payer la commande avec Mercado Pago. Le producteur pourra l’accepter, livrer des fichiers et recevoir des demandes de révision depuis son tableau de bord.",
+  cancel: "Annuler",
+  createOrder: "Créer la commande",
+});
+
+const additionalStorefrontTranslations: Record<Language, Record<string, string>> = {
+  es: { startingAt: "Desde", deliveryInDays: "Entrega en {days} días", revisionSingular: "revisión", revisionPlural: "revisiones", contactEmail: "Email de contacto", emailPlaceholder: "tu@email.com", briefing: "Briefing", briefingPlaceholder: "Contanos referencias, género, BPM, tonalidad, fecha y necesidades…", serviceOrderInfo: "Después de enviar el briefing, podés pagar el pedido con Mercado Pago. El productor podrá aceptarlo, entregar archivos y recibir solicitudes de revisión desde su panel.", cancel: "Cancelar", createOrder: "Crear pedido", downloadKit: "Descargar kit", buyKit: "Comprar kit", futureParticipation: "participación futura", royaltyFree: "royalty-free", inviteCode: "Código de invitación", rightsSummaryBeforePayment: "Resumen de derechos antes del pago", format: "Formato", commercialUse: "Uso comercial", exclusive: "Exclusiva", yes: "Sí", no: "No", limits: "Límites", streams: "reproducciones", downloads: "descargas", videos: "videos", creditProducerRequired: "Requiere acreditar al productor.", creditProducerNotRequired: "No requiere crédito según esta licencia.", bundleLicenseTerms: "El paquete se regirá por la licencia incluida y sus condiciones quedan detalladas en el contrato generado.", masterRights: "Master", instrumentalLicenseScope: "El alcance del instrumental se rige por la licencia seleccionada y no se transfieren derechos no indicados.", compositionRights: "Composición", compositionOwnership: "La compra no modifica automáticamente titularidades ni porcentajes de autoría.", publishingRights: "Publishing", separatePublishingAgreement: "Cualquier porcentaje no indicado requiere un acuerdo separado.", acceptRightsSummary: "Acepto el resumen de derechos y las condiciones de la licencia. Esta aceptación quedará registrada junto con la compra.", emptyCart: "Tu carrito está vacío.", changeCartLicenseHint: "Podés cambiar la licencia de un beat desde el listado antes de continuar.", participationFuture: "participación futura" },
+  en: { serviceOrderRequired: "Enter your email and project brief.", loginToRequestService: "Sign in to request a service.", serviceOrderCreateError: "Could not create the order.", requestServiceFor: "Request", customRequest: "Custom request", startingAt: "Starting at", deliveryInDays: "Delivery in {days} days", revisionSingular: "revision", revisionPlural: "revisions", contactEmail: "Contact email", emailPlaceholder: "you@email.com", briefing: "Project brief", briefingPlaceholder: "Share references, genre, BPM, key, deadline, and requirements…", referenceFile: "Reference file", serviceOrderInfo: "After sending the brief, you can pay with Mercado Pago. The producer can accept the order, deliver files, and receive revision requests from their dashboard.", cancel: "Cancel", createOrder: "Create order", downloadKit: "Download kit", buyKit: "Buy kit", futureParticipation: "future participation", royaltyFree: "royalty-free", inviteCode: "Invitation code", rightsSummaryBeforePayment: "Rights summary before payment", format: "Format", commercialUse: "Commercial use", exclusive: "Exclusive", yes: "Yes", no: "No", limits: "Limits", streams: "streams", downloads: "downloads", videos: "videos", creditProducerRequired: "Producer credit is required.", creditProducerNotRequired: "Credit is not required under this license.", bundleLicenseTerms: "The package is governed by the included license; its terms are detailed in the generated contract.", masterRights: "Master", instrumentalLicenseScope: "The instrumental is governed by the selected license; no unstated rights are transferred.", compositionRights: "Composition", compositionOwnership: "The purchase does not automatically change ownership or authorship percentages.", publishingRights: "Publishing", separatePublishingAgreement: "Any unspecified share requires a separate agreement.", acceptRightsSummary: "I accept this rights summary and the license terms. This acceptance will be recorded with the purchase.", emptyCart: "Your cart is empty.", changeCartLicenseHint: "You can change a beat’s license in the list before continuing.", participationFuture: "future participation" },
+  pt: { serviceOrderRequired: "Informe seu e-mail e o briefing.", loginToRequestService: "Entre na sua conta para solicitar um serviço.", serviceOrderCreateError: "Não foi possível criar o pedido.", requestServiceFor: "Solicitar", customRequest: "Solicitação personalizada", startingAt: "A partir de", deliveryInDays: "Entrega em {days} dias", revisionSingular: "revisão", revisionPlural: "revisões", contactEmail: "E-mail de contato", emailPlaceholder: "voce@email.com", briefing: "Briefing", briefingPlaceholder: "Conte suas referências, gênero, BPM, tom, prazo e necessidades…", referenceFile: "Arquivo de referência", serviceOrderInfo: "Após enviar o briefing, você poderá pagar com Mercado Pago. O produtor poderá aceitar o pedido, entregar arquivos e receber solicitações de revisão pelo painel.", cancel: "Cancelar", createOrder: "Criar pedido", downloadKit: "Baixar kit", buyKit: "Comprar kit", futureParticipation: "participação futura", royaltyFree: "royalty-free", inviteCode: "Código de convite", rightsSummaryBeforePayment: "Resumo dos direitos antes do pagamento", format: "Formato", commercialUse: "Uso comercial", exclusive: "Exclusiva", yes: "Sim", no: "Não", limits: "Limites", streams: "reproduções", downloads: "downloads", videos: "vídeos", creditProducerRequired: "É necessário dar crédito ao produtor.", creditProducerNotRequired: "Esta licença não exige crédito.", bundleLicenseTerms: "O pacote será regido pela licença incluída, com os termos detalhados no contrato gerado.", masterRights: "Master", instrumentalLicenseScope: "O instrumental segue a licença selecionada; nenhum direito não especificado é transferido.", compositionRights: "Composição", compositionOwnership: "A compra não altera automaticamente a titularidade nem as porcentagens de autoria.", publishingRights: "Publishing", separatePublishingAgreement: "Qualquer porcentagem não especificada exige um acordo separado.", acceptRightsSummary: "Aceito este resumo dos direitos e os termos da licença. O aceite será registrado junto à compra.", emptyCart: "Seu carrinho está vazio.", changeCartLicenseHint: "Você pode alterar a licença de um beat na lista antes de continuar.", participationFuture: "participação futura" },
+  it: { serviceOrderRequired: "Inserisci la tua e-mail e il brief.", loginToRequestService: "Accedi per richiedere un servizio.", serviceOrderCreateError: "Impossibile creare l’ordine.", requestServiceFor: "Richiedi", customRequest: "Richiesta personalizzata", startingAt: "A partire da", deliveryInDays: "Consegna in {days} giorni", revisionSingular: "revisione", revisionPlural: "revisioni", contactEmail: "E-mail di contatto", emailPlaceholder: "tu@email.com", briefing: "Brief", briefingPlaceholder: "Indica riferimenti, genere, BPM, tonalità, scadenza ed esigenze…", referenceFile: "File di riferimento", serviceOrderInfo: "Dopo aver inviato il brief, potrai pagare con Mercado Pago. Il produttore potrà accettare l’ordine, consegnare file e ricevere richieste di revisione dal pannello.", cancel: "Annulla", createOrder: "Crea ordine", downloadKit: "Scarica kit", buyKit: "Acquista kit", futureParticipation: "partecipazione futura", royaltyFree: "royalty-free", inviteCode: "Codice invito", rightsSummaryBeforePayment: "Riepilogo dei diritti prima del pagamento", format: "Formato", commercialUse: "Uso commerciale", exclusive: "Esclusiva", yes: "Sì", no: "No", limits: "Limiti", streams: "riproduzioni", downloads: "download", videos: "video", creditProducerRequired: "È obbligatorio indicare il produttore.", creditProducerNotRequired: "Questa licenza non richiede crediti.", bundleLicenseTerms: "Il pacchetto è regolato dalla licenza inclusa, con i termini indicati nel contratto generato.", masterRights: "Master", instrumentalLicenseScope: "L’instrumental è regolato dalla licenza selezionata; non vengono trasferiti diritti non indicati.", compositionRights: "Composizione", compositionOwnership: "L’acquisto non modifica automaticamente la titolarità o le percentuali d’autore.", publishingRights: "Publishing", separatePublishingAgreement: "Qualsiasi quota non indicata richiede un accordo separato.", acceptRightsSummary: "Accetto il riepilogo dei diritti e i termini della licenza. L’accettazione sarà registrata con l’acquisto.", emptyCart: "Il carrello è vuoto.", changeCartLicenseHint: "Puoi cambiare la licenza di un beat nell’elenco prima di continuare.", participationFuture: "partecipazione futura" },
+  de: { serviceOrderRequired: "Gib deine E-Mail-Adresse und das Briefing ein.", loginToRequestService: "Melde dich an, um einen Service anzufragen.", serviceOrderCreateError: "Der Auftrag konnte nicht erstellt werden.", requestServiceFor: "Anfragen", customRequest: "Individuelle Anfrage", startingAt: "Ab", deliveryInDays: "Lieferung in {days} Tagen", revisionSingular: "Überarbeitung", revisionPlural: "Überarbeitungen", contactEmail: "Kontakt-E-Mail", emailPlaceholder: "du@email.com", briefing: "Briefing", briefingPlaceholder: "Nenne Referenzen, Genre, BPM, Tonart, Frist und Anforderungen…", referenceFile: "Referenzdatei", serviceOrderInfo: "Nach dem Briefing kannst du den Auftrag mit Mercado Pago bezahlen. Der Produzent kann ihn annehmen, Dateien liefern und Überarbeitungswünsche im Dashboard erhalten.", cancel: "Abbrechen", createOrder: "Auftrag erstellen", downloadKit: "Kit herunterladen", buyKit: "Kit kaufen", futureParticipation: "künftige Beteiligung", royaltyFree: "royalty-frei", inviteCode: "Einladungscode", rightsSummaryBeforePayment: "Rechteübersicht vor der Zahlung", format: "Format", commercialUse: "Kommerzielle Nutzung", exclusive: "Exklusiv", yes: "Ja", no: "Nein", limits: "Grenzen", streams: "Streams", downloads: "Downloads", videos: "Videos", creditProducerRequired: "Der Produzent muss genannt werden.", creditProducerNotRequired: "Diese Lizenz verlangt keine Namensnennung.", bundleLicenseTerms: "Für das Paket gilt die enthaltene Lizenz; die Bedingungen stehen im erstellten Vertrag.", masterRights: "Master", instrumentalLicenseScope: "Für das Instrumental gilt die ausgewählte Lizenz; nicht genannte Rechte werden nicht übertragen.", compositionRights: "Komposition", compositionOwnership: "Der Kauf ändert Eigentum oder Urheberanteile nicht automatisch.", publishingRights: "Publishing", separatePublishingAgreement: "Nicht angegebene Anteile erfordern eine separate Vereinbarung.", acceptRightsSummary: "Ich akzeptiere diese Rechteübersicht und die Lizenzbedingungen. Die Zustimmung wird beim Kauf gespeichert.", emptyCart: "Dein Warenkorb ist leer.", changeCartLicenseHint: "Du kannst die Lizenz eines Beats vor dem Fortfahren in der Liste ändern.", participationFuture: "künftige Beteiligung" },
+  fr: { startingAt: "À partir de", revisionSingular: "révision", revisionPlural: "révisions", downloadKit: "Télécharger le kit", buyKit: "Acheter le kit", futureParticipation: "participation future", royaltyFree: "libre de droits", inviteCode: "Code d’invitation", rightsSummaryBeforePayment: "Résumé des droits avant le paiement", format: "Format", commercialUse: "Usage commercial", exclusive: "Exclusif", yes: "Oui", no: "Non", limits: "Limites", streams: "écoutes", downloads: "téléchargements", videos: "vidéos", creditProducerRequired: "Le producteur doit être crédité.", creditProducerNotRequired: "Cette licence n’exige pas de crédit.", bundleLicenseTerms: "Le forfait est régi par la licence incluse, dont les conditions figurent dans le contrat généré.", masterRights: "Master", instrumentalLicenseScope: "L’instrumental est régi par la licence choisie ; aucun droit non indiqué n’est transféré.", compositionRights: "Composition", compositionOwnership: "L’achat ne modifie pas automatiquement la propriété ni les parts d’auteur.", publishingRights: "Publishing", separatePublishingAgreement: "Toute part non indiquée nécessite un accord séparé.", acceptRightsSummary: "J’accepte ce résumé des droits et les conditions de la licence. Cette acceptation sera enregistrée avec l’achat.", emptyCart: "Votre panier est vide.", changeCartLicenseHint: "Vous pouvez changer la licence d’un beat dans la liste avant de continuer.", participationFuture: "participation future" },
+};
+for (const language of Object.keys(additionalStorefrontTranslations) as Language[]) {
+  Object.assign(translations[language], additionalStorefrontTranslations[language]);
+}
+
+const checkoutAndServiceCopy: Record<Language, Record<string, string>> = {
+  es: { serviceOrderRequired: "Completá tu email y el briefing.", loginToRequestService: "Necesitás iniciar sesión para solicitar un servicio.", serviceOrderCreateError: "No se pudo crear el pedido.", requestService: "Solicitar servicio", deliveryInDays: "Entrega en {days} días", contactEmail: "Email de contacto", emailPlaceholder: "tu@email.com", briefing: "Briefing", briefingPlaceholder: "Contanos referencias, género, BPM, tonalidad, fecha y necesidades…", referenceFile: "Archivo de referencia", serviceOrderInfo: "Después de enviar el briefing, podés pagar el pedido con Mercado Pago. El productor podrá aceptarlo, entregar archivos y recibir solicitudes de revisión desde su panel.", selectedBeats: "{count} beats seleccionados", kitLicense: "Licencia del kit", termsLabel: "Condiciones", offerAccepted: "Oferta aceptada", offerNotFound: "No pudimos encontrar esta oferta.", paymentSent: "Pago enviado", orderStatus: "Orden {orderId} · estado {status}", backToStore: "Volver a la tienda", offerUnavailable: "Esta oferta ya no está disponible para pagar.", negotiationWith: "negociación con", agreedPrice: "Precio acordado", offerPaymentDetails: "Formato: {format}. Los derechos se activan cuando el pago sea aprobado y se genera el contrato correspondiente.", rightsSummary: "Resumen de derechos", streamsLabel: "Reproducciones", downloadsLabel: "Descargas", videosLabel: "Videos", creditRequired: "Requiere crédito.", creditNotRequired: "No requiere crédito.", conditions: "Condiciones", masterTerms: "Se rige por la licencia.", compositionPublishingTerms: "No cambian automáticamente y cualquier split requiere acuerdo separado.", acceptRightsAndTerms: "Acepto este resumen y las condiciones de la licencia.", confirmationEmail: "Email de confirmación", mercadoPagoNotConfigured: "Mercado Pago todavía no está configurado.", offerLoadError: "No se pudo cargar la oferta.", confirmationEmailRequired: "Necesitamos tu email de confirmación.", mercadoPagoPaymentError: "Mercado Pago no pudo procesar el pago.", paymentProcessError: "No se pudo procesar el pago." },
+  en: { serviceOrderRequired: "Enter your email and project brief.", loginToRequestService: "Sign in to request a service.", serviceOrderCreateError: "Could not create the order.", requestService: "Request service", deliveryInDays: "Delivery in {days} days", contactEmail: "Contact email", emailPlaceholder: "you@email.com", briefing: "Project brief", briefingPlaceholder: "Share references, genre, BPM, key, deadline, and requirements…", referenceFile: "Reference file", serviceOrderInfo: "After sending the brief, you can pay with Mercado Pago. The producer can accept the order, deliver files, and receive revision requests from their dashboard.", selectedBeats: "{count} beats selected", kitLicense: "Kit license", termsLabel: "Terms", offerAccepted: "Offer accepted", offerNotFound: "We could not find this offer.", paymentSent: "Payment submitted", orderStatus: "Order {orderId} · status {status}", backToStore: "Back to the store", offerUnavailable: "This offer is no longer available for payment.", negotiationWith: "negotiated with", agreedPrice: "Agreed price", offerPaymentDetails: "Format: {format}. Rights activate after payment is approved and the corresponding contract is generated.", rightsSummary: "Rights summary", streamsLabel: "Streams", downloadsLabel: "Downloads", videosLabel: "Videos", creditRequired: "Credit required.", creditNotRequired: "Credit not required.", conditions: "Terms", masterTerms: "Governed by the license.", compositionPublishingTerms: "Do not change automatically; any split requires a separate agreement.", acceptRightsAndTerms: "I accept this summary and the license terms.", confirmationEmail: "Confirmation email", mercadoPagoNotConfigured: "Mercado Pago is not configured yet.", offerLoadError: "Could not load the offer.", confirmationEmailRequired: "Enter your confirmation email.", mercadoPagoPaymentError: "Mercado Pago could not process the payment.", paymentProcessError: "Could not process the payment." },
+  pt: { serviceOrderRequired: "Informe seu e-mail e o briefing.", loginToRequestService: "Entre na sua conta para solicitar um serviço.", serviceOrderCreateError: "Não foi possível criar o pedido.", requestService: "Solicitar serviço", deliveryInDays: "Entrega em {days} dias", contactEmail: "E-mail de contato", emailPlaceholder: "voce@email.com", briefing: "Briefing", briefingPlaceholder: "Conte suas referências, gênero, BPM, tom, prazo e necessidades…", referenceFile: "Arquivo de referência", serviceOrderInfo: "Após enviar o briefing, você poderá pagar com Mercado Pago. O produtor poderá aceitar o pedido, entregar arquivos e receber solicitações de revisão pelo painel.", selectedBeats: "{count} beats selecionados", kitLicense: "Licença do kit", termsLabel: "Termos", offerAccepted: "Oferta aceita", offerNotFound: "Não encontramos esta oferta.", paymentSent: "Pagamento enviado", orderStatus: "Pedido {orderId} · status {status}", backToStore: "Voltar à loja", offerUnavailable: "Esta oferta não está mais disponível para pagamento.", negotiationWith: "negociação com", agreedPrice: "Preço acordado", offerPaymentDetails: "Formato: {format}. Os direitos são ativados após a aprovação do pagamento e a geração do contrato correspondente.", rightsSummary: "Resumo dos direitos", streamsLabel: "Reproduções", downloadsLabel: "Downloads", videosLabel: "Vídeos", creditRequired: "Crédito obrigatório.", creditNotRequired: "Crédito não obrigatório.", conditions: "Termos", masterTerms: "Regido pela licença.", compositionPublishingTerms: "Não mudam automaticamente; qualquer divisão exige um acordo separado.", acceptRightsAndTerms: "Aceito este resumo e os termos da licença.", confirmationEmail: "E-mail de confirmação", mercadoPagoNotConfigured: "O Mercado Pago ainda não está configurado.", offerLoadError: "Não foi possível carregar a oferta.", confirmationEmailRequired: "Informe seu e-mail de confirmação.", mercadoPagoPaymentError: "O Mercado Pago não conseguiu processar o pagamento.", paymentProcessError: "Não foi possível processar o pagamento." },
+  it: { serviceOrderRequired: "Inserisci la tua e-mail e il brief.", loginToRequestService: "Accedi per richiedere un servizio.", serviceOrderCreateError: "Impossibile creare l’ordine.", requestService: "Richiedi il servizio", deliveryInDays: "Consegna in {days} giorni", contactEmail: "E-mail di contatto", emailPlaceholder: "tu@email.com", briefing: "Brief", briefingPlaceholder: "Indica riferimenti, genere, BPM, tonalità, scadenza ed esigenze…", referenceFile: "File di riferimento", serviceOrderInfo: "Dopo aver inviato il brief, potrai pagare con Mercado Pago. Il produttore potrà accettare l’ordine, consegnare file e ricevere richieste di revisione dal pannello.", selectedBeats: "{count} beat selezionati", kitLicense: "Licenza del kit", termsLabel: "Condizioni", offerAccepted: "Offerta accettata", offerNotFound: "Impossibile trovare questa offerta.", paymentSent: "Pagamento inviato", orderStatus: "Ordine {orderId} · stato {status}", backToStore: "Torna al negozio", offerUnavailable: "Questa offerta non è più disponibile per il pagamento.", negotiationWith: "trattativa con", agreedPrice: "Prezzo concordato", offerPaymentDetails: "Formato: {format}. I diritti si attivano dopo l’approvazione del pagamento e la generazione del contratto corrispondente.", rightsSummary: "Riepilogo dei diritti", streamsLabel: "Riproduzioni", downloadsLabel: "Download", videosLabel: "Video", creditRequired: "Crediti obbligatori.", creditNotRequired: "Crediti non richiesti.", conditions: "Condizioni", masterTerms: "Regolato dalla licenza.", compositionPublishingTerms: "Non cambiano automaticamente; qualsiasi split richiede un accordo separato.", acceptRightsAndTerms: "Accetto questo riepilogo e i termini della licenza.", confirmationEmail: "E-mail di conferma", mercadoPagoNotConfigured: "Mercado Pago non è ancora configurato.", offerLoadError: "Impossibile caricare l’offerta.", confirmationEmailRequired: "Inserisci la tua e-mail di conferma.", mercadoPagoPaymentError: "Mercado Pago non è riuscito a elaborare il pagamento.", paymentProcessError: "Impossibile elaborare il pagamento." },
+  de: { serviceOrderRequired: "Gib deine E-Mail-Adresse und das Briefing ein.", loginToRequestService: "Melde dich an, um einen Service anzufragen.", serviceOrderCreateError: "Der Auftrag konnte nicht erstellt werden.", requestService: "Service anfragen", deliveryInDays: "Lieferung in {days} Tagen", contactEmail: "Kontakt-E-Mail", emailPlaceholder: "du@email.com", briefing: "Briefing", briefingPlaceholder: "Nenne Referenzen, Genre, BPM, Tonart, Frist und Anforderungen…", referenceFile: "Referenzdatei", serviceOrderInfo: "Nach dem Briefing kannst du den Auftrag mit Mercado Pago bezahlen. Der Produzent kann ihn annehmen, Dateien liefern und Überarbeitungswünsche im Dashboard erhalten.", selectedBeats: "{count} Beats ausgewählt", kitLicense: "Kit-Lizenz", termsLabel: "Bedingungen", offerAccepted: "Angebot angenommen", offerNotFound: "Dieses Angebot wurde nicht gefunden.", paymentSent: "Zahlung übermittelt", orderStatus: "Bestellung {orderId} · Status {status}", backToStore: "Zurück zum Shop", offerUnavailable: "Dieses Angebot kann nicht mehr bezahlt werden.", negotiationWith: "Verhandlung mit", agreedPrice: "Vereinbarter Preis", offerPaymentDetails: "Format: {format}. Die Rechte gelten nach Zahlungsfreigabe und Erstellung des zugehörigen Vertrags.", rightsSummary: "Rechteübersicht", streamsLabel: "Streams", downloadsLabel: "Downloads", videosLabel: "Videos", creditRequired: "Namensnennung erforderlich.", creditNotRequired: "Keine Namensnennung erforderlich.", conditions: "Bedingungen", masterTerms: "Es gilt die Lizenz.", compositionPublishingTerms: "Ändern sich nicht automatisch; jede Aufteilung erfordert eine separate Vereinbarung.", acceptRightsAndTerms: "Ich akzeptiere diese Übersicht und die Lizenzbedingungen.", confirmationEmail: "Bestätigungs-E-Mail", mercadoPagoNotConfigured: "Mercado Pago ist noch nicht eingerichtet.", offerLoadError: "Das Angebot konnte nicht geladen werden.", confirmationEmailRequired: "Gib deine Bestätigungs-E-Mail ein.", mercadoPagoPaymentError: "Mercado Pago konnte die Zahlung nicht verarbeiten.", paymentProcessError: "Die Zahlung konnte nicht verarbeitet werden." },
+  fr: { serviceOrderRequired: "Saisissez votre e-mail et le brief.", loginToRequestService: "Connectez-vous pour demander un service.", serviceOrderCreateError: "Impossible de créer la commande.", requestService: "Demander le service", deliveryInDays: "Livraison sous {days} jours", contactEmail: "E-mail de contact", emailPlaceholder: "vous@email.com", briefing: "Brief", briefingPlaceholder: "Indiquez références, genre, BPM, tonalité, échéance et besoins…", referenceFile: "Fichier de référence", serviceOrderInfo: "Après l’envoi du brief, vous pourrez payer la commande avec Mercado Pago. Le producteur pourra l’accepter, livrer des fichiers et recevoir des demandes de révision depuis son tableau de bord.", selectedBeats: "{count} beats sélectionnés", kitLicense: "Licence du kit", termsLabel: "Conditions", offerAccepted: "Offre acceptée", offerNotFound: "Nous n’avons pas trouvé cette offre.", paymentSent: "Paiement envoyé", orderStatus: "Commande {orderId} · statut {status}", backToStore: "Retour à la boutique", offerUnavailable: "Cette offre n’est plus disponible au paiement.", negotiationWith: "négociation avec", agreedPrice: "Prix convenu", offerPaymentDetails: "Format : {format}. Les droits sont activés après validation du paiement et génération du contrat correspondant.", rightsSummary: "Résumé des droits", streamsLabel: "Écoutes", downloadsLabel: "Téléchargements", videosLabel: "Vidéos", creditRequired: "Crédit requis.", creditNotRequired: "Crédit non requis.", conditions: "Conditions", masterTerms: "Régis par la licence.", compositionPublishingTerms: "Ne changent pas automatiquement ; toute répartition exige un accord séparé.", acceptRightsAndTerms: "J’accepte ce résumé et les conditions de la licence.", confirmationEmail: "E-mail de confirmation", mercadoPagoNotConfigured: "Mercado Pago n’est pas encore configuré.", offerLoadError: "Impossible de charger l’offre.", confirmationEmailRequired: "Saisissez votre e-mail de confirmation.", mercadoPagoPaymentError: "Mercado Pago n’a pas pu traiter le paiement.", paymentProcessError: "Impossible de traiter le paiement." },
+};
+for (const language of Object.keys(checkoutAndServiceCopy) as Language[]) {
+  Object.assign(translations[language], checkoutAndServiceCopy[language]);
+}
+const visibleFilterCopy: Record<Language, Record<string, string>> = {
+  es: { continueToPayment: "Continuar al pago", licenseBasic: "Básica", licensePremium: "Premium", licenseUnlimited: "Ilimitada", licenseExclusive: "Exclusiva", stems: "Pistas separadas", kitsUnit: "kits", soundsLabel: "sonidos", licensesLabel: "licencias", freePlanActive: "Plan gratuito activo", trialUntil: "Podés usarlo hasta el {date}.", freeAccessUntil: "Acceso gratuito hasta el {date}." },
+  en: { continueToPayment: "Continue to checkout", licenseBasic: "Basic", licensePremium: "Premium", licenseUnlimited: "Unlimited", licenseExclusive: "Exclusive", stems: "Stems", kitsUnit: "kits", soundsLabel: "sounds", licensesLabel: "licenses", freePlanActive: "Free plan active", trialUntil: "You can use it until {date}.", freeAccessUntil: "Free access until {date}." },
+  pt: { continueToPayment: "Continuar para o pagamento", licenseBasic: "Básica", licensePremium: "Premium", licenseUnlimited: "Ilimitada", licenseExclusive: "Exclusiva", stems: "Faixas separadas", kitsUnit: "kits", soundsLabel: "sons", licensesLabel: "licenças", freePlanActive: "Plano gratuito ativo", trialUntil: "Você pode usar até {date}.", freeAccessUntil: "Acesso gratuito até {date}." },
+  it: { continueToPayment: "Continua al pagamento", licenseBasic: "Base", licensePremium: "Premium", licenseUnlimited: "Illimitata", licenseExclusive: "Esclusiva", stems: "Tracce separate", kitsUnit: "kit", soundsLabel: "suoni", licensesLabel: "licenze", freePlanActive: "Piano gratuito attivo", trialUntil: "Puoi usarlo fino al {date}.", freeAccessUntil: "Accesso gratuito fino al {date}." },
+  de: { continueToPayment: "Weiter zur Zahlung", licenseBasic: "Basis", licensePremium: "Premium", licenseUnlimited: "Unbegrenzt", licenseExclusive: "Exklusiv", stems: "Einzelspuren", kitsUnit: "Kits", soundsLabel: "Sounds", licensesLabel: "Lizenzen", freePlanActive: "Kostenloser Tarif aktiv", trialUntil: "Du kannst es bis zum {date} nutzen.", freeAccessUntil: "Kostenloser Zugang bis zum {date}." },
+  fr: { continueToPayment: "Continuer vers le paiement", licenseBasic: "Basique", licensePremium: "Premium", licenseUnlimited: "Illimitée", licenseExclusive: "Exclusive", stems: "Pistes séparées", kitsUnit: "kits", soundsLabel: "sons", licensesLabel: "licences", freePlanActive: "Offre gratuite active", trialUntil: "Vous pouvez l’utiliser jusqu’au {date}.", freeAccessUntil: "Accès gratuit jusqu’au {date}." },
+};
+for (const language of Object.keys(visibleFilterCopy) as Language[]) {
+  Object.assign(translations[language], visibleFilterCopy[language]);
+}
+
 type LanguageContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;
@@ -2357,9 +2563,9 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
     <label
       className={`inline-flex items-center gap-2 text-xs font-semibold ${dark ? "text-white/55" : "text-slate-500"}`}
     >
-      <span className="sr-only">{t("language", "Language")}</span>
+      <span className="sr-only">{t("language",)}</span>
       <select
-        aria-label={t("language", "Language")}
+        aria-label={t("language",)}
         value={language}
         onChange={(event) => setLanguage(event.target.value as Language)}
         className={`rounded-lg border px-2 py-1.5 text-xs outline-none ${dark ? "border-white/15 bg-white/[0.06] text-white" : "border-slate-200 bg-white text-slate-700"}`}

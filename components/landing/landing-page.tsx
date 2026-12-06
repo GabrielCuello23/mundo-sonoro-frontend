@@ -1835,7 +1835,7 @@ export function LandingPage({
                       {playlists.map((playlist) => (
                         <button key={playlist.id} type="button" onClick={() => setActivePlaylistId(playlist.id)} className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${activePlaylist?.id === playlist.id ? "border-[#d8fa6d]/50 bg-[#d8fa6d]/10" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}>
                           <span className="min-w-0 truncate text-sm font-semibold text-white">{playlist.name}</span>
-                          <span className="ml-3 shrink-0 text-xs text-white/65">{playlist.items.length} beats</span>
+                          <span className="ml-3 shrink-0 text-xs text-white/65">{playlist.items.length} {t("beats")}</span>
                         </button>
                       ))}
                     </div>

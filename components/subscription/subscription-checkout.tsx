@@ -308,11 +308,11 @@ export function SubscriptionCheckout() {
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="text-[#d8fa6d]" size={23} />
                 <div>
-                  <p className="font-bold text-white">Plan gratuito activo</p>
+                  <p className="font-bold text-white">{t("freePlanActive")}</p>
                   <p className="mt-1 text-sm text-white/55">
                     {status.isTrial
-                      ? `Podés usarlo hasta el ${new Intl.DateTimeFormat(language === "es" ? "es-AR" : language).format(new Date(status.trialEndsAt))}.`
-                      : `Acceso gratuito hasta el ${new Intl.DateTimeFormat(language === "es" ? "es-AR" : language).format(new Date(status.freeAccessEndsAt ?? ""))}.`}
+                      ? t("trialUntil").replace("{date}", new Intl.DateTimeFormat(language === "es" ? "es-AR" : language).format(new Date(status.trialEndsAt)))
+                      : t("freeAccessUntil").replace("{date}", new Intl.DateTimeFormat(language === "es" ? "es-AR" : language).format(new Date(status.freeAccessEndsAt ?? "")))}
                   </p>
                 </div>
               </div>

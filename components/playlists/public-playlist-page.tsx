@@ -11,7 +11,7 @@ import { useLanguage } from "@/components/i18n/language-provider";
 type PublicPlaylist = Omit<Playlist, "isPublic"> & { owner: { username: string | null; displayName: string } };
 
 export function PublicPlaylistPage({ playlist }: { playlist: PublicPlaylist }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeBeat, setActiveBeat] = useState<string | null>(null);
   const [copying, setCopying] = useState(false);
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
@@ -32,7 +32,7 @@ export function PublicPlaylistPage({ playlist }: { playlist: PublicPlaylist }) {
   };
   const share = async () => {
     const url = window.location.href;
-    if (navigator.share) await navigator.share({ title: playlist.name, text: "Escuchá esta playlist en Mundo Sonoro", url });
+    if (navigator.share) await navigator.share({ title: playlist.name, text: t("sharePlaylistMessage"), url });
     else await navigator.clipboard.writeText(url);
   };
   const copyPlaylist = async () => {
@@ -68,25 +68,25 @@ export function PublicPlaylistPage({ playlist }: { playlist: PublicPlaylist }) {
           </div>
         </div>
         <section className="mt-16 rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,#283c25,#151c14_55%,#3d2730)] p-8 shadow-2xl sm:p-12">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#d8fa6d]">Playlist pública</p>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#d8fa6d]">{t("publicPlaylistLabel")}</p>
           <h1 className="mt-5 max-w-2xl text-5xl font-black leading-[0.95] tracking-[-0.07em] text-white sm:text-7xl">{playlist.name}</h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-white/60">{playlist.description || "Una selección de beats para escuchar sin apuro."}</p>
-          <p className="mt-8 text-sm text-white/45">Curada por <span className="font-semibold text-white/80">{playlist.owner.displayName}</span> · {playlist.items.length} beats</p>
+          <p className="mt-6 max-w-xl text-base leading-7 text-white/60">{playlist.description || t("publicPlaylistDefaultDescription")}</p>
+          <p className="mt-8 text-sm text-white/45">{t("curatedBy")} <span className="font-semibold text-white/80">{playlist.owner.displayName}</span> · {playlist.items.length.toLocaleString(language)} {t("beats")}</p>
         </section>
         {copyNotice && <p role="status" className="mt-4 rounded-xl border border-[#d8fa6d]/25 bg-[#d8fa6d]/10 px-4 py-3 text-sm text-[#d8fa6d]">{t(copyNotice)}</p>}
         <section className="mt-8 space-y-3">
-          {playlist.items.length === 0 ? <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-white/45">Esta playlist todavía no tiene beats publicados.</div> : playlist.items.map((item, index) => (
+          {playlist.items.length === 0 ? <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-white/45">{t("publicPlaylistEmpty")}</div> : playlist.items.map((item, index) => (
             <article key={item.id} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-4 transition hover:border-white/25">
               <span className="w-5 text-center text-xs font-bold text-white/30">{String(index + 1).padStart(2, "0")}</span>
-              <button type="button" aria-label={`${activeBeat === item.beat.id ? "Pausar" : "Reproducir"} ${item.beat.title}`} onClick={() => play(item.beat)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b]">
+              <button type="button" aria-label={`${activeBeat === item.beat.id ? t("pause") : t("play")} ${item.beat.title}`} onClick={() => play(item.beat)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b]">
                 {activeBeat === item.beat.id ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" className="ml-0.5" />}
               </button>
-              <div className="min-w-0 flex-1"><h2 className="truncate font-semibold text-white">{item.beat.title}</h2><p className="mt-1 truncate text-sm text-white/40">{item.beat.producer?.displayName ?? "Mundo Sonoro"} · {item.beat.genre ?? "Beat"}{item.beat.bpm ? ` · ${item.beat.bpm} BPM` : ""}</p></div>
-              <Link href={`/${item.beat.producer?.username ?? playlist.owner.username ?? ""}#beat-${item.beat.id}`} className="hidden rounded-full bg-white/[0.08] px-4 py-2 text-xs font-bold text-white hover:bg-[#d8fa6d] hover:text-[#0b0d0b] sm:block">Ver tienda</Link>
+              <div className="min-w-0 flex-1"><h2 className="truncate font-semibold text-white">{item.beat.title}</h2><p className="mt-1 truncate text-sm text-white/40">{item.beat.producer?.displayName ?? "Mundo Sonoro"} · {item.beat.genre ?? t("publishedBeat")}{item.beat.bpm ? ` · ${item.beat.bpm} BPM` : ""}</p></div>
+              <Link href={`/${item.beat.producer?.username ?? playlist.owner.username ?? ""}#beat-${item.beat.id}`} className="hidden rounded-full bg-white/[0.08] px-4 py-2 text-xs font-bold text-white hover:bg-[#d8fa6d] hover:text-[#0b0d0b] sm:block">{t("viewStore")}</Link>
             </article>
           ))}
         </section>
-        <Link href="/#explore" className="mt-10 inline-flex items-center gap-2 text-sm font-bold text-[#d8fa6d] hover:text-white"><ArrowLeft size={16} /> Explorar más beats</Link>
+        <Link href="/#explore" className="mt-10 inline-flex items-center gap-2 text-sm font-bold text-[#d8fa6d] hover:text-white"><ArrowLeft size={16} /> {t("exploreMoreBeats")}</Link>
       </div>
     </main>
   );

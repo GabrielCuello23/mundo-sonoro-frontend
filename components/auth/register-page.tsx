@@ -266,7 +266,7 @@ export function RegisterPage() {
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@email.com"
+                  placeholder={t("emailPlaceholder")}
                   className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 pl-10 text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
                 />
               </span>
