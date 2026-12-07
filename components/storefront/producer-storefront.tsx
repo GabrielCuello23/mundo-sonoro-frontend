@@ -727,7 +727,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             ))}
           </div>
         )}
-        {filteredBeats.length > 0 && <button type="button" onClick={() => { clearFilters(); setSearchTerm(""); window.document.getElementById("store-catalog-grid")?.scrollIntoView({ behavior: "smooth" }); }} className="mx-auto mt-10 flex min-h-[58px] w-full max-w-[310px] items-center justify-center bg-[#a5d94a] px-8 text-sm font-black uppercase text-[#0b0d0b] transition hover:brightness-95">{t("browseAllTracks")}</button>}
+        {store.beats.length > 8 && <button type="button" onClick={() => { clearFilters(); setSearchTerm(""); window.document.getElementById("store-catalog-grid")?.scrollIntoView({ behavior: "smooth" }); }} className="mx-auto mt-10 flex min-h-[58px] w-full max-w-[310px] items-center justify-center bg-[#a5d94a] px-8 text-sm font-black uppercase text-[#0b0d0b] transition hover:brightness-95">{t("browseAllTracks")}</button>}
       </section>
 
       {storefrontContentBlocks.length > 0 && <LandingBlocks document={{ version: 1, blocks: storefrontContentBlocks }} theme={{ primaryColor: STOREFRONT_ACCENT, secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />}
