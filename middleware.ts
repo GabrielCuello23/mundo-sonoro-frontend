@@ -22,6 +22,15 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(canonicalUrl, 301);
   }
 
+  const isPreview = request.nextUrl.pathname.startsWith("/preview/");
+  if (isPreview) {
+    const response = NextResponse.next();
+    let backofficeOrigin = "'none'";
+    try { backofficeOrigin = new URL(process.env.NEXT_PUBLIC_BACKOFFICE_URL ?? "http://localhost:5173").origin; } catch { /* Deny framing when misconfigured. */ }
+    response.headers.set("Content-Security-Policy", `frame-ancestors ${backofficeOrigin}`);
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
   const applyCspToHomePage = request.nextUrl.pathname === "/";
   const nonce = btoa(crypto.randomUUID());
   const contentSecurityPolicy = [

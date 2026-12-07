@@ -233,7 +233,21 @@ function beatStartingPrice(beat: PublicBeat): number {
   return prices.length > 0 ? Math.min(...prices) : Number.POSITIVE_INFINITY;
 }
 
-export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
+export function ProducerStorefront({ store, preview = false }: { store: PublicProducerStore; preview?: boolean }) {
+  const [previewLanding, setPreviewLanding] = useState<PublicProducerStore["landing"]>(null);
+  useEffect(() => {
+    if (!preview || window.parent === window) return;
+    let origin: string;
+    try { origin = new URL(process.env.NEXT_PUBLIC_BACKOFFICE_URL ?? "http://localhost:5173").origin; } catch { return; }
+    const receive = (event: MessageEvent) => {
+      if (event.origin !== origin || event.source !== window.parent || event.data?.type !== "mundo-sonoro-landing-draft") return;
+      const draft = event.data.landing;
+      if (draft && typeof draft === "object" && draft.document?.version === 1 && Array.isArray(draft.document.blocks)) setPreviewLanding(draft);
+    };
+    window.addEventListener("message", receive);
+    window.parent.postMessage({ type: "mundo-sonoro-preview-ready" }, origin);
+    return () => window.removeEventListener("message", receive);
+  }, [preview]);
   const { language, t } = useLanguage();
   const [activeBeat, setActiveBeat] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -256,7 +270,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const [memberships] = useState<PublicMemberships>(store.memberships ?? { plans: [], contents: [] });
   const [selectedDigitalProduct, setSelectedDigitalProduct] = useState<PublicDigitalProduct | null>(null);
   const [selectedService, setSelectedService] = useState<PublicServiceOffering | null>(null);
-  const landing = store.landing;
+  const landing = previewLanding ?? store.landing;
   const landingBlocks = landing?.document?.blocks ?? [];
   const hasCustomLanding = landingBlocks.length > 0;
   const catalogLayout = "list";
