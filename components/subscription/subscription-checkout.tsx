@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CardPayment, initMercadoPago } from "@mercadopago/sdk-react";
 import { CheckCircle2, Disc3, ExternalLink, Loader2, X } from "lucide-react";
@@ -166,12 +166,12 @@ export function SubscriptionCheckout() {
     }
   }, [loading]);
 
-  async function submitPayment(formData: {
+  const submitPayment = useCallback(async (formData: {
     token: string;
     payment_method_id: string;
     installments: number;
     issuer_id?: string;
-  }) {
+  }) => {
     try {
       const response = await fetch(
         `${apiUrl}/payments/mercadopago/subscription`,
@@ -202,7 +202,7 @@ export function SubscriptionCheckout() {
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : t("paymentError"));
     }
-  }
+  }, [loadStatus, selectedPlan, t]);
 
   async function payWithMercadoPago() {
     setRedirectingToMercadoPago(true);
@@ -283,6 +283,10 @@ export function SubscriptionCheckout() {
   }
 
   const selectedPlanPrice = status?.plans?.[selectedPlan]?.price ?? 1;
+  const cardPaymentInitialization = useMemo(
+    () => ({ amount: selectedPlanPrice }),
+    [selectedPlanPrice],
+  );
   const selectedPlanCurrency = status?.plans?.[selectedPlan]?.currency ?? status?.currency ?? "ARS";
   const selectedPlanIsActive = status?.isActive && status.subscriptionPlan === selectedPlan;
 
@@ -439,7 +443,7 @@ export function SubscriptionCheckout() {
               <>
                 {publicKey ? (
                   <CardPayment
-                    initialization={{ amount: selectedPlanPrice }}
+                    initialization={cardPaymentInitialization}
                     onSubmit={submitPayment}
                   />
                 ) : null}
