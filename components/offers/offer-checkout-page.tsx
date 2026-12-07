@@ -61,7 +61,7 @@ export function OfferCheckoutPage({ offerId }: { offerId: string }) {
     if (!rightsAccepted) { toast.error(t("acceptLicenseBeforePaying")); return; }
     if (!platformTermsAccepted) { toast.error(t("acceptLegalBeforePaying")); return; }
     try {
-      const response = await fetch(`${apiUrl}/payments/mercadopago`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() }, body: JSON.stringify({ offerId, buyerEmail: email, acceptLicenseTerms: rightsAccepted, acceptPlatformTerms: platformTermsAccepted, token: formData.token, paymentMethodId: formData.payment_method_id, installments: formData.installments, issuerId: formData.issuer_id ? Number(formData.issuer_id) : undefined }) });
+      const response = await fetch(`${apiUrl}/payments/mercadopago`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() }, body: JSON.stringify({ offerId, buyerEmail: email, language, acceptLicenseTerms: rightsAccepted, acceptPlatformTerms: platformTermsAccepted, token: formData.token, paymentMethodId: formData.payment_method_id, installments: formData.installments, issuerId: formData.issuer_id ? Number(formData.issuer_id) : undefined }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.message || t("mercadoPagoPaymentError"));
       setResult({ orderId: data.orderId, status: data.status });

@@ -4,6 +4,7 @@ import { LanguageProvider } from "@/components/i18n/language-provider";
 import { ToastProvider } from "@/components/ui/toast-provider";
 import { cookies } from "next/headers";
 import { isSiteLanguage } from "@/lib/site-language";
+import { WebVitalsReporter } from "@/components/observability/web-vitals-reporter";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -54,7 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang={language}>
-      <body><LanguageProvider initialLanguage={language}>{children}</LanguageProvider><ToastProvider /></body>
+      <body><LanguageProvider initialLanguage={language}>{children}</LanguageProvider><ToastProvider /><WebVitalsReporter /></body>
     </html>
   );
 }

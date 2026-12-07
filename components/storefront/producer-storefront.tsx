@@ -2104,6 +2104,7 @@ function CheckoutModal({
           ...(couponCode.trim() ? { couponCode: couponCode.trim() } : {}),
           ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
           buyerEmail: email,
+          language,
           acceptLicenseTerms: rightsAccepted,
           acceptPlatformTerms: platformTermsAccepted,
           token: formData.token,
