@@ -17,6 +17,8 @@ import {
   BellRing,
   BriefcaseBusiness,
   CheckCircle2,
+  CircleX,
+  Clock3,
   Crown,
   Disc3,
   Download,
@@ -1984,6 +1986,7 @@ function CheckoutModal({
     digitalProductPurchaseId?: string;
     purchaseAccessToken?: string;
   } | null>(null);
+  const idempotencyKeyRef = useRef<{ scope: string; key: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [rightsAccepted, setRightsAccepted] = useState(false);
   const [platformTermsAccepted, setPlatformTermsAccepted] = useState(false);
@@ -2046,6 +2049,7 @@ function CheckoutModal({
     : cartItems
       ? { items: cartItems.map((item) => ({ beatId: item.beatId, licenseId: item.licenseId })) }
       : { beatId: beat!.id, licenseId: license!.id };
+  const idempotencyScope = JSON.stringify(apiContext);
 
   async function applyCoupon() {
     if (!couponCode.trim()) return;
@@ -2092,12 +2096,17 @@ function CheckoutModal({
     }
     setSubmitting(true);
     try {
+      const idempotencyKey =
+        idempotencyKeyRef.current?.scope === idempotencyScope
+          ? idempotencyKeyRef.current.key
+          : crypto.randomUUID();
+      idempotencyKeyRef.current = { scope: idempotencyScope, key: idempotencyKey };
       const response = await fetch(`${apiUrl}/payments/mercadopago`, {
         method: "POST",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          "Idempotency-Key": crypto.randomUUID(),
+          "Idempotency-Key": idempotencyKey,
         },
         body: JSON.stringify({
           ...apiContext,
@@ -2113,6 +2122,8 @@ function CheckoutModal({
           issuerId: formData.issuer_id ? Number(formData.issuer_id) : undefined,
         }),
       });
+      if (response.status < 500 && idempotencyKeyRef.current?.key === idempotencyKey)
+        idempotencyKeyRef.current = null;
       const data = await response.json();
       if (!response.ok) throw new Error(data?.message || t("paymentError"));
       const reference = data.orderId ?? data.serviceOrderId ?? data.digitalProductPurchaseId ?? "";
@@ -2129,6 +2140,15 @@ function CheckoutModal({
     if (paymentMethods.mercadopago && !publicKey)
       toast.error(t("paymentSetup"));
   }, [paymentMethods.mercadopago, publicKey, t]);
+
+  const normalizedResultStatus = result?.status.toLowerCase();
+  const resultApproved = normalizedResultStatus === "approved";
+  const resultPending = ["pending", "in_process"].includes(normalizedResultStatus ?? "");
+  const resultStatusLabel = resultApproved
+    ? t("paymentApprovedTitle")
+    : resultPending
+      ? t("paymentPendingTitle")
+      : t("paymentFailedTitle");
 
   return createPortal(
     <div
@@ -2179,14 +2199,21 @@ function CheckoutModal({
           </button>
         </div>
         {result ? (
-          <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-6 text-center">
-            <CheckCircle2 className="mx-auto text-[#d8fa6d]" size={40} />
+          <div className={`mt-8 rounded-2xl border p-6 text-center ${resultApproved ? "border-[#d8fa6d]/30 bg-[#d8fa6d]/10" : resultPending ? "border-amber-300/30 bg-amber-300/10" : "border-[#ff846c]/30 bg-[#ff846c]/10"}`}
+          >
+            {resultApproved ? (
+              <CheckCircle2 className="mx-auto text-[#d8fa6d]" size={40} />
+            ) : resultPending ? (
+              <Clock3 className="mx-auto text-amber-300" size={40} />
+            ) : (
+              <CircleX className="mx-auto text-[#ff846c]" size={40} />
+            )}
             <h4 className="mt-4 text-xl font-bold text-white">
-              {t("receivedPayment")}
+              {resultStatusLabel}
             </h4>
             <p className="mt-2 text-sm text-white/55">
               {t("paymentStatus")
-                .replace("{status}", result.status)
+                .replace("{status}", resultStatusLabel)
                 .replace("{orderId}", result.orderId ?? result.serviceOrderId ?? result.digitalProductPurchaseId ?? "")}
             </p>
             {result.digitalProductPurchaseId && (

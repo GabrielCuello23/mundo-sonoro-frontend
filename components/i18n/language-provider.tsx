@@ -115,6 +115,9 @@ const translations: Record<Language, Record<string, string>> = {
     secureCheckout: "Checkout seguro",
     confirmationEmail: "Email de confirmación",
     receivedPayment: "Pago recibido",
+    paymentApprovedTitle: "Pago aprobado",
+    paymentPendingTitle: "Pago pendiente",
+    paymentFailedTitle: "Pago no completado",
     paymentApproved:
       "Pago aprobado. Ya podés subir beats ilimitados durante un mes.",
     backHome: "Inicio",
@@ -214,6 +217,9 @@ const translations: Record<Language, Record<string, string>> = {
     secureCheckout: "Secure checkout",
     confirmationEmail: "Confirmation email",
     receivedPayment: "Payment received",
+    paymentApprovedTitle: "Payment approved",
+    paymentPendingTitle: "Payment pending",
+    paymentFailedTitle: "Payment not completed",
     paymentApproved:
       "Payment approved. You can upload unlimited beats for one month.",
     backHome: "Home",
@@ -313,6 +319,9 @@ const translations: Record<Language, Record<string, string>> = {
     secureCheckout: "Checkout seguro",
     confirmationEmail: "Email de confirmação",
     receivedPayment: "Pagamento recebido",
+    paymentApprovedTitle: "Pagamento aprovado",
+    paymentPendingTitle: "Pagamento pendente",
+    paymentFailedTitle: "Pagamento não concluído",
     paymentApproved:
       "Pagamento aprovado. Você pode enviar beats ilimitados por um mês.",
     backHome: "Início",
@@ -412,6 +421,9 @@ const translations: Record<Language, Record<string, string>> = {
     secureCheckout: "Checkout sicuro",
     confirmationEmail: "Email di conferma",
     receivedPayment: "Pagamento ricevuto",
+    paymentApprovedTitle: "Pagamento approvato",
+    paymentPendingTitle: "Pagamento in sospeso",
+    paymentFailedTitle: "Pagamento non completato",
     paymentApproved:
       "Pagamento approvato. Puoi caricare beat illimitati per un mese.",
     backHome: "Home",
@@ -511,6 +523,9 @@ const translations: Record<Language, Record<string, string>> = {
     secureCheckout: "Sicherer Checkout",
     confirmationEmail: "Bestätigungs-E-Mail",
     receivedPayment: "Zahlung erhalten",
+    paymentApprovedTitle: "Zahlung genehmigt",
+    paymentPendingTitle: "Zahlung ausstehend",
+    paymentFailedTitle: "Zahlung nicht abgeschlossen",
     paymentApproved:
       "Zahlung genehmigt. Du kannst einen Monat lang unbegrenzt Beats hochladen.",
     backHome: "Startseite",
@@ -610,6 +625,9 @@ const translations: Record<Language, Record<string, string>> = {
     secureCheckout: "Paiement sécurisé",
     confirmationEmail: "E-mail de confirmation",
     receivedPayment: "Paiement reçu",
+    paymentApprovedTitle: "Paiement accepté",
+    paymentPendingTitle: "Paiement en attente",
+    paymentFailedTitle: "Paiement non finalisé",
     paymentApproved:
       "Paiement accepté. Vous pouvez télécharger des beats sans limite pendant un mois.",
     backHome: "Accueil",
