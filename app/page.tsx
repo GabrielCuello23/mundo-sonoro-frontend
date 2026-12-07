@@ -33,12 +33,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function getPublicList<T>(path: string): Promise<T[] | null> {
+async function getPublicList<T>(path: string, revalidateSeconds = 300): Promise<T[] | null> {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
   try {
     const url = `${apiUrl}${path}`;
     const signal = AbortSignal.timeout(4000);
-    let response = await fetch(url, { next: { revalidate: 300 }, signal });
+    let response = await fetch(url, { next: { revalidate: revalidateSeconds }, signal });
     // A stale cache hit after an idle period can contain expired media links.
     const servedAt = Date.parse(response.headers.get("date") ?? "");
     if (Date.now() - servedAt > 300_000) {
@@ -79,10 +79,11 @@ export default async function Home() {
   const cookieStore = await cookies();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const cookieHeader = cookieStore.getAll().map(({ name, value }) => `${name}=${value}`).join("; ");
-  const [beats, kits, services, initialUser] = await Promise.all([
+  const [beats, kits, services, recommendations, initialUser] = await Promise.all([
     getPublicList<LandingPageProps["beats"][number]>("/public/catalog?page=1&pageSize=60&sort=popular"),
     getPublicList<LandingPageProps["kits"][number]>("/public/digital-products?type=SOUND_KIT"),
     getPublicList<LandingPageProps["services"][number]>("/public/services"),
+    getPublicList<LandingPageProps["recommendations"][number]>("/public/landing/recommendations", 30),
     getInitialUser(apiUrl, cookieHeader),
   ]);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -111,6 +112,7 @@ export default async function Home() {
         kitCount={kits?.length ?? 0}
         kits={(kits ?? []).slice(0, 4).map(({ id, title, slug, type, priceCents, cover, producer }) => ({ id, title, slug, type, priceCents, cover, producer }))}
         services={(services ?? []).slice(0, 4).map(({ id, title, slug, description, priceCents, deliveryDays, producer }) => ({ id, title, slug, description, priceCents, deliveryDays, producer }))}
+        recommendations={recommendations ?? []}
         unavailable={{ beats: beats === null, kits: kits === null, services: services === null }}
       />
     </>

@@ -156,48 +156,29 @@ const waveform = [
   54, 29, 42, 25, 49, 31, 57, 22, 38, 46, 26, 40, 18,
 ];
 
-const testimonialCards = [
-  { quoteKey: "testimonialQuote1", profileKey: "testimonialProfile1", roleKey: "testimonialProducerRole", tone: "lime" },
-  { quoteKey: "testimonialQuote2", profileKey: "testimonialProfile2", roleKey: "testimonialProducerRole", tone: "coral" },
-  { quoteKey: "testimonialQuote3", profileKey: "testimonialProfile3", roleKey: "testimonialProducerRole", tone: "teal" },
-  { quoteKey: "testimonialQuote4", profileKey: "testimonialProfile4", roleKey: "testimonialProducerRole", tone: "violet" },
-  { quoteKey: "testimonialQuote5", profileKey: "testimonialProfile5", roleKey: "testimonialBuyerRole", tone: "teal" },
-  { quoteKey: "testimonialQuote6", profileKey: "testimonialProfile6", roleKey: "testimonialBuyerRole", tone: "lime" },
-  { quoteKey: "testimonialQuote7", profileKey: "testimonialProfile7", roleKey: "testimonialBuyerRole", tone: "coral" },
-  { quoteKey: "testimonialQuote8", profileKey: "testimonialProfile8", roleKey: "testimonialBuyerRole", tone: "violet" },
-] as const;
+type LandingRecommendation = { id: string; quote: string; authorName: string; authorRole: string; rating: number };
 
-function TestimonialCard({
-  testimonial,
-}: {
-  testimonial: (typeof testimonialCards)[number];
-}) {
+function TestimonialCard({ recommendation }: { recommendation: LandingRecommendation }) {
   const { t } = useLanguage();
-  const toneClass = {
-    lime: "bg-[#d8fa6d] text-[#0b0d0b]",
-    coral: "bg-[#ff846c] text-[#0b0d0b]",
-    teal: "bg-[#9eece0] text-[#0b0d0b]",
-    violet: "bg-[#aca3ff] text-[#0b0d0b]",
-  }[testimonial.tone];
 
   return (
     <article className="flex min-h-[194px] flex-col rounded-2xl border border-black/10 bg-white p-5 shadow-[0_14px_40px_rgba(11,13,11,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(11,13,11,0.12)]">
       <div className="flex items-center justify-between gap-3">
-        <span className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ${toneClass}`}>
-          {t(testimonial.profileKey).slice(-2)}
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d8fa6d] text-xs font-black text-[#0b0d0b]">
+          {recommendation.authorName.trim().slice(0, 1).toUpperCase()}
         </span>
-        <div role="img" className="flex gap-0.5 text-[#d69b26]" aria-label={t("testimonialRating")}>
+        <div role="img" className="flex gap-0.5 text-[#d69b26]" aria-label={t("recommendationRating").replace("{rating}", String(recommendation.rating))}>
           {Array.from({ length: 5 }, (_, index) => (
-            <Star key={index} size={13} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />
+            <Star key={index} size={13} fill={index < recommendation.rating ? "currentColor" : "none"} strokeWidth={1.5} aria-hidden="true" />
           ))}
         </div>
       </div>
       <blockquote className="mt-5 text-base font-semibold leading-6 tracking-[-0.02em] text-black/80">
-        “{t(testimonial.quoteKey)}”
+        “{recommendation.quote}”
       </blockquote>
       <footer className="mt-auto pt-4">
-        <p className="text-xs font-bold text-black/70">{t(testimonial.profileKey)}</p>
-        <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-black/65">{t(testimonial.roleKey)}</p>
+        <p className="text-xs font-bold text-black/70">{recommendation.authorName}</p>
+        <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-black/65">{recommendation.authorRole}</p>
       </footer>
     </article>
   );
@@ -391,6 +372,7 @@ export function LandingPage({
   beats,
   kits,
   services,
+  recommendations,
   kitCount,
   unavailable,
 }: {
@@ -398,6 +380,7 @@ export function LandingPage({
   beats: PublicCatalogBeat[];
   kits: PublicKit[];
   services: PublicService[];
+  recommendations: LandingRecommendation[];
   kitCount: number;
   unavailable: { beats: boolean; kits: boolean; services: boolean };
 }) {
@@ -956,9 +939,9 @@ export function LandingPage({
             <a href="#producers" className="transition hover:text-white">
               {t("navProducers")}
             </a>
-            <a href="#testimonials" className="transition hover:text-white">
+            {recommendations.length > 0 && <a href="#testimonials" className="transition hover:text-white">
               {t("navTestimonials")}
-            </a>
+            </a>}
             <a href="#pricing" className="transition hover:text-white">
               {t("navPlans")}
             </a>
@@ -1092,9 +1075,9 @@ export function LandingPage({
               <a href="#producers" onClick={() => setMenuOpen(false)}>
                 {t("navProducers")}
               </a>
-              <a href="#testimonials" onClick={() => setMenuOpen(false)}>
+              {recommendations.length > 0 && <a href="#testimonials" onClick={() => setMenuOpen(false)}>
                 {t("navTestimonials")}
-              </a>
+              </a>}
               <a href="#pricing" onClick={() => setMenuOpen(false)}>
                 {t("navPlans")}
               </a>
@@ -1607,7 +1590,7 @@ export function LandingPage({
         </div>
       </section>
 
-      <section
+      {recommendations.length > 0 && <section
         id="testimonials"
         className="testimonials-section border-y border-black/10 bg-[#f4f3ec] text-[#0b0d0b]"
 
@@ -1629,26 +1612,26 @@ export function LandingPage({
           </div>
 
           <div className="mt-12 hidden grid-cols-1 gap-4 lg:grid lg:grid-cols-4">
-            {testimonialCards.map((testimonial) => (
-              <TestimonialCard key={testimonial.quoteKey} testimonial={testimonial} />
+            {recommendations.map((recommendation) => (
+              <TestimonialCard key={recommendation.id} recommendation={recommendation} />
             ))}
           </div>
           <div className="mt-12 flex items-center gap-3 lg:hidden">
             <button
               type="button"
               aria-label={t("previousTestimonial")}
-              onClick={() => setActiveTestimonialIndex((index) => (index - 1 + testimonialCards.length) % testimonialCards.length)}
+              onClick={() => setActiveTestimonialIndex((index) => (index - 1 + recommendations.length) % recommendations.length)}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white text-black transition hover:bg-black hover:text-white"
             >
               <ChevronLeft size={20} />
             </button>
             <div className="min-w-0 flex-1">
-              <TestimonialCard testimonial={testimonialCards[activeTestimonialIndex]} />
+              <TestimonialCard recommendation={recommendations[activeTestimonialIndex % recommendations.length]} />
             </div>
             <button
               type="button"
               aria-label={t("nextTestimonial")}
-              onClick={() => setActiveTestimonialIndex((index) => (index + 1) % testimonialCards.length)}
+              onClick={() => setActiveTestimonialIndex((index) => (index + 1) % recommendations.length)}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white text-black transition hover:bg-black hover:text-white"
             >
               <ChevronRight size={20} />
@@ -1656,7 +1639,7 @@ export function LandingPage({
           </div>
 
         </div>
-      </section>
+      </section>}
 
       <section id="pricing" className="border-y border-white/10 bg-[#111510]">
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
