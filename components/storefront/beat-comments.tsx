@@ -52,7 +52,7 @@ function CommentCard(props: CommentCardProps) {
           disabled={props.liking}
           aria-label={t(comment.likedByViewer ? "unlikeComment" : "likeComment")}
           aria-pressed={comment.likedByViewer}
-          className={`inline-flex items-center gap-1.5 text-xs transition hover:text-[#ff8eaa] disabled:opacity-50 ${comment.likedByViewer ? "text-[#ff8eaa]" : "text-white/45"}`}
+          className={`inline-flex items-center gap-1.5 text-xs transition hover:text-[#a5d94a] disabled:opacity-50 ${comment.likedByViewer ? "text-[#a5d94a]" : "text-white/45"}`}
         >
           <Heart size={14} fill={comment.likedByViewer ? "currentColor" : "none"} />
           <span>{comment.likeCount}</span>

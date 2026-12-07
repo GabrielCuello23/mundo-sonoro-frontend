@@ -44,7 +44,7 @@ import {
   toggleBeatLike,
   trackBeatEvent,
 } from "@/lib/public-engagement";
-import { LandingBlocks, type LandingDocument } from "@/components/storefront/landing-blocks";
+import { LandingBlocks, STOREFRONT_ACCENT, type LandingDocument } from "@/components/storefront/landing-blocks";
 import { BeatComments } from "@/components/storefront/beat-comments";
 import {
   readLikedBeatIds,
@@ -280,7 +280,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   ];
   const themeStyle = landing
     ? ({
-        "--store-primary": landing.primaryColor,
+        "--store-primary": STOREFRONT_ACCENT,
         "--store-secondary": landing.secondaryColor,
       } as CSSProperties)
     : undefined;
@@ -534,7 +534,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
         {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="flex gap-6 overflow-x-auto border-t border-white/[0.06] px-4 py-2.5 lg:hidden">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-xs font-medium text-white/55">{item.label}</a>)}</nav>}
       </header>
 
-      <LandingBlocks document={{ version: 1, blocks: storefrontHeroBlocks }} theme={{ primaryColor: landing?.primaryColor ?? "#df3651", secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} searchTerm={searchTerm} onSearchChange={setSearchTerm} />
+      <LandingBlocks document={{ version: 1, blocks: storefrontHeroBlocks }} theme={{ primaryColor: STOREFRONT_ACCENT, secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} searchTerm={searchTerm} onSearchChange={setSearchTerm} />
 
       <section id="store-catalog-grid" className="storefront-catalog relative z-10 mx-auto max-w-[1120px] scroll-mt-20 px-4 pb-24 sm:px-6 lg:pb-36">
         <div className="storefront-track-head hidden grid-cols-[minmax(0,1.7fr)_76px_72px_minmax(0,1fr)_240px] gap-4 border-b border-white/[0.14] px-3 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45 md:grid">
@@ -727,14 +727,14 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             ))}
           </div>
         )}
-        {filteredBeats.length > 0 && <button type="button" onClick={() => { clearFilters(); setSearchTerm(""); window.document.getElementById("store-catalog-grid")?.scrollIntoView({ behavior: "smooth" }); }} className="mx-auto mt-10 flex min-h-[58px] w-full max-w-[310px] items-center justify-center bg-[#ff1744] px-8 text-sm font-black uppercase text-white transition hover:bg-[#e90f39]">{t("browseAllTracks")}</button>}
+        {filteredBeats.length > 0 && <button type="button" onClick={() => { clearFilters(); setSearchTerm(""); window.document.getElementById("store-catalog-grid")?.scrollIntoView({ behavior: "smooth" }); }} className="mx-auto mt-10 flex min-h-[58px] w-full max-w-[310px] items-center justify-center bg-[#a5d94a] px-8 text-sm font-black uppercase text-[#0b0d0b] transition hover:brightness-95">{t("browseAllTracks")}</button>}
       </section>
 
-      {storefrontContentBlocks.length > 0 && <LandingBlocks document={{ version: 1, blocks: storefrontContentBlocks }} theme={{ primaryColor: landing?.primaryColor ?? "#df3651", secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />}
+      {storefrontContentBlocks.length > 0 && <LandingBlocks document={{ version: 1, blocks: storefrontContentBlocks }} theme={{ primaryColor: STOREFRONT_ACCENT, secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />}
 
-      <LandingBlocks document={{ version: 1, blocks: storefrontLicenseBlocks.length > 0 ? storefrontLicenseBlocks : [{ id: "storefront-default-licenses", type: "licenseInfo" as const, settings: {} }] }} theme={{ primaryColor: landing?.primaryColor ?? "#df3651", secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />
+      <LandingBlocks document={{ version: 1, blocks: storefrontLicenseBlocks.length > 0 ? storefrontLicenseBlocks : [{ id: "storefront-default-licenses", type: "licenseInfo" as const, settings: {} }] }} theme={{ primaryColor: STOREFRONT_ACCENT, secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />
 
-      {storefrontContactBlocks.length > 0 && <LandingBlocks document={{ version: 1, blocks: storefrontContactBlocks }} theme={{ primaryColor: landing?.primaryColor ?? "#df3651", secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />}
+      {storefrontContactBlocks.length > 0 && <LandingBlocks document={{ version: 1, blocks: storefrontContactBlocks }} theme={{ primaryColor: STOREFRONT_ACCENT, secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />}
 
       {store.playlists && store.playlists.length > 0 && (
         <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 lg:px-10">
@@ -770,7 +770,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
               {store.producer.email ? <a href={`mailto:${store.producer.email}?subject=${encodeURIComponent(`${t("membershipInquirySubject")} · ${plan.name}`)}`} className="mt-7 flex w-full items-center justify-center rounded-full bg-[#d8fa6d] px-4 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">{t("joinMembership")}</a> : <p className="mt-7 rounded-xl border border-white/10 px-4 py-3 text-center text-xs text-white/45">{t("membershipContactHint")}</p>}
             </article>)}
           </div>}
-          {memberships.contents.length > 0 && <div className="mt-10 rounded-[1.75rem] border border-white/10 bg-white/[0.03] p-6 sm:p-8"><div className="mb-5 flex items-center gap-3"><LockKeyhole size={19} className="text-[#ff846c]" /><h3 className="text-xl font-black text-white">{t("exclusiveLibrary")}</h3></div><div className="grid gap-3 md:grid-cols-2">{memberships.contents.map((content) => <article key={content.id} className="flex items-start gap-4 rounded-2xl border border-white/10 bg-black/10 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ff846c]/15 text-[#ffb2a3]"><LockKeyhole size={17} /></span><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h4 className="font-bold text-white">{content.title}</h4>{content.requiredPlan && <span className="rounded-full bg-white/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white/55">{content.requiredPlan.name}</span>}</div><p className="mt-1 text-sm leading-6 text-white/45">{content.description || t("exclusiveContentHint")}</p><p className="mt-3 text-[11px] uppercase tracking-[0.16em] text-white/30">{t("membersOnly")}</p></div></article>)}</div></div>}
+          {memberships.contents.length > 0 && <div className="mt-10 rounded-[1.75rem] border border-white/10 bg-white/[0.03] p-6 sm:p-8"><div className="mb-5 flex items-center gap-3"><LockKeyhole size={19} className="text-[#a5d94a]" /><h3 className="text-xl font-black text-white">{t("exclusiveLibrary")}</h3></div><div className="grid gap-3 md:grid-cols-2">{memberships.contents.map((content) => <article key={content.id} className="flex items-start gap-4 rounded-2xl border border-white/10 bg-black/10 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#a5d94a]/15 text-[#a5d94a]"><LockKeyhole size={17} /></span><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h4 className="font-bold text-white">{content.title}</h4>{content.requiredPlan && <span className="rounded-full bg-white/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white/55">{content.requiredPlan.name}</span>}</div><p className="mt-1 text-sm leading-6 text-white/45">{content.description || t("exclusiveContentHint")}</p><p className="mt-3 text-[11px] uppercase tracking-[0.16em] text-white/30">{t("membersOnly")}</p></div></article>)}</div></div>}
         </section>
       )}
 
@@ -805,16 +805,16 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             {extras.services.length > 0 && (
               <div>
                 <div className="mb-6 flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff846c] text-[#0b0d0b]"><BriefcaseBusiness size={19} /></span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#a5d94a] text-[#0b0d0b]"><BriefcaseBusiness size={19} /></span>
                   <div><h2 className="text-2xl font-black text-white">{t("services")}</h2><p className="text-xs text-white/40">{t("workTogether")}</p></div>
                 </div>
                 <div className="space-y-3">
                   {extras.services.map((service) => (
                     <article key={service.id} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
-                      <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white"><Link href={`/service/${service.slug ?? service.id}`} className="hover:text-[#ffb2a3]">{service.title}</Link></h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[#ff846c]">{t("startingAt")} {formatPrice(service.priceCents)}</span></div>
+                      <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white"><Link href={`/service/${service.slug ?? service.id}`} className="hover:text-[#a5d94a]">{service.title}</Link></h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[#a5d94a]">{t("startingAt")} {formatPrice(service.priceCents)}</span></div>
                       <p className="mt-3 text-sm leading-6 text-white/45">{service.description}</p>
                       <p className="mt-3 text-xs text-white/40">{t("deliveryInDays").replace("{days}", service.deliveryDays.toLocaleString(language))} · {service.revisionsIncluded.toLocaleString(language)} {t(service.revisionsIncluded === 1 ? "revisionSingular" : "revisionPlural")}</p>
-                      <button type="button" onClick={() => setSelectedService(service)} className="mt-4 w-full rounded-full border border-[#ff846c]/50 px-4 py-2.5 text-xs font-bold text-[#ffb2a3]">{t("requestService")}</button>
+                      <button type="button" onClick={() => setSelectedService(service)} className="mt-4 w-full rounded-full border border-[#a5d94a]/50 px-4 py-2.5 text-xs font-bold text-[#a5d94a]">{t("requestService")}</button>
                     </article>
                   ))}
                 </div>
@@ -997,7 +997,7 @@ function PublicBeatCard({
           <div className="flex items-center justify-end gap-1.5 sm:gap-2">
             <button type="button" aria-label={`${t("downloadTrack")} ${beat.title}`} onClick={() => beat.freeDownloadEnabled ? setFreeDownloadOpen(true) : setShowLicenses((current) => !current)} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:h-11 sm:w-11"><Download size={18} /></button>
             <button type="button" aria-label={`${t("shareTrack")} ${beat.title}`} onClick={onShare} className="hidden h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:flex sm:h-11 sm:w-11"><Share2 size={18} /></button>
-            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 bg-[#ff1744] px-3 text-xs font-black text-white transition hover:bg-[#e90f39] sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents) : "—"}</span></button>
+            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 bg-[#a5d94a] px-3 text-xs font-black text-[#0b0d0b] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents) : "—"}</span></button>
           </div>
         </div>
         {beat.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5 pl-14 md:hidden">{beat.tags.slice(0, 3).map((tag) => <span key={tag} className="rounded-full bg-[#151515] px-2.5 py-1 text-[10px] text-white/75">{tag}</span>)}</div>}
@@ -1020,7 +1020,7 @@ function PublicBeatCard({
             className="object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#d8fa6d,transparent_25%),linear-gradient(135deg,#2f4426,#121713_65%,#ff846c)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#d8fa6d,transparent_25%),linear-gradient(135deg,#2f4426,#121713_65%,#a5d94a)]" />
         )}
         <div className="absolute inset-0 bg-black/20" />
         <span className={`absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur ${compact ? "hidden" : "left-4 top-4 px-3 py-1 text-[10px] tracking-[0.18em]"}`}>
@@ -1047,7 +1047,7 @@ function PublicBeatCard({
         <button
           aria-label={`${active ? "Pausar" : "Reproducir"} ${beat.title}`}
           onClick={onPlay}
-          className={`absolute flex items-center justify-center rounded-full bg-[#df3651] text-white shadow-xl transition hover:scale-105 ${compact ? "left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100" : "bottom-4 left-4 h-12 w-12"}`}
+          className={`absolute flex items-center justify-center rounded-full bg-[#a5d94a] text-[#0b0d0b] shadow-xl transition hover:scale-105 ${compact ? "left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100" : "bottom-4 left-4 h-12 w-12"}`}
         >
           {active ? (
             <span className="text-xs font-black">||</span>
@@ -1215,7 +1215,7 @@ function LicenseOption({
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-white/75">
                 <span className="break-words font-semibold">{license.name}</span>
                 {license.exclusive && (
-                  <span className="rounded-full bg-[#ff846c]/20 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#ffb2a3]">
+                  <span className="rounded-full bg-[#a5d94a]/20 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#a5d94a]">
                     {t("exclusive")}
                   </span>
                 )}
@@ -1487,7 +1487,7 @@ function FreeDownloadModal({
             </>
           ) : (
             <>
-              <p className="font-bold text-[#ffb2a3]">{t("personalUse")}</p>
+              <p className="font-bold text-[#a5d94a]">{t("personalUse")}</p>
               <p className="mt-1">{t("personalUseFullHint")}</p>
             </>
           )}
@@ -1603,7 +1603,7 @@ function CartModal({
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
                     <span className="font-bold text-[#d8fa6d]">{formatPrice(item.priceCents)}</span>
-                    <button type="button" onClick={() => onRemove(item.beatId)} className="rounded-full p-2 text-white/40 hover:bg-white/10 hover:text-[#ffb2a3]" aria-label={`${t("remove")} ${item.title}`}>
+                    <button type="button" onClick={() => onRemove(item.beatId)} className="rounded-full p-2 text-white/40 hover:bg-white/10 hover:text-[#a5d94a]" aria-label={`${t("remove")} ${item.title}`}>
                       <X size={15} />
                     </button>
                   </div>
@@ -1698,12 +1698,12 @@ function ServiceRequestModal({
   if (order) return <CheckoutModal serviceOrder={order} contactEmail={contactEmail} paypalEmail={paypalEmail} paymentMethods={paymentMethods} onClose={onClose} />;
   return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`${t("requestServiceFor")} ${service.title}`}>
     <form onSubmit={submit} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-8">
-      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff846c]">{t("customRequest")}</p><h3 className="mt-2 text-2xl font-black text-white">{service.title}</h3><p className="mt-2 text-sm text-white/50">{t("startingAt")} {formatPrice(service.priceCents)} · {t("deliveryInDays").replace("{days}", service.deliveryDays.toLocaleString(language))} · {service.revisionsIncluded.toLocaleString(language)} {t(service.revisionsIncluded === 1 ? "revisionSingular" : "revisionPlural")}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10" aria-label={t("close")}><X size={20} /></button></div>
-      <label className="mt-6 block text-sm font-semibold text-white/70">{t("contactEmail")}<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("emailPlaceholder")} className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#ff846c]" /></label>
-      <label className="mt-5 block text-sm font-semibold text-white/70">{t("briefing")}<textarea required value={brief} onChange={(event) => setBrief(event.target.value)} placeholder={t("briefingPlaceholder")} className="mt-2 min-h-36 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#ff846c]" /></label>
+      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a5d94a]">{t("customRequest")}</p><h3 className="mt-2 text-2xl font-black text-white">{service.title}</h3><p className="mt-2 text-sm text-white/50">{t("startingAt")} {formatPrice(service.priceCents)} · {t("deliveryInDays").replace("{days}", service.deliveryDays.toLocaleString(language))} · {service.revisionsIncluded.toLocaleString(language)} {t(service.revisionsIncluded === 1 ? "revisionSingular" : "revisionPlural")}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10" aria-label={t("close")}><X size={20} /></button></div>
+      <label className="mt-6 block text-sm font-semibold text-white/70">{t("contactEmail")}<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("emailPlaceholder")} className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#a5d94a]" /></label>
+      <label className="mt-5 block text-sm font-semibold text-white/70">{t("briefing")}<textarea required value={brief} onChange={(event) => setBrief(event.target.value)} placeholder={t("briefingPlaceholder")} className="mt-2 min-h-36 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#a5d94a]" /></label>
       <label className="mt-5 block text-sm font-semibold text-white/70">{t("referenceFile")} <span className="font-normal text-white/35">{t("optional")}</span><input type="file" accept="audio/*,.pdf,.doc,.docx,.zip" onChange={(event) => setReference(event.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm text-white/55 file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white" /></label>
       <div className="mt-6 rounded-2xl border border-[#d8fa6d]/20 bg-[#d8fa6d]/[0.06] p-4 text-sm leading-6 text-white/60">{t("serviceOrderInfo")}</div>
-      <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={onClose} className="rounded-full border border-white/15 px-5 py-3 text-sm font-bold text-white/70">{t("cancel")}</button><button disabled={submitting} className="flex items-center gap-2 rounded-full bg-[#ff846c] px-5 py-3 text-sm font-bold text-[#0b0d0b]">{submitting && <Loader2 size={16} className="animate-spin" />}{t("createOrder")}</button></div>
+      <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={onClose} className="rounded-full border border-white/15 px-5 py-3 text-sm font-bold text-white/70">{t("cancel")}</button><button disabled={submitting} className="flex items-center gap-2 rounded-full bg-[#a5d94a] px-5 py-3 text-sm font-bold text-[#0b0d0b]">{submitting && <Loader2 size={16} className="animate-spin" />}{t("createOrder")}</button></div>
     </form>
   </div>, document.body);
 }
@@ -2094,7 +2094,7 @@ function CheckoutModal({
                       />
                     </fieldset>
                   ) : (
-                    <p className="rounded-xl bg-[#ff846c]/10 p-4 text-sm text-[#ffb2a3]">
+                    <p className="rounded-xl bg-[#a5d94a]/10 p-4 text-sm text-[#a5d94a]">
                       {t("paymentSetup")}
                     </p>
                   )
