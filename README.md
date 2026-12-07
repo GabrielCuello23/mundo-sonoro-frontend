@@ -1,6 +1,6 @@
 # Mundo Sonoro — Frontend
 
-Landing y futura experiencia web del marketplace musical multi-tenant.
+Aplicación web pública del marketplace musical multi-tenant: landing, catálogo, perfiles de productores, tiendas, descubrimiento, compras, playlists y acceso de usuarios.
 
 ## Stack
 

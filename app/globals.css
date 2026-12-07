@@ -26,6 +26,102 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+.storefront-grain {
+  z-index: 0;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  mix-blend-mode: screen;
+}
+
+.storefront-header,
+.storefront-page > section,
+.storefront-page > footer,
+.storefront-blocks,
+.storefront-catalog {
+  position: relative;
+  z-index: 1;
+}
+
+.storefront-hero {
+  position: relative;
+  background-color: #050505 !important;
+  background-image: radial-gradient(ellipse at 50% 38%, rgba(37, 37, 37, 0.45), transparent 56%), linear-gradient(180deg, rgba(0, 0, 0, 0.28), #050505 92%) !important;
+}
+
+.storefront-hero::after {
+  position: absolute;
+  right: 10%;
+  bottom: 0;
+  left: 10%;
+  height: 54px;
+  content: "";
+  opacity: 0.28;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 4px, rgba(230,230,230,.7) 4px 6px, transparent 6px 10px);
+  mask-image: linear-gradient(to bottom, transparent, black 42%, black 78%, transparent);
+}
+
+.storefront-hero-stars {
+  z-index: 0;
+  opacity: 0.65;
+  background-image:
+    radial-gradient(1px 1px at 8% 16%, rgba(255,255,255,.8), transparent 1px),
+    radial-gradient(1px 1px at 18% 66%, rgba(255,255,255,.52), transparent 1px),
+    radial-gradient(1px 1px at 28% 38%, rgba(255,255,255,.55), transparent 1px),
+    radial-gradient(1px 1px at 37% 18%, rgba(255,255,255,.48), transparent 1px),
+    radial-gradient(1px 1px at 48% 72%, rgba(255,255,255,.58), transparent 1px),
+    radial-gradient(1px 1px at 59% 31%, rgba(255,255,255,.65), transparent 1px),
+    radial-gradient(1px 1px at 71% 62%, rgba(255,255,255,.5), transparent 1px),
+    radial-gradient(1px 1px at 83% 21%, rgba(255,255,255,.58), transparent 1px),
+    radial-gradient(1px 1px at 93% 53%, rgba(255,255,255,.45), transparent 1px),
+    radial-gradient(ellipse at 50% 48%, rgba(32,32,32,.36), transparent 64%);
+  background-size: 170px 145px, 220px 185px, 270px 220px, 190px 180px, 240px 220px, 300px 250px, 220px 190px, 270px 220px, 210px 185px, 100% 100%;
+}
+
+.storefront-hero > div:last-child {
+  z-index: 1;
+}
+
+.storefront-blocks > section:not(.storefront-hero) {
+  z-index: 1;
+}
+
+.storefront-filters select,
+.storefront-filters input[type="number"] {
+  border-radius: 3px;
+  background-color: #111;
+}
+
+@media (max-width: 767px) {
+  .storefront-header-inner {
+    gap: 0.6rem;
+  }
+
+  .storefront-header-inner > a > span:last-child {
+    max-width: 6.25rem;
+  }
+
+  .storefront-header-inner > div label select {
+    width: 3.4rem;
+    padding-left: 0.25rem;
+    padding-right: 0;
+  }
+
+  .storefront-hero {
+    min-height: 390px;
+  }
+
+  .storefront-hero::after {
+    right: 5%;
+    left: 5%;
+    height: 38px;
+  }
+
+  .storefront-catalog > div:first-child {
+    align-items: flex-start;
+  }
+}
+
 ::selection {
   background: var(--lime);
   color: var(--ink);

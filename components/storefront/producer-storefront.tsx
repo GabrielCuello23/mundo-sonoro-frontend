@@ -624,26 +624,26 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   }, [language, t]);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]" style={themeStyle}>
-      <div className="pointer-events-none fixed inset-0 opacity-60 [background-image:linear-gradient(rgba(244,243,236,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(244,243,236,.035)_1px,transparent_1px)] [background-size:48px_48px]" />
-      <header className={`sticky top-0 z-40 border-b border-white/10 bg-[#080908]/90 backdrop-blur-xl ${hasCustomLanding ? "" : "relative mx-auto max-w-7xl border-0 bg-transparent"}`}>
-        <div className={`mx-auto flex max-w-7xl items-center gap-5 px-5 py-3 lg:px-10 ${hasCustomLanding ? "" : "justify-between py-6"}`}>
+    <main className="storefront-page min-h-screen overflow-hidden bg-[#090909] text-[#f4f3ec]" style={themeStyle}>
+      <div className="storefront-grain pointer-events-none fixed inset-0" />
+      <header className="storefront-header sticky top-0 z-40 border-b border-white/[0.08] bg-black/95 backdrop-blur-xl">
+        <div className="storefront-header-inner mx-auto flex min-h-[62px] max-w-[1600px] items-center gap-6 px-4 sm:px-6 lg:px-8">
           <Link href={hasCustomLanding ? "#store-home" : "/"} className="flex shrink-0 items-center gap-3 text-white transition hover:text-[var(--store-primary,#d8fa6d)]">
-            {landing?.logoUrl ? <Image src={landing.logoUrl} alt={store.producer.storeName || store.producer.displayName} width={40} height={40} unoptimized className="h-10 w-10 rounded-lg object-cover" /> : <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-[var(--store-primary,#d8fa6d)] text-[#0b0d0b]">{store.producer.avatarUrl ? <Image src={store.producer.avatarUrl} alt="" width={36} height={36} unoptimized className="h-full w-full object-cover" /> : <Disc3 size={19} strokeWidth={2.6} />}</span>}
-            <span className="max-w-32 truncate text-sm font-black uppercase tracking-[0.16em]">{store.producer.storeName || store.producer.displayName}</span>
+            {landing?.logoUrl ? <Image src={landing.logoUrl} alt={store.producer.storeName || store.producer.displayName} width={40} height={40} unoptimized className="h-8 w-8 rounded-full object-cover" /> : <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white text-black">{store.producer.avatarUrl ? <Image src={store.producer.avatarUrl} alt="" width={32} height={32} unoptimized className="h-full w-full object-cover" /> : <Disc3 size={17} strokeWidth={2.6} />}</span>}
+            <span className="max-w-36 truncate text-[15px] font-extrabold uppercase tracking-[0.04em] sm:max-w-48">{store.producer.storeName || store.producer.displayName}</span>
           </Link>
-          {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="hidden min-w-0 flex-1 items-center justify-center gap-5 overflow-x-auto lg:flex">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-xs font-semibold text-white/55 transition hover:text-white">{item.label}</a>)}</nav>}
-          {hasCustomLanding && <label className="hidden min-w-36 max-w-56 flex-1 items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-white/45 xl:flex"><Search size={15} /><span className="sr-only">{t("searchStoreBeats")}</span><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35" placeholder={t("searchStoreBeats")} /></label>}
-          <div className="ml-auto flex shrink-0 items-center gap-3">
-            <button type="button" onClick={() => setCartOpen(true)} className="relative flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-bold text-white/75 transition hover:border-[var(--store-primary,#d8fa6d)] hover:text-[var(--store-primary,#d8fa6d)]" aria-label={`${t("cart")} (${cartItems.length})`}><ShoppingCart size={15} /><span className="hidden sm:inline">{formatPrice(cartItems.reduce((total, item) => total + item.priceCents, 0))}</span>{cartItems.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--store-primary,#d8fa6d)] px-1 text-[10px] font-black text-[#0b0d0b]">{cartItems.length}</span>}</button>
+          {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="hidden min-w-0 flex-1 items-center justify-center gap-7 overflow-x-auto lg:flex">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-[13px] font-medium text-white/55 transition hover:text-white">{item.label}</a>)}</nav>}
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
+            <label className="hidden min-w-44 max-w-60 items-center gap-2 border-b border-white/10 px-2 py-2 text-white/45 lg:flex"><Search size={16} /><span className="sr-only">{t("searchStoreBeats")}</span><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35" placeholder={t("searchStoreBeats")} /></label>
+            <button type="button" onClick={() => setCartOpen(true)} className="relative flex items-center gap-2 border-l border-white/10 px-3 py-2 text-xs font-semibold text-white/70 transition hover:text-white" aria-label={`${t("cart")} (${cartItems.length})`}><ShoppingCart size={17} /><span className="hidden sm:inline">{formatPrice(cartItems.reduce((total, item) => total + item.priceCents, 0))}</span>{cartItems.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--store-primary,#d8fa6d)] px-1 text-[10px] font-black text-[#0b0d0b]">{cartItems.length}</span>}</button>
             <LanguageSwitcher dark />
-            {hasCustomLanding ? <Link href="/login" className="hidden items-center gap-2 text-xs font-bold text-white/55 transition hover:text-white sm:flex"><UserPlus size={16} />{t("storeNavLogin")}</Link> : <Link href="/" className="hidden items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45 transition hover:text-white"><ArrowLeft size={15} />{t("backHome")}</Link>}
+            {hasCustomLanding ? <Link href="/login" className="hidden items-center gap-2 border-l border-white/10 pl-3 text-xs font-semibold text-white/55 transition hover:text-white sm:flex"><UserPlus size={16} />{t("storeNavLogin")}</Link> : <Link href="/" className="hidden items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45 transition hover:text-white"><ArrowLeft size={15} />{t("backHome")}</Link>}
           </div>
         </div>
-        {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="flex gap-5 overflow-x-auto px-5 pb-3 lg:hidden">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-xs font-semibold text-white/55">{item.label}</a>)}</nav>}
+        {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="flex gap-6 overflow-x-auto border-t border-white/[0.06] px-4 py-2.5 lg:hidden">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-xs font-medium text-white/55">{item.label}</a>)}</nav>}
       </header>
 
-      {landing?.document?.blocks?.length ? <LandingBlocks document={{ ...landing.document, blocks: landing.document.blocks.filter((block) => block.type !== "licenseInfo") }} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} logoUrl={landing.logoUrl} coverUrl={landing.coverUrl} contactEmail={store.producer.email} licenses={landingLicenses} /> : <>
+      {landing?.document?.blocks?.length ? <LandingBlocks document={{ ...landing.document, blocks: landing.document.blocks.filter((block) => block.type !== "licenseInfo") }} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} logoUrl={landing.logoUrl} coverUrl={landing.coverUrl} contactEmail={store.producer.email} licenses={landingLicenses} searchTerm={searchTerm} onSearchChange={setSearchTerm} /> : <>
       <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 pt-14 lg:px-10 lg:pb-28 lg:pt-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="flex items-end gap-5">
@@ -788,23 +788,23 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
       </section>
       </>}
 
-      <section id="store-catalog-grid" className="relative z-10 mx-auto max-w-7xl px-6 pb-24 lg:px-10 lg:pb-36">
+      <section id="store-catalog-grid" className="storefront-catalog relative z-10 mx-auto max-w-[1120px] scroll-mt-20 px-4 pb-24 sm:px-6 lg:pb-36">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff846c]">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-white/45">
               {t("catalog")}
             </p>
-            <h2 className="text-3xl font-black tracking-[-0.05em] text-white sm:text-5xl">
+            <h2 className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">
               {t("availableBeats")}
             </h2>
           </div>
-          <div className="hidden items-center gap-2 text-xs uppercase tracking-[0.16em] text-white/35 sm:flex">
+          <div className="hidden items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-white/40 sm:flex">
             <Headphones size={16} /> {t("fullPreview")}
           </div>
         </div>
-        <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.035] p-3 sm:p-4">
+        <div className="storefront-filters mb-7 border-y border-white/[0.12] py-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3 text-white/45">
+            <label className="flex min-w-0 flex-1 items-center gap-3 rounded-[3px] bg-white/[0.07] px-4 py-3 text-white/55">
               <Search size={18} />
               <span className="sr-only">{t("searchStoreBeats")}</span>
               <input
@@ -817,7 +817,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             <button
               type="button"
               onClick={() => setFiltersOpen((current) => !current)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-xs font-bold text-white/70 transition hover:border-white/25 hover:text-white sm:hidden"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[3px] border border-white/15 px-4 py-3 text-xs font-bold text-white/70 transition hover:border-white/35 hover:text-white"
             >
               <SlidersHorizontal size={16} /> {t("filters")}
               {activeFilterCount > 0 && (
@@ -828,7 +828,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             </button>
           </div>
           <div
-            className={`${filtersOpen ? "grid" : "hidden"} mt-3 gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8`}
+            className={`${filtersOpen ? "grid" : "hidden"} mt-3 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8`}
           >
             <label className="text-xs font-semibold text-white/55">
               {t("genre")}
@@ -925,7 +925,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
               </select>
             </label>
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-white/45">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3 text-[11px] text-white/45">
             <span>
               {filteredBeats.length.toLocaleString(language)} {t("results")}
             </span>
@@ -1244,8 +1244,8 @@ function PublicBeatCard({
   const [showLicenses, setShowLicenses] = useState(false);
   const [freeDownloadOpen, setFreeDownloadOpen] = useState(false);
   return (
-    <article id={`beat-${beat.id}`} className={`group overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045] transition duration-300 hover:border-white/25 hover:bg-white/[0.075] ${compact ? "flex min-h-44" : "hover:-translate-y-1"}`}>
-      <div className={`relative overflow-hidden bg-[#202820] ${compact ? "min-h-44 w-32 shrink-0 sm:w-48" : "aspect-[1.25]"}`}>
+    <article id={`beat-${beat.id}`} className={`group overflow-hidden transition duration-200 ${compact ? "flex min-h-[92px] items-center border-b border-white/[0.13] bg-transparent hover:bg-white/[0.035]" : "rounded-[1.75rem] border border-white/10 bg-white/[0.045] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]"}`}>
+      <div className={`relative overflow-hidden bg-[#202020] ${compact ? "ml-2 h-14 w-14 shrink-0 sm:ml-3 sm:h-16 sm:w-16" : "aspect-[1.25]"}`}>
         {beat.cover ? (
           <Image
             src={beat.cover.imageUrl}
@@ -1258,31 +1258,31 @@ function PublicBeatCard({
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#d8fa6d,transparent_25%),linear-gradient(135deg,#2f4426,#121713_65%,#ff846c)]" />
         )}
         <div className="absolute inset-0 bg-black/20" />
-        <span className="absolute left-4 top-4 rounded-full bg-black/30 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur">
+        <span className={`absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur ${compact ? "hidden" : "left-4 top-4 px-3 py-1 text-[10px] tracking-[0.18em]"}`}>
           {beat.genre ?? "Beat"}
         </span>
-        <div className="absolute right-4 top-4 flex gap-2">
+        <div className={`absolute flex gap-1.5 ${compact ? "right-1 top-1" : "right-4 top-4 gap-2"}`}>
           <button
             type="button"
             aria-label={`${liked ? "Quitar like" : "Dar like"} a ${beat.title}`}
             onClick={onLike}
-            className={`flex h-9 w-9 items-center justify-center rounded-full backdrop-blur transition ${liked ? "bg-[#d8fa6d] text-[#0b0d0b]" : "bg-black/30 text-white hover:bg-white hover:text-[#0b0d0b]"}`}
+            className={`flex items-center justify-center rounded-full backdrop-blur transition ${compact ? "h-6 w-6" : "h-9 w-9"} ${liked ? "bg-[#d8fa6d] text-[#0b0d0b]" : "bg-black/40 text-white hover:bg-white hover:text-[#0b0d0b]"}`}
           >
-            <Heart size={16} fill={liked ? "currentColor" : "none"} />
+            <Heart size={compact ? 12 : 16} fill={liked ? "currentColor" : "none"} />
           </button>
           <button
             type="button"
             aria-label={`Compartir ${beat.title}`}
             onClick={onShare}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur transition hover:bg-white hover:text-[#0b0d0b]"
+            className={`flex items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition hover:bg-white hover:text-[#0b0d0b] ${compact ? "h-6 w-6" : "h-9 w-9"}`}
           >
-            <Share2 size={16} />
+            <Share2 size={compact ? 12 : 16} />
           </button>
         </div>
         <button
           aria-label={`${active ? "Pausar" : "Reproducir"} ${beat.title}`}
           onClick={onPlay}
-          className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#d8fa6d] text-[#0b0d0b] shadow-xl transition hover:scale-105"
+          className={`absolute flex items-center justify-center rounded-full bg-[#df3651] text-white shadow-xl transition hover:scale-105 ${compact ? "left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100" : "bottom-4 left-4 h-12 w-12"}`}
         >
           {active ? (
             <span className="text-xs font-black">||</span>
@@ -1290,7 +1290,7 @@ function PublicBeatCard({
             <Play size={18} fill="currentColor" className="ml-0.5" />
           )}
         </button>
-        <div className="absolute bottom-5 left-20 right-4">
+        <div className={`absolute bottom-5 left-20 right-4 ${compact ? "hidden" : ""}`}>
           <div className="flex h-7 items-center gap-[3px]" aria-hidden="true">
             {[
               18, 34, 24, 48, 38, 62, 30, 52, 22, 44, 66, 28, 46, 36, 58, 26,
@@ -1308,13 +1308,13 @@ function PublicBeatCard({
           </div>
         </div>
       </div>
-      <div className={`min-w-0 flex-1 ${compact ? "p-4 sm:p-5" : "p-5"}`}>
+      <div className={`min-w-0 flex-1 ${compact ? "p-2.5 sm:px-4 sm:py-3" : "p-5"}`}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="truncate text-xl font-bold tracking-[-0.03em] text-white">
+            <h3 className={`truncate font-semibold tracking-[-0.02em] text-white ${compact ? "text-sm sm:text-base" : "text-xl"}`}>
               {beat.title}
             </h3>
-            <div className="mt-2 flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-white/35">
+            <div className={`mt-1.5 flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-white/45 sm:text-[11px] ${compact ? "" : "text-xs tracking-[0.16em] text-white/35"}`}>
               {producerAvatarUrl ? (
                 <Image
                   src={producerAvatarUrl}
@@ -1337,18 +1337,18 @@ function PublicBeatCard({
             </div>
           </div>
           {firstLicense && (
-            <div className="shrink-0 text-right">
-              <p className="text-lg font-semibold text-[#d8fa6d]">
+            <div className="shrink-0 pl-2 text-right">
+              <p className={`font-semibold text-white ${compact ? "text-xs sm:text-sm" : "text-lg text-[#d8fa6d]"}`}>
                 {t("startingAt")} {formatPrice(firstLicense.priceCents)}
               </p>
-              <p className="mt-1 text-[10px] uppercase tracking-widest text-white/35">
+              <p className="mt-1 text-[9px] uppercase tracking-widest text-white/40">
                 {firstLicense.name}
               </p>
             </div>
           )}
         </div>
         {beat.tags.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
+          <div className={`mt-3 flex flex-wrap gap-1.5 ${compact ? "hidden md:flex" : ""}`}>
             {beat.tags.map((tag) => (
               <span
                 key={tag}
@@ -1360,15 +1360,15 @@ function PublicBeatCard({
           </div>
         )}
         <audio
-          className="mt-5 h-9 w-full"
+          className={`mt-5 h-9 w-full ${compact ? "hidden" : ""}`}
           controls
           preload="none"
           src={beat.audio.audioUrl}
         >
           {t("audioUnsupported")}
         </audio>
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-          <span className="flex items-center gap-2 text-xs text-white/45">
+        <div className={`mt-3 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-2.5 ${compact ? "text-[10px]" : "mt-4 pt-4 text-xs"}`}>
+          <span className={`flex min-w-0 items-center gap-1.5 text-white/45 ${compact ? "truncate" : "gap-2"}`}>
             <Heart size={14} fill={liked ? "currentColor" : "none"} />{" "}
             {beat.likeCount.toLocaleString(language)} {t("likes")} · <ShoppingBag size={14} />{" "}
             {beat.licenses.length}{" "}
@@ -1379,7 +1379,7 @@ function PublicBeatCard({
           <button
             type="button"
             onClick={() => setShowLicenses((current) => !current)}
-            className="text-xs font-bold uppercase tracking-[0.14em] text-[#d8fa6d] transition hover:text-white"
+            className={`shrink-0 font-bold uppercase tracking-[0.12em] text-white/75 transition hover:text-white ${compact ? "text-[10px]" : "text-xs text-[#d8fa6d] tracking-[0.14em]"}`}
           >
             {showLicenses ? t("hide") : t("seeLicenses")}
           </button>
