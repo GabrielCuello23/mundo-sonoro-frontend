@@ -985,7 +985,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             </button>
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
             {filteredBeats.map((beat) => (
               <PublicBeatCard
                 key={beat.id}
