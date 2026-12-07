@@ -2915,6 +2915,12 @@ Object.assign(translations.fr, {
   supportContact: "Aide et contact",
   supportContactHint: "Besoin d’aide pour un achat, une licence, un compte ou un paiement ? Contactez-nous.",
 });
+Object.assign(translations.es, { faqShowMore: "Mostrar más" });
+Object.assign(translations.en, { faqShowMore: "Show more" });
+Object.assign(translations.pt, { faqShowMore: "Mostrar mais" });
+Object.assign(translations.it, { faqShowMore: "Mostra altro" });
+Object.assign(translations.de, { faqShowMore: "Mehr anzeigen" });
+Object.assign(translations.fr, { faqShowMore: "Afficher plus" });
 
 export function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage: Language }) {
   const [language, setLanguage] = useState<Language>(initialLanguage);

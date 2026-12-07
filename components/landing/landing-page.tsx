@@ -406,6 +406,7 @@ export function LandingPage({
   const [beatLimit, setBeatLimit] = useState(INITIAL_LANDING_BEATS);
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [activeBeat, setActiveBeat] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
@@ -1794,7 +1795,7 @@ export function LandingPage({
               { q: t("faqProducerFeesQ"), a: t("faqProducerFeesA") },
               { q: t("faqMultipleProducersQ"), a: t("faqMultipleProducersA") },
               { q: t("faqSubscriptionRenewalQ"), a: t("faqSubscriptionRenewalA") },
-            ].map((item) => (
+            ].slice(0, showAllFaqs ? 9 : 4).map((item) => (
               <details key={item.q} className="group py-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-white">
                   <span>{item.q}</span>
@@ -1808,6 +1809,15 @@ export function LandingPage({
                 </p>
               </details>
             ))}
+            <button
+              type="button"
+              aria-expanded={showAllFaqs}
+              onClick={() => setShowAllFaqs((visible) => !visible)}
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#d8fa6d] transition hover:text-white"
+            >
+              {showAllFaqs ? t("hide") : t("faqShowMore")}
+              {showAllFaqs ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
           </div>
         </div>
       </section>
