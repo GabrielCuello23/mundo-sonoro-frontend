@@ -293,6 +293,19 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const [selectedService, setSelectedService] = useState<PublicServiceOffering | null>(null);
   const initials = store.producer.displayName.slice(0, 1).toUpperCase();
   const landing = store.landing;
+  const landingBlocks = landing?.document?.blocks ?? [];
+  const hasCustomLanding = landingBlocks.length > 0;
+  const catalogLayout = landingBlocks.find((block) => block.type === "catalog")?.settings.layout === "grid" ? "grid" : "list";
+  const hasLandingBlock = (type: string) => landingBlocks.some((block) => block.type === type);
+  const landingLicenses = Array.from(new Map(store.beats.flatMap((beat) => beat.licenses).map((license) => [`${license.type}:${license.name}:${license.priceCents}`, license])).values());
+  const navItems = [
+    ...(hasLandingBlock("richText") ? [{ label: t("storeNavAbout"), href: "#store-about" }] : []),
+    { label: t("storeNavTracks"), href: "#store-catalog-grid" },
+    ...(hasLandingBlock("video") ? [{ label: t("storeNavVideos"), href: "#store-videos" }] : []),
+    ...(hasLandingBlock("services") ? [{ label: t("storeNavServices"), href: "#store-services" }] : []),
+    ...(hasLandingBlock("licenseInfo") ? [{ label: t("licensingInfo"), href: "#store-licenses" }] : []),
+    ...(hasLandingBlock("contact") ? [{ label: t("storeNavContact"), href: "#store-contact" }] : []),
+  ];
   const themeStyle = landing
     ? ({
         "--store-primary": landing.primaryColor,
@@ -613,44 +626,24 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   return (
     <main className="min-h-screen overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]" style={themeStyle}>
       <div className="pointer-events-none fixed inset-0 opacity-60 [background-image:linear-gradient(rgba(244,243,236,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(244,243,236,.035)_1px,transparent_1px)] [background-size:48px_48px]" />
-      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
-        <Link
-          href="/"
-          className="flex items-center gap-3 text-white transition hover:text-[#d8fa6d]"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--store-primary,#d8fa6d)] text-[#0b0d0b]">
-            <Disc3 size={19} strokeWidth={2.6} />
-          </span>
-          <span className="text-sm font-black uppercase tracking-[0.22em]">
-            Mundo Sonoro
-          </span>
-        </Link>
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="relative flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-bold text-white/75 transition hover:border-[#d8fa6d] hover:text-[#d8fa6d]"
-            aria-label={`Carrito (${cartItems.length})`}
-          >
-            <ShoppingCart size={15} />
-            <span className="hidden sm:inline">{t("cart")}</span>
-            {cartItems.length > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d8fa6d] px-1 text-[10px] font-black text-[#0b0d0b]">
-                {cartItems.length}
-              </span>
-            )}
-          </button>
-          <LanguageSwitcher dark />
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45 transition hover:text-white"
-          >
-            <ArrowLeft size={15} /> {t("backHome")}
+      <header className={`sticky top-0 z-40 border-b border-white/10 bg-[#080908]/90 backdrop-blur-xl ${hasCustomLanding ? "" : "relative mx-auto max-w-7xl border-0 bg-transparent"}`}>
+        <div className={`mx-auto flex max-w-7xl items-center gap-5 px-5 py-3 lg:px-10 ${hasCustomLanding ? "" : "justify-between py-6"}`}>
+          <Link href={hasCustomLanding ? "#store-home" : "/"} className="flex shrink-0 items-center gap-3 text-white transition hover:text-[var(--store-primary,#d8fa6d)]">
+            {landing?.logoUrl ? <Image src={landing.logoUrl} alt={store.producer.storeName || store.producer.displayName} width={40} height={40} unoptimized className="h-10 w-10 rounded-lg object-cover" /> : <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-[var(--store-primary,#d8fa6d)] text-[#0b0d0b]">{store.producer.avatarUrl ? <Image src={store.producer.avatarUrl} alt="" width={36} height={36} unoptimized className="h-full w-full object-cover" /> : <Disc3 size={19} strokeWidth={2.6} />}</span>}
+            <span className="max-w-32 truncate text-sm font-black uppercase tracking-[0.16em]">{store.producer.storeName || store.producer.displayName}</span>
           </Link>
+          {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="hidden min-w-0 flex-1 items-center justify-center gap-5 overflow-x-auto lg:flex">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-xs font-semibold text-white/55 transition hover:text-white">{item.label}</a>)}</nav>}
+          {hasCustomLanding && <label className="hidden min-w-36 max-w-56 flex-1 items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-white/45 xl:flex"><Search size={15} /><span className="sr-only">{t("searchStoreBeats")}</span><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35" placeholder={t("searchStoreBeats")} /></label>}
+          <div className="ml-auto flex shrink-0 items-center gap-3">
+            <button type="button" onClick={() => setCartOpen(true)} className="relative flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-bold text-white/75 transition hover:border-[var(--store-primary,#d8fa6d)] hover:text-[var(--store-primary,#d8fa6d)]" aria-label={`${t("cart")} (${cartItems.length})`}><ShoppingCart size={15} /><span className="hidden sm:inline">{formatPrice(cartItems.reduce((total, item) => total + item.priceCents, 0))}</span>{cartItems.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--store-primary,#d8fa6d)] px-1 text-[10px] font-black text-[#0b0d0b]">{cartItems.length}</span>}</button>
+            <LanguageSwitcher dark />
+            {hasCustomLanding ? <Link href="/login" className="hidden items-center gap-2 text-xs font-bold text-white/55 transition hover:text-white sm:flex"><UserPlus size={16} />{t("storeNavLogin")}</Link> : <Link href="/" className="hidden items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45 transition hover:text-white"><ArrowLeft size={15} />{t("backHome")}</Link>}
+          </div>
         </div>
+        {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="flex gap-5 overflow-x-auto px-5 pb-3 lg:hidden">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-xs font-semibold text-white/55">{item.label}</a>)}</nav>}
       </header>
 
-      {landing?.document?.blocks?.length ? <LandingBlocks document={landing.document} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} /> : <>
+      {landing?.document?.blocks?.length ? <LandingBlocks document={landing.document} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} logoUrl={landing.logoUrl} coverUrl={landing.coverUrl} contactEmail={store.producer.email} licenses={landingLicenses} /> : <>
       <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 pt-14 lg:px-10 lg:pb-28 lg:pt-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="flex items-end gap-5">
@@ -985,7 +978,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             </button>
           </div>
         ) : (
-          <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className={catalogLayout === "list" ? "grid items-start gap-3" : "grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3"}>
             {filteredBeats.map((beat) => (
               <PublicBeatCard
                 key={beat.id}
@@ -1003,6 +996,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
                 paypalEmail={store.producer.paypalEmail}
                 paymentMethods={store.producer.paymentMethods}
                 onAddToCart={(license) => addToCart(beat, license)}
+                compact={catalogLayout === "list"}
               />
             ))}
           </div>
@@ -1228,6 +1222,7 @@ function PublicBeatCard({
   paypalEmail,
   paymentMethods,
   onAddToCart,
+  compact = false,
 }: {
   beat: PublicBeat;
   active: boolean;
@@ -1240,14 +1235,15 @@ function PublicBeatCard({
   paypalEmail?: string | null;
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onAddToCart: (license: PublicLicense) => void;
+  compact?: boolean;
 }) {
   const { t, language } = useLanguage();
   const firstLicense = beat.licenses[0];
   const [showLicenses, setShowLicenses] = useState(false);
   const [freeDownloadOpen, setFreeDownloadOpen] = useState(false);
   return (
-    <article id={`beat-${beat.id}`} className="group overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045] transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]">
-      <div className="relative aspect-[1.25] overflow-hidden bg-[#202820]">
+    <article id={`beat-${beat.id}`} className={`group overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045] transition duration-300 hover:border-white/25 hover:bg-white/[0.075] ${compact ? "flex min-h-44" : "hover:-translate-y-1"}`}>
+      <div className={`relative overflow-hidden bg-[#202820] ${compact ? "min-h-44 w-32 shrink-0 sm:w-48" : "aspect-[1.25]"}`}>
         {beat.cover ? (
           <Image
             src={beat.cover.imageUrl}
@@ -1310,7 +1306,7 @@ function PublicBeatCard({
           </div>
         </div>
       </div>
-      <div className="p-5">
+      <div className={`min-w-0 flex-1 ${compact ? "p-4 sm:p-5" : "p-5"}`}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h3 className="truncate text-xl font-bold tracking-[-0.03em] text-white">
