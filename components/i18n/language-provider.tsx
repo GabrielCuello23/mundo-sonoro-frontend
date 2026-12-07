@@ -2733,6 +2733,17 @@ const landingTemplateTranslations: Record<Language, Record<string, string>> = {
 for (const language of Object.keys(landingTemplateTranslations) as Language[]) {
   Object.assign(translations[language], landingTemplateTranslations[language]);
 }
+const storefrontCatalogTranslations: Record<Language, Record<string, string>> = {
+  es: { storeTrackColumn: "Título", storeTimeColumn: "Tiempo", storeBpmColumn: "BPM", storeTagsColumn: "Etiquetas", storePriceColumn: "Precio" },
+  en: { storeTrackColumn: "Title", storeTimeColumn: "Time", storeBpmColumn: "BPM", storeTagsColumn: "Tags", storePriceColumn: "Price" },
+  pt: { storeTrackColumn: "Título", storeTimeColumn: "Duração", storeBpmColumn: "BPM", storeTagsColumn: "Tags", storePriceColumn: "Preço" },
+  it: { storeTrackColumn: "Titolo", storeTimeColumn: "Durata", storeBpmColumn: "BPM", storeTagsColumn: "Tag", storePriceColumn: "Prezzo" },
+  de: { storeTrackColumn: "Titel", storeTimeColumn: "Dauer", storeBpmColumn: "BPM", storeTagsColumn: "Tags", storePriceColumn: "Preis" },
+  fr: { storeTrackColumn: "Titre", storeTimeColumn: "Durée", storeBpmColumn: "BPM", storeTagsColumn: "Tags", storePriceColumn: "Prix" },
+};
+for (const language of Object.keys(storefrontCatalogTranslations) as Language[]) {
+  Object.assign(translations[language], storefrontCatalogTranslations[language]);
+}
 
 const checkoutAndServiceCopy: Record<Language, Record<string, string>> = {
   es: { serviceOrderRequired: "Completá tu email y el briefing.", loginToRequestService: "Necesitás iniciar sesión para solicitar un servicio.", serviceOrderCreateError: "No se pudo crear el pedido.", requestService: "Solicitar servicio", deliveryInDays: "Entrega en {days} días", contactEmail: "Email de contacto", emailPlaceholder: "tu@email.com", briefing: "Briefing", briefingPlaceholder: "Contanos referencias, género, BPM, tonalidad, fecha y necesidades…", referenceFile: "Archivo de referencia", serviceOrderInfo: "Después de enviar el briefing, podés pagar el pedido con Mercado Pago. El productor podrá aceptarlo, entregar archivos y recibir solicitudes de revisión desde su panel.", selectedBeats: "{count} beats seleccionados", kitLicense: "Licencia del kit", termsLabel: "Condiciones", offerAccepted: "Oferta aceptada", offerNotFound: "No pudimos encontrar esta oferta.", paymentSent: "Pago enviado", orderStatus: "Orden {orderId} · estado {status}", backToStore: "Volver a la tienda", offerUnavailable: "Esta oferta ya no está disponible para pagar.", negotiationWith: "negociación con", agreedPrice: "Precio acordado", offerPaymentDetails: "Formato: {format}. Los derechos se activan cuando el pago sea aprobado y se genera el contrato correspondiente.", rightsSummary: "Resumen de derechos", streamsLabel: "Reproducciones", downloadsLabel: "Descargas", videosLabel: "Videos", creditRequired: "Requiere crédito.", creditNotRequired: "No requiere crédito.", conditions: "Condiciones", masterTerms: "Se rige por la licencia.", compositionPublishingTerms: "No cambian automáticamente y cualquier split requiere acuerdo separado.", acceptRightsAndTerms: "Acepto este resumen y las condiciones de la licencia.", confirmationEmail: "Email de confirmación", mercadoPagoNotConfigured: "Mercado Pago todavía no está configurado.", offerLoadError: "No se pudo cargar la oferta.", confirmationEmailRequired: "Necesitamos tu email de confirmación.", mercadoPagoPaymentError: "Mercado Pago no pudo procesar el pago.", paymentProcessError: "No se pudo procesar el pago." },
@@ -2755,6 +2766,17 @@ const visibleFilterCopy: Record<Language, Record<string, string>> = {
 };
 for (const language of Object.keys(visibleFilterCopy) as Language[]) {
   Object.assign(translations[language], visibleFilterCopy[language]);
+}
+const beatStoreCopy: Record<Language, Record<string, string>> = {
+  es: { playTrack: "Reproducir", pauseTrack: "Pausar", downloadTrack: "Descargar", shareTrack: "Compartir", addLicenseToCart: "Agregar licencia al carrito", browseAllTracks: "Ver todos los tracks", popular: "Popular", negotiate: "Consultar", readLicense: "Leer licencia" },
+  en: { playTrack: "Play", pauseTrack: "Pause", downloadTrack: "Download", shareTrack: "Share", addLicenseToCart: "Add license to cart", browseAllTracks: "Browse all tracks", popular: "Popular", negotiate: "Negotiate", readLicense: "Read license" },
+  pt: { playTrack: "Reproduzir", pauseTrack: "Pausar", downloadTrack: "Baixar", shareTrack: "Compartilhar", addLicenseToCart: "Adicionar licença ao carrinho", browseAllTracks: "Ver todas as faixas", popular: "Popular", negotiate: "Negociar", readLicense: "Ler licença" },
+  it: { playTrack: "Riproduci", pauseTrack: "Metti in pausa", downloadTrack: "Scarica", shareTrack: "Condividi", addLicenseToCart: "Aggiungi licenza al carrello", browseAllTracks: "Sfoglia tutti i brani", popular: "Popolare", negotiate: "Negozia", readLicense: "Leggi la licenza" },
+  de: { playTrack: "Abspielen", pauseTrack: "Pausieren", downloadTrack: "Herunterladen", shareTrack: "Teilen", addLicenseToCart: "Lizenz in den Warenkorb", browseAllTracks: "Alle Tracks ansehen", popular: "Beliebt", negotiate: "Verhandeln", readLicense: "Lizenz lesen" },
+  fr: { playTrack: "Lire", pauseTrack: "Mettre en pause", downloadTrack: "Télécharger", shareTrack: "Partager", addLicenseToCart: "Ajouter la licence au panier", browseAllTracks: "Voir tous les morceaux", popular: "Populaire", negotiate: "Négocier", readLicense: "Lire la licence" },
+};
+for (const language of Object.keys(beatStoreCopy) as Language[]) {
+  Object.assign(translations[language], beatStoreCopy[language]);
 }
 
 const offerValidationCopy: Record<Language, Record<string, string>> = {

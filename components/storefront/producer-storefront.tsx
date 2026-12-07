@@ -13,8 +13,6 @@ import { CardPayment, initMercadoPago } from "@mercadopago/sdk-react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  Bell,
-  BellRing,
   BriefcaseBusiness,
   CheckCircle2,
   CircleX,
@@ -23,10 +21,7 @@ import {
   Disc3,
   Download,
   ExternalLink,
-  Headphones,
   Heart,
-  Instagram,
-  Link2,
   LockKeyhole,
   Loader2,
   Mail,
@@ -38,31 +33,22 @@ import {
   ShoppingBag,
   ShoppingCart,
   Search,
-  Sparkles,
   SlidersHorizontal,
   RotateCcw,
-  Twitter,
-  UserCheck,
   UserPlus,
   X,
-  Youtube,
 } from "lucide-react";
 import {
   fetchLikedBeatIds,
-  fetchProducerEngagement,
   requestFreeDownload,
   toggleBeatLike,
-  setProducerEngagement,
-  toggleProducerFavorite,
   trackBeatEvent,
 } from "@/lib/public-engagement";
 import { LandingBlocks, type LandingDocument } from "@/components/storefront/landing-blocks";
 import { BeatComments } from "@/components/storefront/beat-comments";
 import {
   readLikedBeatIds,
-  readProducerPreference,
   writeLikedBeatIds,
-  writeProducerPreference,
 } from "@/lib/viewer-engagement";
 
 export type PublicLicense = {
@@ -217,15 +203,6 @@ export type PublicProducerStore = {
   playlists?: Array<{ name: string; description: string | null; slug: string; itemCount: number }>;
 };
 
-function socialIcon(label: string) {
-  const normalized = label.toLowerCase();
-  if (normalized.includes("youtube")) return <Youtube size={17} />;
-  if (normalized.includes("instagram")) return <Instagram size={17} />;
-  if (normalized.includes("twitter") || normalized === "x")
-    return <Twitter size={17} />;
-  return <Link2 size={17} />;
-}
-
 function formatPrice(cents: number): string {
   const activeLanguage = typeof document === "undefined" ? "es" : document.documentElement.lang || "es";
   return new Intl.NumberFormat(activeLanguage === "es" ? "es-AR" : activeLanguage, {
@@ -241,14 +218,6 @@ function formatMembershipPrice(cents: number, currency: string, language: string
     currency,
     maximumFractionDigits: 0,
   }).format(cents / 100);
-}
-
-function formatBeatCount(
-  count: number,
-  translate: (key: string, fallback?: string) => string,
-  language: string,
-): string {
-  return `${count.toLocaleString(language)} ${count === 1 ? translate("publishedBeat") : translate("publishedBeats")}`;
 }
 
 function formatLimit(value: number | null, unlimited: string, language: string): string {
@@ -269,10 +238,6 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const [activeBeat, setActiveBeat] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [likedBeats, setLikedBeats] = useState<string[]>([]);
-  const [producerFavorited, setProducerFavorited] = useState(false);
-  const [producerFollowing, setProducerFollowing] = useState(false);
-  const [producerSubscribed, setProducerSubscribed] = useState(false);
-  const [producerNotificationsEnabled, setProducerNotificationsEnabled] = useState(false);
   const [engagementHydrated, setEngagementHydrated] = useState(false);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [searchTerm, setSearchTerm] = useState("");
@@ -291,11 +256,18 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
   const [memberships] = useState<PublicMemberships>(store.memberships ?? { plans: [], contents: [] });
   const [selectedDigitalProduct, setSelectedDigitalProduct] = useState<PublicDigitalProduct | null>(null);
   const [selectedService, setSelectedService] = useState<PublicServiceOffering | null>(null);
-  const initials = store.producer.displayName.slice(0, 1).toUpperCase();
   const landing = store.landing;
   const landingBlocks = landing?.document?.blocks ?? [];
   const hasCustomLanding = landingBlocks.length > 0;
-  const catalogLayout = landingBlocks.find((block) => block.type === "catalog")?.settings.layout === "grid" ? "grid" : "list";
+  const catalogLayout = "list";
+  const storefrontHeroBlocks = landingBlocks.some((block) => block.type === "hero")
+    ? landingBlocks.filter((block) => block.type === "hero")
+    : [{ id: "storefront-default-hero", type: "hero" as const, settings: { align: "center" } }];
+  const storefrontContentBlocks = landingBlocks.filter((block) => !["hero", "catalog", "licenseInfo", "contact"].includes(block.type));
+  const storefrontLicenseBlocks = landingBlocks.filter((block) => block.type === "licenseInfo");
+  const storefrontContactBlocks = landingBlocks.some((block) => block.type === "contact")
+    ? landingBlocks.filter((block) => block.type === "contact")
+    : [{ id: "storefront-default-contact", type: "contact" as const, settings: {} }];
   const hasLandingBlock = (type: string) => landingBlocks.some((block) => block.type === type);
   const landingLicenses = Array.from(new Map(store.beats.flatMap((beat) => beat.licenses).map((license) => [`${license.type}:${license.name}:${license.priceCents}`, license])).values());
   const navItems = [
@@ -303,8 +275,8 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
     { label: t("storeNavTracks"), href: "#store-catalog-grid" },
     ...(hasLandingBlock("video") ? [{ label: t("storeNavVideos"), href: "#store-videos" }] : []),
     ...(hasLandingBlock("services") ? [{ label: t("storeNavServices"), href: "#store-services" }] : []),
-    ...(hasLandingBlock("licenseInfo") ? [{ label: t("licensingInfo"), href: "#store-licenses" }] : []),
-    ...(hasLandingBlock("contact") ? [{ label: t("storeNavContact"), href: "#store-contact" }] : []),
+    { label: t("licensingInfo"), href: "#store-licenses" },
+    { label: t("storeNavContact"), href: "#store-contact" },
   ];
   const themeStyle = landing
     ? ({
@@ -421,46 +393,12 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
     setCartHydrated(false);
     setEngagementHydrated(false);
     setLikedBeats(readLikedBeatIds());
-    const legacyPreferences = {
-      following: readProducerPreference("followedProducers", store.producer.username),
-      subscribed: readProducerPreference("subscribedProducers", store.producer.username),
-      notificationsEnabled: readProducerPreference("notificationProducers", store.producer.username),
-    };
-    setProducerFollowing(legacyPreferences.following);
-    setProducerSubscribed(legacyPreferences.subscribed);
-    setProducerNotificationsEnabled(legacyPreferences.notificationsEnabled);
-    setProducerFavorited(readProducerPreference("favoriteProducers", store.producer.username));
     setEngagementHydrated(true);
 
     let cancelled = false;
-    void Promise.all([
-      fetchLikedBeatIds().catch(() => null),
-      fetchProducerEngagement(store.producer.username).catch(() => null),
-    ]).then(([serverLikedBeats, serverStatus]) => {
+    void fetchLikedBeatIds().catch(() => null).then((serverLikedBeats) => {
       if (cancelled) return;
       if (serverLikedBeats) setLikedBeats(serverLikedBeats);
-      if (!serverStatus) return;
-      setProducerFollowing(serverStatus.following);
-      setProducerSubscribed(serverStatus.subscribed);
-      setProducerNotificationsEnabled(serverStatus.notificationsEnabled);
-      setProducerFavorited(serverStatus.favorited);
-      const migration = {
-        ...(legacyPreferences.following && !serverStatus.following ? { following: true } : {}),
-        ...(legacyPreferences.subscribed && !serverStatus.subscribed ? { subscribed: true } : {}),
-        ...(legacyPreferences.notificationsEnabled && !serverStatus.notificationsEnabled
-          ? { notificationsEnabled: true }
-          : {}),
-      };
-      if (Object.keys(migration).length > 0) {
-        void setProducerEngagement(store.producer.username, migration)
-          .then((updated) => {
-            if (cancelled) return;
-            setProducerFollowing(updated.following);
-            setProducerSubscribed(updated.subscribed);
-            setProducerNotificationsEnabled(updated.notificationsEnabled);
-          })
-          .catch(() => undefined);
-      }
     });
     return () => { cancelled = true; };
   }, [store.producer.username]);
@@ -499,53 +437,6 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
     } catch {
       toast.error(t("likeError",));
     }
-  }
-
-  async function handleProducerFavorite() {
-    try {
-      const result = await toggleProducerFavorite(store.producer.username);
-      setProducerFavorited(result.favorited);
-      writeProducerPreference("favoriteProducers", store.producer.username, result.favorited);
-      toast.success(result.favorited ? t("producerSaved") : t("producerRemoved"));
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("loginToSaveProducer"));
-    }
-  }
-
-  async function handleProducerFollow() {
-    const nextFollowing = !producerFollowing;
-    setProducerFollowing(nextFollowing);
-    try {
-      const result = await setProducerEngagement(store.producer.username, { following: nextFollowing });
-      setProducerFollowing(result.following);
-      writeProducerPreference("followedProducers", store.producer.username, result.following);
-      toast.success(result.following ? t("producerFollowed") : t("producerUnfollowed"));
-    } catch {
-      setProducerFollowing(!nextFollowing);
-      toast.error(t("engagementUpdateError"));
-    }
-  }
-
-  function toggleProducerPreference(
-    key: "subscribedProducers" | "notificationProducers",
-    enabled: boolean,
-    setEnabled: (value: boolean) => void,
-  ) {
-    const next = !enabled;
-    setEnabled(next);
-    const preference = key === "subscribedProducers"
-      ? { subscribed: next }
-      : { notificationsEnabled: next };
-    void setProducerEngagement(store.producer.username, preference)
-      .then((result) => {
-        const updated = key === "subscribedProducers" ? result.subscribed : result.notificationsEnabled;
-        setEnabled(updated);
-        writeProducerPreference(key, store.producer.username, updated);
-      })
-      .catch(() => {
-        setEnabled(enabled);
-        toast.error(t("engagementUpdateError"));
-      });
   }
 
   function addToCart(beat: PublicBeat, license: PublicLicense) {
@@ -634,7 +525,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
           </Link>
           {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="hidden min-w-0 flex-1 items-center justify-center gap-7 overflow-x-auto lg:flex">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-[13px] font-medium text-white/55 transition hover:text-white">{item.label}</a>)}</nav>}
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
-            <label className="hidden min-w-44 max-w-60 items-center gap-2 border-b border-white/10 px-2 py-2 text-white/45 lg:flex"><Search size={16} /><span className="sr-only">{t("searchStoreBeats")}</span><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35" placeholder={t("searchStoreBeats")} /></label>
+            <button type="button" aria-label={t("searchStoreBeats")} onClick={() => window.document.getElementById("store-home")?.scrollIntoView({ behavior: "smooth" })} className="px-2 text-white/55 transition hover:text-white"><Search size={19} /></button>
             <button type="button" onClick={() => setCartOpen(true)} className="relative flex items-center gap-2 border-l border-white/10 px-3 py-2 text-xs font-semibold text-white/70 transition hover:text-white" aria-label={`${t("cart")} (${cartItems.length})`}><ShoppingCart size={17} /><span className="hidden sm:inline">{formatPrice(cartItems.reduce((total, item) => total + item.priceCents, 0))}</span>{cartItems.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--store-primary,#d8fa6d)] px-1 text-[10px] font-black text-[#0b0d0b]">{cartItems.length}</span>}</button>
             <LanguageSwitcher dark />
             {hasCustomLanding ? <Link href="/login" className="hidden items-center gap-2 border-l border-white/10 pl-3 text-xs font-semibold text-white/55 transition hover:text-white sm:flex"><UserPlus size={16} />{t("storeNavLogin")}</Link> : <Link href="/" className="hidden items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45 transition hover:text-white"><ArrowLeft size={15} />{t("backHome")}</Link>}
@@ -643,181 +534,19 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
         {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="flex gap-6 overflow-x-auto border-t border-white/[0.06] px-4 py-2.5 lg:hidden">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-xs font-medium text-white/55">{item.label}</a>)}</nav>}
       </header>
 
-      {landing?.document?.blocks?.length ? <LandingBlocks document={{ ...landing.document, blocks: landing.document.blocks.filter((block) => block.type !== "licenseInfo") }} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} logoUrl={landing.logoUrl} coverUrl={landing.coverUrl} contactEmail={store.producer.email} licenses={landingLicenses} searchTerm={searchTerm} onSearchChange={setSearchTerm} /> : <>
-      <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 pt-14 lg:px-10 lg:pb-28 lg:pt-20">
-        <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div className="flex items-end gap-5">
-            <div
-              className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[1.75rem] bg-[var(--store-primary,#d8fa6d)] text-5xl font-black text-[#0b0d0b] shadow-[0_0_80px_rgba(216,250,109,.16)] sm:h-32 sm:w-32 sm:text-6xl"
-              style={landing?.coverUrl ? { backgroundImage: `url(${landing.coverUrl})`, backgroundSize: "cover" } : undefined}
-            >
-              {landing?.logoUrl || store.producer.avatarUrl ? (
-                <Image
-                  src={landing?.logoUrl || store.producer.avatarUrl || ""}
-                  alt={`Avatar de ${store.producer.displayName}`}
-                  width={128}
-                  height={128}
-                  unoptimized
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                initials
-              )}
-            </div>
-            <div>
-              <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[var(--store-primary,#d8fa6d)]">
-                <Sparkles size={13} /> {t("producerProfile")}
-                {landing && <span className="rounded-full border border-white/15 px-2 py-1 text-[9px] tracking-[0.18em] text-white/50">PRO</span>}
-              </p>
-              <h1 className="text-5xl font-black leading-none tracking-[-0.07em] text-white sm:text-7xl">
-                {landing?.heroTitle || store.producer.storeName || store.producer.displayName}
-              </h1>
-              <p className="mt-3 text-sm text-white/40">
-                @{store.producer.username}
-              </p>
-              {landing?.heroSubtitle && (
-                <p className="mt-4 max-w-2xl text-base leading-7 text-white/65">
-                  {landing.heroSubtitle}
-                </p>
-              )}
-              {!landing?.heroSubtitle && store.producer.bio && (
-                <p className="mt-4 max-w-2xl text-sm leading-6 text-white/55">
-                  {store.producer.bio}
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-l border-white/10 pl-6 text-sm text-white/55 sm:grid-cols-4">
-            <div>
-              <p className="text-2xl font-bold text-white">
-                {store.beats.length}
-              </p>
-              <p className="mt-1 text-xs uppercase tracking-[0.16em]">
-                {t("beats")}
-              </p>
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">
-                {store.beats.reduce(
-                  (total, beat) => total + beat.licenses.length,
-                  0,
-                )}
-              </p>
-              <p className="mt-1 text-xs uppercase tracking-[0.16em]">
-                {t("licenses")}
-              </p>
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{store.producer.followersCount}</p>
-              <p className="mt-1 text-xs uppercase tracking-[0.16em]">{t("followers")}</p>
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{store.producer.followingCount}</p>
-              <p className="mt-1 text-xs uppercase tracking-[0.16em]">{t("following")}</p>
-            </div>
-          </div>
-        </div>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-white/10 py-5">
-          <p className="text-sm text-white/50">
-            {t("producerStoreIntro").replace("{name}", store.producer.displayName)}
-          </p>
-          <div className="flex flex-wrap items-center gap-4 text-white/35">
-            {Object.entries(store.producer.socialLinks ?? {}).map(
-              ([label, url]) => (
-                <a
-                  key={`${label}-${url}`}
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={label}
-                  title={label}
-                  className="transition hover:text-[#d8fa6d]"
-                >
-                  {socialIcon(label)}
-                </a>
-              ),
-            )}
-            {store.producer.email && (
-              <a
-                href={`mailto:${store.producer.email}?subject=${encodeURIComponent(`Consulta sobre ${store.producer.storeName || store.producer.displayName}`)}`}
-                className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] transition hover:text-[#d8fa6d]"
-              >
-                <Mail size={15} /> {t("contact")}
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => void handleProducerFavorite()}
-              aria-pressed={producerFavorited}
-              className={`flex items-center gap-2 text-xs uppercase tracking-[0.16em] transition ${producerFavorited ? "text-[#d8fa6d]" : "hover:text-[#d8fa6d]"}`}
-            >
-              <Heart size={15} fill={producerFavorited ? "currentColor" : "none"} />
-              {producerFavorited ? t("producerFavorite") : t("saveProducer")}
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleProducerFollow()}
-              aria-pressed={producerFollowing}
-              className={`flex items-center gap-2 text-xs uppercase tracking-[0.16em] transition ${producerFollowing ? "text-[#9eece0]" : "hover:text-[#9eece0]"}`}
-            >
-              {producerFollowing ? <UserCheck size={15} /> : <UserPlus size={15} />}
-              {producerFollowing ? t("following") : t("follow")}
-            </button>
-            <button
-              type="button"
-              onClick={() => toggleProducerPreference("subscribedProducers", producerSubscribed, setProducerSubscribed)}
-              aria-pressed={producerSubscribed}
-              className={`rounded-full px-3 py-2 text-xs font-bold transition ${producerSubscribed ? "bg-[#9eece0] text-[#0b0d0b]" : "border border-white/15 text-white hover:border-[#9eece0] hover:text-[#9eece0]"}`}
-            >
-              {producerSubscribed ? t("subscribed") : t("subscribe")}
-            </button>
-            <button
-              type="button"
-              onClick={() => toggleProducerPreference("notificationProducers", producerNotificationsEnabled, setProducerNotificationsEnabled)}
-              aria-label={`${producerNotificationsEnabled ? t("disableAlerts") : t("enableAlerts")} ${store.producer.displayName}`}
-              aria-pressed={producerNotificationsEnabled}
-              className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${producerNotificationsEnabled ? "border-[#d8fa6d]/50 bg-[#d8fa6d]/10 text-[#d8fa6d]" : "border-white/10 text-white/65 hover:text-white"}`}
-            >
-              {producerNotificationsEnabled ? <BellRing size={15} /> : <Bell size={15} />}
-            </button>
-            <span className="text-xs uppercase tracking-[0.16em]">
-              {formatBeatCount(store.beats.length, t, language)}
-            </span>
-          </div>
-        </div>
-      </section>
-      </>}
+      <LandingBlocks document={{ version: 1, blocks: storefrontHeroBlocks }} theme={{ primaryColor: landing?.primaryColor ?? "#df3651", secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} searchTerm={searchTerm} onSearchChange={setSearchTerm} />
 
       <section id="store-catalog-grid" className="storefront-catalog relative z-10 mx-auto max-w-[1120px] scroll-mt-20 px-4 pb-24 sm:px-6 lg:pb-36">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-white/45">
-              {t("catalog")}
-            </p>
-            <h2 className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">
-              {t("availableBeats")}
-            </h2>
-          </div>
-          <div className="hidden items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-white/40 sm:flex">
-            <Headphones size={16} /> {t("fullPreview")}
-          </div>
+        <div className="storefront-track-head hidden grid-cols-[minmax(0,1.7fr)_76px_72px_minmax(0,1fr)_240px] gap-4 border-b border-white/[0.14] px-3 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45 md:grid">
+          <span className="pl-[6.75rem]">{t("storeTrackColumn")}</span><span>{t("storeTimeColumn")}</span><span>{t("storeBpmColumn")}</span><span>{t("storeTagsColumn")}</span><span aria-hidden="true" />
         </div>
-        <div className="storefront-filters mb-7 border-y border-white/[0.12] py-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="flex min-w-0 flex-1 items-center gap-3 rounded-[3px] bg-white/[0.07] px-4 py-3 text-white/55">
-              <Search size={18} />
-              <span className="sr-only">{t("searchStoreBeats")}</span>
-              <input
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/40"
-                placeholder={t("searchStoreBeats")}
-              />
-            </label>
+        <div className="storefront-filters mb-6 border-b border-white/[0.12] py-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] text-white/45">{filteredBeats.length.toLocaleString(language)} {t("results")}</span>
             <button
               type="button"
               onClick={() => setFiltersOpen((current) => !current)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[3px] border border-white/15 px-4 py-3 text-xs font-bold text-white/70 transition hover:border-white/35 hover:text-white"
+              className="inline-flex shrink-0 items-center justify-center gap-2 px-2 py-1.5 text-[11px] font-bold text-white/65 transition hover:text-white"
             >
               <SlidersHorizontal size={16} /> {t("filters")}
               {activeFilterCount > 0 && (
@@ -926,9 +655,6 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             </label>
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3 text-[11px] text-white/45">
-            <span>
-              {filteredBeats.length.toLocaleString(language)} {t("results")}
-            </span>
             {activeFilterCount > 0 && (
               <button
                 type="button"
@@ -1001,9 +727,14 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
             ))}
           </div>
         )}
+        {filteredBeats.length > 0 && <button type="button" onClick={() => { clearFilters(); setSearchTerm(""); window.document.getElementById("store-catalog-grid")?.scrollIntoView({ behavior: "smooth" }); }} className="mx-auto mt-10 flex min-h-[58px] w-full max-w-[310px] items-center justify-center bg-[#ff1744] px-8 text-sm font-black uppercase text-white transition hover:bg-[#e90f39]">{t("browseAllTracks")}</button>}
       </section>
 
-      {landing?.document?.blocks?.some((block) => block.type === "licenseInfo") && <LandingBlocks document={{ version: landing.document.version, blocks: landing.document.blocks.filter((block) => block.type === "licenseInfo") }} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} logoUrl={landing.logoUrl} coverUrl={landing.coverUrl} contactEmail={store.producer.email} licenses={landingLicenses} />}
+      {storefrontContentBlocks.length > 0 && <LandingBlocks document={{ version: 1, blocks: storefrontContentBlocks }} theme={{ primaryColor: landing?.primaryColor ?? "#df3651", secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />}
+
+      <LandingBlocks document={{ version: 1, blocks: storefrontLicenseBlocks.length > 0 ? storefrontLicenseBlocks : [{ id: "storefront-default-licenses", type: "licenseInfo" as const, settings: {} }] }} theme={{ primaryColor: landing?.primaryColor ?? "#df3651", secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />
+
+      {storefrontContactBlocks.length > 0 && <LandingBlocks document={{ version: 1, blocks: storefrontContactBlocks }} theme={{ primaryColor: landing?.primaryColor ?? "#df3651", secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />}
 
       {store.playlists && store.playlists.length > 0 && (
         <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 lg:px-10">
@@ -1243,6 +974,40 @@ function PublicBeatCard({
   const firstLicense = beat.licenses[0];
   const [showLicenses, setShowLicenses] = useState(false);
   const [freeDownloadOpen, setFreeDownloadOpen] = useState(false);
+  const [duration, setDuration] = useState("--:--");
+  if (compact) {
+    return (
+      <article id={`beat-${beat.id}`} className="storefront-track-row group border-b border-white/[0.14] py-2.5 transition-colors hover:bg-white/[0.025] sm:py-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:grid-cols-[minmax(0,1.7fr)_76px_72px_minmax(0,1fr)_240px] md:gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={onPlay} aria-label={`${t(active ? "pauseTrack" : "playTrack")} ${beat.title}`} className="group/art relative h-11 w-11 shrink-0 overflow-hidden bg-[#161616] sm:h-12 sm:w-12">
+              {beat.cover ? <Image src={beat.cover.imageUrl} alt={`Portada de ${beat.title}`} fill unoptimized className="object-cover" /> : <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#555,transparent_35%),linear-gradient(135deg,#292929,#090909)]" />}
+              <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-100 transition group-hover/art:bg-black/60 md:opacity-0 md:group-hover/art:opacity-100">{active ? <span className="text-xs font-black">Ⅱ</span> : <Play size={16} fill="currentColor" />}</span>
+            </button>
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate text-sm font-bold tracking-[-0.015em] text-white sm:text-base">{beat.title}</h3>
+              <p className="mt-1 truncate text-[11px] text-white/45 md:hidden">{duration} · {beat.bpm ? `${beat.bpm} BPM` : t("instrumental")}{beat.musicalKey ? ` · ${beat.musicalKey}` : ""}</p>
+            </div>
+          </div>
+          <span className="hidden text-sm tabular-nums text-white/70 md:block">{duration}</span>
+          <span className="hidden text-sm tabular-nums text-white/70 md:block">{beat.bpm ?? "—"}</span>
+          <div className="hidden min-w-0 flex-wrap items-center gap-1.5 md:flex">
+            {beat.tags.slice(0, 3).map((tag) => <span key={tag} className="max-w-24 truncate rounded-full bg-[#151515] px-3 py-2 text-xs text-white">{tag}</span>)}
+          </div>
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+            <button type="button" aria-label={`${t("downloadTrack")} ${beat.title}`} onClick={() => beat.freeDownloadEnabled ? setFreeDownloadOpen(true) : setShowLicenses((current) => !current)} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:h-11 sm:w-11"><Download size={18} /></button>
+            <button type="button" aria-label={`${t("shareTrack")} ${beat.title}`} onClick={onShare} className="hidden h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:flex sm:h-11 sm:w-11"><Share2 size={18} /></button>
+            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 bg-[#ff1744] px-3 text-xs font-black text-white transition hover:bg-[#e90f39] sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents) : "—"}</span></button>
+          </div>
+        </div>
+        {beat.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5 pl-14 md:hidden">{beat.tags.slice(0, 3).map((tag) => <span key={tag} className="rounded-full bg-[#151515] px-2.5 py-1 text-[10px] text-white/75">{tag}</span>)}</div>}
+        {showLicenses && <div className="ml-14 mt-3 space-y-2 border-t border-white/10 pt-3 sm:ml-16">{beat.licenses.map((license) => <LicenseOption key={license.id} beat={beat} license={license} contactEmail={contactEmail} paypalEmail={paypalEmail} paymentMethods={paymentMethods} onAddToCart={onAddToCart} />)}</div>}
+        {freeDownloadOpen && <FreeDownloadModal beat={beat} onClose={() => setFreeDownloadOpen(false)} />}
+        <BeatComments beatId={beat.id} />
+        <audio hidden preload="metadata" src={beat.audio.audioUrl} onLoadedMetadata={(event) => { const seconds = event.currentTarget.duration; if (Number.isFinite(seconds)) setDuration(`${Math.floor(seconds / 60).toString().padStart(2, "0")}:${Math.floor(seconds % 60).toString().padStart(2, "0")}`); }} />
+      </article>
+    );
+  }
   return (
     <article id={`beat-${beat.id}`} className={`group overflow-hidden transition duration-200 ${compact ? "flex min-h-[92px] items-center border-b border-white/[0.13] bg-transparent hover:bg-white/[0.035]" : "rounded-[1.75rem] border border-white/10 bg-white/[0.045] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]"}`}>
       <div className={`relative overflow-hidden bg-[#202020] ${compact ? "ml-2 h-14 w-14 shrink-0 sm:ml-3 sm:h-16 sm:w-16" : "aspect-[1.25]"}`}>
