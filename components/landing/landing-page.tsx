@@ -2053,6 +2053,19 @@ export function LandingPage({
                           >
                             {t("viewStore")}
                           </a>
+                          <button
+                            type="button"
+                            aria-label={`${t("removeFavorite")} ${beat.title}`}
+                            title={`${t("removeFavorite")} ${beat.title}`}
+                            onClick={() => {
+                              if (window.confirm(`${t("confirmRemoveFavorite")}\n\n${beat.title}`)) {
+                                void toggleLike(beat);
+                              }
+                            }}
+                            className="shrink-0 rounded-full p-2 text-[#ff846c] transition hover:bg-[#ff846c]/10"
+                          >
+                            <Heart size={18} fill="currentColor" />
+                          </button>
                         </div>
                       ))}
                   </div>
