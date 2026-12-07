@@ -643,7 +643,7 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
         {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="flex gap-5 overflow-x-auto px-5 pb-3 lg:hidden">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-xs font-semibold text-white/55">{item.label}</a>)}</nav>}
       </header>
 
-      {landing?.document?.blocks?.length ? <LandingBlocks document={landing.document} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} logoUrl={landing.logoUrl} coverUrl={landing.coverUrl} contactEmail={store.producer.email} licenses={landingLicenses} /> : <>
+      {landing?.document?.blocks?.length ? <LandingBlocks document={{ ...landing.document, blocks: landing.document.blocks.filter((block) => block.type !== "licenseInfo") }} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} logoUrl={landing.logoUrl} coverUrl={landing.coverUrl} contactEmail={store.producer.email} licenses={landingLicenses} /> : <>
       <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 pt-14 lg:px-10 lg:pb-28 lg:pt-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="flex items-end gap-5">
@@ -1002,6 +1002,8 @@ export function ProducerStorefront({ store }: { store: PublicProducerStore }) {
           </div>
         )}
       </section>
+
+      {landing?.document?.blocks?.some((block) => block.type === "licenseInfo") && <LandingBlocks document={{ version: landing.document.version, blocks: landing.document.blocks.filter((block) => block.type === "licenseInfo") }} theme={{ primaryColor: landing.primaryColor, secondaryColor: landing.secondaryColor }} producerName={store.producer.displayName} logoUrl={landing.logoUrl} coverUrl={landing.coverUrl} contactEmail={store.producer.email} licenses={landingLicenses} />}
 
       {store.playlists && store.playlists.length > 0 && (
         <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20 lg:px-10">
