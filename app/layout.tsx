@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { LanguageProvider } from "@/components/i18n/language-provider";
 import { ToastProvider } from "@/components/ui/toast-provider";
+import { cookies } from "next/headers";
+import { isSiteLanguage } from "@/lib/site-language";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -46,10 +48,13 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const languageCookie = (await cookies()).get("mundo-sonoro-language")?.value;
+  const language = isSiteLanguage(languageCookie) ? languageCookie : "es";
+
   return (
-    <html lang="es">
-      <body><LanguageProvider>{children}</LanguageProvider><ToastProvider /></body>
+    <html lang={language}>
+      <body><LanguageProvider initialLanguage={language}>{children}</LanguageProvider><ToastProvider /></body>
     </html>
   );
 }

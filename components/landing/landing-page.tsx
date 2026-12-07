@@ -26,6 +26,7 @@ import {
   Heart,
   Share2,
   Menu,
+  Mail,
   ListMusic,
   ListPlus,
   MousePointer2,
@@ -116,7 +117,8 @@ type PublicService = {
 
 type CartItem = { beatId: string; licenseId: string };
 type Drawer = "cart" | "favorites" | "playlists" | null;
-const MAX_LANDING_BEATS = 8;
+const INITIAL_LANDING_BEATS = 9;
+const MORE_LANDING_BEATS = 3;
 const coverGradients = [
   "from-[#27371b] via-[#718c35] to-[#d8fa6d]",
   "from-[#35212f] via-[#b75867] to-[#ff9a82]",
@@ -401,7 +403,7 @@ export function LandingPage({
 }) {
   const { t, language } = useLanguage();
   const [currentUser, setCurrentUser] = useState(initialUser);
-  const [beatLimit, setBeatLimit] = useState(MAX_LANDING_BEATS);
+  const [beatLimit, setBeatLimit] = useState(INITIAL_LANDING_BEATS);
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeBeat, setActiveBeat] = useState<string | null>(null);
@@ -922,6 +924,7 @@ export function LandingPage({
   };
   const heroBeat = beats.find((beat) => beat.audio?.audioUrl);
   const favoriteBeats = beats.filter((beat) => favorites.includes(beat.id));
+  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || process.env.NEXT_PUBLIC_LEGAL_EMAIL?.trim() || "legal@mundo-sonoro.com";
 
   return (
     <main id="top" className="overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]">
@@ -1346,11 +1349,16 @@ export function LandingPage({
             </p>
           </div>
         )}
-        {visibleBeats.length < filteredBeats.length && (
-          <button type="button" onClick={() => setBeatLimit((limit) => limit + MAX_LANDING_BEATS)}
+        {beatLimit === INITIAL_LANDING_BEATS && visibleBeats.length < filteredBeats.length && (
+          <button type="button" onClick={() => setBeatLimit(INITIAL_LANDING_BEATS + MORE_LANDING_BEATS)}
             className="mx-auto mt-6 block rounded-full border border-white/20 px-6 py-3 text-sm font-semibold hover:border-white/50">
             {t("moreBeats")}
           </button>
+        )}
+        {beatLimit > INITIAL_LANDING_BEATS && (
+          <Link href="/beats" className="mx-auto mt-6 block w-fit rounded-full bg-[#d8fa6d] px-6 py-3 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">
+            {t("viewAllBeats")}
+          </Link>
         )}
       </section>
 
@@ -1569,6 +1577,35 @@ export function LandingPage({
         </div>
       </section>
 
+      <section className="border-y border-white/10 bg-[#111510]">
+        <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10">
+          <div className="max-w-3xl">
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.25em] text-[#9eece0]">{t("transactionGuideKicker")}</p>
+            <h2 className="text-4xl font-black leading-tight tracking-[-0.06em] text-white sm:text-5xl">{t("transactionGuideTitle")}</h2>
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {[
+              { title: t("transactionLicenseTitle"), body: t("transactionLicenseBody"), number: "01" },
+              { title: t("transactionPaymentTitle"), body: t("transactionPaymentBody"), number: "02" },
+              { title: t("transactionDeliveryTitle"), body: t("transactionDeliveryBody"), number: "03" },
+            ].map((step) => (
+              <article key={step.number} className="rounded-2xl border border-white/10 bg-white/[0.035] p-6">
+                <span className="text-xs font-black tracking-[0.2em] text-[#d8fa6d]">{step.number}</span>
+                <h3 className="mt-5 text-xl font-bold text-white">{step.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-white/65">{step.body}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#9eece0]/20 bg-[#9eece0]/[0.06] p-6 sm:flex-row sm:items-start">
+            <CircleDollarSign className="mt-0.5 shrink-0 text-[#9eece0]" size={20} />
+            <div>
+              <h3 className="font-bold text-white">{t("sellerEarningsTitle")}</h3>
+              <p className="mt-2 max-w-4xl text-sm leading-6 text-white/65">{t("sellerEarningsBody")}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section
         id="testimonials"
         className="testimonials-section border-y border-black/10 bg-[#f4f3ec] text-[#0b0d0b]"
@@ -1617,9 +1654,6 @@ export function LandingPage({
             </button>
           </div>
 
-          <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-black/65">
-            {t("testimonialsDisclaimer")}
-          </p>
         </div>
       </section>
 
@@ -1754,6 +1788,12 @@ export function LandingPage({
               { q: t("faqAboutQ"), a: t("faqAboutA") },
               { q: t("faqProducerQ"), a: t("faqProducerA") },
               { q: t("faqDomainQ"), a: t("faqDomainA") },
+              { q: t("faqLicenseTermsQ"), a: t("faqLicenseTermsA") },
+              { q: t("faqDeliveryQ"), a: t("faqDeliveryA") },
+              { q: t("faqPaymentMethodsQ"), a: t("faqPaymentMethodsA") },
+              { q: t("faqProducerFeesQ"), a: t("faqProducerFeesA") },
+              { q: t("faqMultipleProducersQ"), a: t("faqMultipleProducersA") },
+              { q: t("faqSubscriptionRenewalQ"), a: t("faqSubscriptionRenewalA") },
             ].map((item) => (
               <details key={item.q} className="group py-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-white">
@@ -1800,7 +1840,9 @@ export function LandingPage({
           <Link href="/legal/refunds" className="transition hover:text-white">{t("legalRefundsTitle")}</Link>
           <Link href="/legal/content" className="transition hover:text-white">{t("legalContentTitle")}</Link>
           <a href={`mailto:${process.env.NEXT_PUBLIC_LEGAL_EMAIL ?? "legal@mundo-sonoro.com"}?subject=${encodeURIComponent(t("legalWithdrawalAction"))}`} className="font-semibold text-[#d8fa6d] transition hover:text-white">{t("legalWithdrawalAction")}</a>
+          <a href={`mailto:${supportEmail}?subject=${encodeURIComponent(t("supportContact"))}`} className="inline-flex items-center gap-1.5 font-semibold text-[#9eece0] transition hover:text-white"><Mail size={14} aria-hidden="true" />{t("supportContact")}</a>
         </div>
+        <p className="mx-auto max-w-7xl px-6 pb-8 text-xs leading-5 text-white/50 lg:px-10">{t("supportContactHint")} <a className="underline underline-offset-4 hover:text-white" href={`mailto:${supportEmail}?subject=${encodeURIComponent(t("supportContact"))}`}>{supportEmail}</a></p>
       </footer>
 
       {drawer && (

@@ -4,13 +4,13 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
+import type { SiteLanguage } from "@/lib/site-language";
 
-export type Language = "es" | "en" | "pt" | "it" | "de" | "fr";
+export type Language = SiteLanguage;
 
 export const languages: Array<{
   code: Language;
@@ -44,6 +44,19 @@ const translations: Record<Language, Record<string, string>> = {
     searchPlaceholder: "Buscá por género, mood, BPM o productor...",
     allSounds: "Todos",
     published: "publicados",
+    viewAllBeats: "Ver todos los beats",
+    completeCatalog: "Catálogo completo",
+    allBeatsTitle: "Todos los beats",
+    beatType: "Tipo de beat",
+    allBeatTypes: "Todos los tipos",
+    allMoods: "Todos los moods",
+    minBpm: "BPM mín.",
+    maxBpm: "BPM máx.",
+    allLicenses: "Todas las licencias",
+    catalogFilterHint: "Combiná los filtros para encontrar el sonido que buscás.",
+    viewBeat: "Ver beat",
+    titleSort: "Título",
+    licenseCustom: "Personalizada",
     addCart: "Agregar al carrito",
     favorite: "Agregar a favoritos",
     removeFavorite: "Quitar de favoritos",
@@ -111,6 +124,19 @@ const translations: Record<Language, Record<string, string>> = {
     searchPlaceholder: "Search by genre, mood, BPM or producer...",
     allSounds: "All",
     published: "published",
+    viewAllBeats: "View all beats",
+    completeCatalog: "Full catalog",
+    allBeatsTitle: "All beats",
+    beatType: "Beat type",
+    allBeatTypes: "All types",
+    allMoods: "All moods",
+    minBpm: "Min BPM",
+    maxBpm: "Max BPM",
+    allLicenses: "All licenses",
+    catalogFilterHint: "Combine filters to find the sound you want.",
+    viewBeat: "View beat",
+    titleSort: "Title",
+    licenseCustom: "Custom",
     addCart: "Add to cart",
     favorite: "Add to favorites",
     removeFavorite: "Remove from favorites",
@@ -178,6 +204,19 @@ const translations: Record<Language, Record<string, string>> = {
     searchPlaceholder: "Busque por gênero, mood, BPM ou produtor...",
     allSounds: "Todos",
     published: "publicados",
+    viewAllBeats: "Ver todos os beats",
+    completeCatalog: "Catálogo completo",
+    allBeatsTitle: "Todos os beats",
+    beatType: "Tipo de beat",
+    allBeatTypes: "Todos os tipos",
+    allMoods: "Todos os moods",
+    minBpm: "BPM mín.",
+    maxBpm: "BPM máx.",
+    allLicenses: "Todas as licenças",
+    catalogFilterHint: "Combine os filtros para encontrar o som que você procura.",
+    viewBeat: "Ver beat",
+    titleSort: "Título",
+    licenseCustom: "Personalizada",
     addCart: "Adicionar ao carrinho",
     favorite: "Adicionar aos favoritos",
     removeFavorite: "Remover dos favoritos",
@@ -245,6 +284,19 @@ const translations: Record<Language, Record<string, string>> = {
     searchPlaceholder: "Cerca per genere, mood, BPM o produttore...",
     allSounds: "Tutti",
     published: "pubblicati",
+    viewAllBeats: "Vedi tutti i beat",
+    completeCatalog: "Catalogo completo",
+    allBeatsTitle: "Tutti i beat",
+    beatType: "Tipo di beat",
+    allBeatTypes: "Tutti i tipi",
+    allMoods: "Tutti i mood",
+    minBpm: "BPM min",
+    maxBpm: "BPM max",
+    allLicenses: "Tutte le licenze",
+    catalogFilterHint: "Combina i filtri per trovare il suono che cerchi.",
+    viewBeat: "Vedi beat",
+    titleSort: "Titolo",
+    licenseCustom: "Personalizzata",
     addCart: "Aggiungi al carrello",
     favorite: "Aggiungi ai preferiti",
     removeFavorite: "Rimuovi dai preferiti",
@@ -312,6 +364,19 @@ const translations: Record<Language, Record<string, string>> = {
     searchPlaceholder: "Nach Genre, Mood, BPM oder Produzent suchen...",
     allSounds: "Alle",
     published: "veröffentlicht",
+    viewAllBeats: "Alle Beats ansehen",
+    completeCatalog: "Vollständiger Katalog",
+    allBeatsTitle: "Alle Beats",
+    beatType: "Beat-Typ",
+    allBeatTypes: "Alle Typen",
+    allMoods: "Alle Stimmungen",
+    minBpm: "Min. BPM",
+    maxBpm: "Max. BPM",
+    allLicenses: "Alle Lizenzen",
+    catalogFilterHint: "Kombiniere Filter, um den passenden Sound zu finden.",
+    viewBeat: "Beat ansehen",
+    titleSort: "Titel",
+    licenseCustom: "Individuell",
     addCart: "In den Warenkorb",
     favorite: "Zu Favoriten hinzufügen",
     removeFavorite: "Aus Favoriten entfernen",
@@ -379,6 +444,19 @@ const translations: Record<Language, Record<string, string>> = {
     searchPlaceholder: "Rechercher par genre, mood, BPM ou producteur...",
     allSounds: "Tous",
     published: "publiés",
+    viewAllBeats: "Voir tous les beats",
+    completeCatalog: "Catalogue complet",
+    allBeatsTitle: "Tous les beats",
+    beatType: "Type de beat",
+    allBeatTypes: "Tous les types",
+    allMoods: "Toutes les ambiances",
+    minBpm: "BPM min",
+    maxBpm: "BPM max",
+    allLicenses: "Toutes les licences",
+    catalogFilterHint: "Combinez les filtres pour trouver le son recherché.",
+    viewBeat: "Voir le beat",
+    titleSort: "Titre",
+    licenseCustom: "Personnalisée",
     addCart: "Ajouter au panier",
     favorite: "Ajouter aux favoris",
     removeFavorite: "Retirer des favoris",
@@ -1918,7 +1996,6 @@ Object.assign(translations.es, {
   testimonialQuote6: "Las licencias se entienden de verdad.",
   testimonialQuote7: "Guardo favoritos y vuelvo cuando quiero.",
   testimonialQuote8: "Comparé productores sin perderme.",
-  testimonialsDisclaimer: "Contenido ilustrativo: estos perfiles y comentarios son ejemplos de demostración y no reseñas verificadas de usuarios reales.",
 });
 Object.assign(translations.en, {
   navTestimonials: "Stories",
@@ -1947,7 +2024,6 @@ Object.assign(translations.en, {
   testimonialQuote6: "The licenses finally make sense.",
   testimonialQuote7: "I save favorites and come back anytime.",
   testimonialQuote8: "I compared producers without getting lost.",
-  testimonialsDisclaimer: "Illustrative content: these profiles and comments are demonstration examples, not verified reviews from real users.",
 });
 Object.assign(translations.pt, {
   navTestimonials: "Histórias",
@@ -1976,7 +2052,6 @@ Object.assign(translations.pt, {
   testimonialQuote6: "As licenças finalmente fazem sentido.",
   testimonialQuote7: "Salvo favoritos e volto quando quiser.",
   testimonialQuote8: "Comparei produtores sem me perder.",
-  testimonialsDisclaimer: "Conteúdo ilustrativo: estes perfis e comentários são exemplos de demonstração, não avaliações verificadas de usuários reais.",
 });
 Object.assign(translations.it, {
   navTestimonials: "Storie",
@@ -2005,7 +2080,6 @@ Object.assign(translations.it, {
   testimonialQuote6: "Le licenze finalmente sono chiare.",
   testimonialQuote7: "Salvo i preferiti e torno quando voglio.",
   testimonialQuote8: "Ho confrontato i produttori senza perdermi.",
-  testimonialsDisclaimer: "Contenuto illustrativo: questi profili e commenti sono esempi dimostrativi, non recensioni verificate di utenti reali.",
 });
 Object.assign(translations.de, {
   navTestimonials: "Geschichten",
@@ -2034,7 +2108,6 @@ Object.assign(translations.de, {
   testimonialQuote6: "Die Lizenzen sind endlich verständlich.",
   testimonialQuote7: "Ich speichere Favoriten und komme jederzeit zurück.",
   testimonialQuote8: "Ich verglich Produzenten ohne den Überblick zu verlieren.",
-  testimonialsDisclaimer: "Illustrativer Inhalt: Diese Profile und Kommentare sind Demonstrationsbeispiele, keine verifizierten Bewertungen echter Nutzer.",
 });
 Object.assign(translations.fr, {
   navTestimonials: "Histoires",
@@ -2063,7 +2136,6 @@ Object.assign(translations.fr, {
   testimonialQuote6: "Les licences sont enfin claires.",
   testimonialQuote7: "Je sauvegarde mes favoris et reviens quand je veux.",
   testimonialQuote8: "J’ai comparé les producteurs sans me perdre.",
-  testimonialsDisclaimer: "Contenu illustratif : ces profils et commentaires sont des exemples de démonstration, pas des avis vérifiés d’utilisateurs réels.",
 });
 
 Object.assign(translations.es, {
@@ -2555,24 +2627,165 @@ type LanguageContextValue = {
 };
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-function readStoredLanguage(): Language {
-  if (typeof document === "undefined") return "es";
-  const cookie = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith("mundo-sonoro-language="))
-    ?.split("=")[1];
-  return languages.some((item) => item.code === cookie)
-    ? (cookie as Language)
-    : "es";
-}
+Object.assign(translations.es, {
+  transactionGuideKicker: "Compra y venta, paso a paso",
+  transactionGuideTitle: "Sabés qué comprás y cómo se cobra.",
+  transactionLicenseTitle: "Elegí una licencia",
+  transactionLicenseBody: "Antes de pagar, revisá el formato, los usos permitidos, los límites y las condiciones que definió el productor.",
+  transactionPaymentTitle: "Pagá en la tienda del productor",
+  transactionPaymentBody: "El checkout muestra los medios de pago habilitados para esa tienda. Cada compra se procesa con un productor por vez.",
+  transactionDeliveryTitle: "Recibí archivos y contrato",
+  transactionDeliveryBody: "Cuando el pago se aprueba, accedés a los archivos incluidos y al contrato de la licencia. En servicios, el productor entrega según el plazo publicado.",
+  sellerEarningsTitle: "Comisiones claras para productores",
+  sellerEarningsBody: "En pagos procesados por Mercado Pago, la comisión de Mundo Sonoro es del 10% del importe de la venta. Mercado Pago puede aplicar cargos de procesamiento o financiación por separado; el productor recibe el neto según su cuenta y la operación.",
+  faqLicenseTermsQ: "¿Qué incluye una licencia de beat?",
+  faqLicenseTermsA: "Cada productor define sus licencias. Antes de pagar podés revisar formato, uso comercial, exclusividad, límites de reproducciones o videos, créditos y condiciones. La licencia aceptada queda registrada en un contrato asociado a la compra.",
+  faqDeliveryQ: "¿Qué recibo después de comprar?",
+  faqDeliveryA: "En beats y sound kits recibís los archivos incluidos en el formato publicado y el contrato correspondiente una vez aprobado el pago. Los servicios se entregan según el plazo y los detalles informados por el productor.",
+  faqPaymentMethodsQ: "¿Qué medios de pago puedo usar?",
+  faqPaymentMethodsA: "Cada productor habilita sus opciones. La tienda puede ofrecer Mercado Pago o PayPal; los medios disponibles se muestran antes de confirmar la compra. Con PayPal, el productor coordina el pago directamente y pueden aplicarse cargos de PayPal.",
+  faqProducerFeesQ: "¿Cuánto recibe el productor por una venta?",
+  faqProducerFeesA: "En pagos procesados por Mercado Pago, Mundo Sonoro descuenta una comisión del 10% del importe de la venta. Mercado Pago puede cobrar por separado el procesamiento o la financiación. El neto puede variar según el medio de pago y la operación.",
+  faqMultipleProducersQ: "¿Puedo pagar beats de varios productores juntos?",
+  faqMultipleProducersA: "Por ahora, cada checkout corresponde a una tienda y un productor. Si elegís productos de distintas tiendas, completás una compra por cada productor.",
+  faqSubscriptionRenewalQ: "¿La suscripción de productor se renueva automáticamente?",
+  faqSubscriptionRenewalA: "No. Cada pago cubre un período mensual y no genera débitos automáticos. Para continuar, el productor inicia otro pago antes o después de que termine el período vigente.",
+  supportContact: "Ayuda y contacto",
+  supportContactHint: "¿Necesitás ayuda con una compra, licencia, cuenta o pago? Escribinos.",
+});
+Object.assign(translations.en, {
+  transactionGuideKicker: "Buying and selling, step by step",
+  transactionGuideTitle: "Know what you buy and how payments work.",
+  transactionLicenseTitle: "Choose a license",
+  transactionLicenseBody: "Before paying, review the format, permitted uses, limits, and terms set by the producer.",
+  transactionPaymentTitle: "Pay in the producer’s store",
+  transactionPaymentBody: "Checkout shows the payment methods enabled for that store. Each purchase is processed with one producer at a time.",
+  transactionDeliveryTitle: "Get files and your contract",
+  transactionDeliveryBody: "Once payment is approved, you can access the included files and license contract. For services, the producer delivers within the published timeframe.",
+  sellerEarningsTitle: "Clear fees for producers",
+  sellerEarningsBody: "For payments processed by Mercado Pago, Mundo Sonoro’s fee is 10% of the sale amount. Mercado Pago may charge separate processing or financing fees; the producer receives the net amount based on the account and transaction.",
+  faqLicenseTermsQ: "What does a beat license include?",
+  faqLicenseTermsA: "Each producer sets their licenses. Before paying, review the format, commercial use, exclusivity, stream or video limits, credit requirements, and terms. The accepted license is recorded in a contract linked to the purchase.",
+  faqDeliveryQ: "What do I receive after buying?",
+  faqDeliveryA: "For beats and sound kits, you receive the files included in the listed format and the corresponding contract after payment is approved. Services are delivered according to the timeframe and details provided by the producer.",
+  faqPaymentMethodsQ: "Which payment methods can I use?",
+  faqPaymentMethodsA: "Each producer enables their own options. A store may offer Mercado Pago or PayPal; available methods are shown before you confirm. With PayPal, the producer coordinates payment directly and PayPal fees may apply.",
+  faqProducerFeesQ: "How much does a producer receive from a sale?",
+  faqProducerFeesA: "For payments processed by Mercado Pago, Mundo Sonoro deducts a 10% fee from the sale amount. Mercado Pago may separately charge processing or financing fees. The net amount can vary by payment method and transaction.",
+  faqMultipleProducersQ: "Can I pay for beats from several producers at once?",
+  faqMultipleProducersA: "For now, each checkout is for one store and one producer. If you choose products from different stores, complete a separate purchase for each producer.",
+  faqSubscriptionRenewalQ: "Does a producer subscription renew automatically?",
+  faqSubscriptionRenewalA: "No. Each payment covers one monthly period and does not create automatic charges. To continue, the producer starts another payment before or after the current period ends.",
+  supportContact: "Help and contact",
+  supportContactHint: "Need help with a purchase, license, account, or payment? Get in touch.",
+});
+Object.assign(translations.pt, {
+  transactionGuideKicker: "Comprar e vender, passo a passo",
+  transactionGuideTitle: "Saiba o que você compra e como o pagamento funciona.",
+  transactionLicenseTitle: "Escolha uma licença",
+  transactionLicenseBody: "Antes de pagar, confira o formato, os usos permitidos, os limites e as condições definidos pelo produtor.",
+  transactionPaymentTitle: "Pague na loja do produtor",
+  transactionPaymentBody: "O checkout mostra os meios de pagamento habilitados para aquela loja. Cada compra é processada com um produtor por vez.",
+  transactionDeliveryTitle: "Receba os arquivos e o contrato",
+  transactionDeliveryBody: "Quando o pagamento é aprovado, você acessa os arquivos incluídos e o contrato da licença. Nos serviços, o produtor entrega no prazo publicado.",
+  sellerEarningsTitle: "Taxas claras para produtores",
+  sellerEarningsBody: "Nos pagamentos processados pelo Mercado Pago, a taxa do Mundo Sonoro é de 10% do valor da venda. O Mercado Pago pode cobrar taxas de processamento ou financiamento à parte; o produtor recebe o valor líquido conforme a conta e a operação.",
+  faqLicenseTermsQ: "O que uma licença de beat inclui?",
+  faqLicenseTermsA: "Cada produtor define suas licenças. Antes de pagar, confira o formato, o uso comercial, a exclusividade, os limites de reproduções ou vídeos, os créditos e as condições. A licença aceita fica registrada em um contrato vinculado à compra.",
+  faqDeliveryQ: "O que recebo depois da compra?",
+  faqDeliveryA: "Para beats e sound kits, você recebe os arquivos incluídos no formato publicado e o contrato correspondente após a aprovação do pagamento. Os serviços são entregues conforme o prazo e os detalhes informados pelo produtor.",
+  faqPaymentMethodsQ: "Quais meios de pagamento posso usar?",
+  faqPaymentMethodsA: "Cada produtor habilita suas opções. A loja pode oferecer Mercado Pago ou PayPal; os meios disponíveis aparecem antes da confirmação. Com PayPal, o produtor coordena o pagamento diretamente e podem ser cobradas taxas do PayPal.",
+  faqProducerFeesQ: "Quanto o produtor recebe por uma venda?",
+  faqProducerFeesA: "Nos pagamentos processados pelo Mercado Pago, o Mundo Sonoro desconta uma taxa de 10% do valor da venda. O Mercado Pago pode cobrar à parte pelo processamento ou financiamento. O valor líquido pode variar conforme o meio de pagamento e a operação.",
+  faqMultipleProducersQ: "Posso pagar beats de vários produtores juntos?",
+  faqMultipleProducersA: "Por enquanto, cada checkout corresponde a uma loja e um produtor. Se você escolher produtos de lojas diferentes, conclua uma compra para cada produtor.",
+  faqSubscriptionRenewalQ: "A assinatura de produtor renova automaticamente?",
+  faqSubscriptionRenewalA: "Não. Cada pagamento cobre um período mensal e não gera cobranças automáticas. Para continuar, o produtor inicia outro pagamento antes ou depois do fim do período atual.",
+  supportContact: "Ajuda e contato",
+  supportContactHint: "Precisa de ajuda com uma compra, licença, conta ou pagamento? Fale com a gente.",
+});
+Object.assign(translations.it, {
+  transactionGuideKicker: "Comprare e vendere, passo dopo passo",
+  transactionGuideTitle: "Sai cosa acquisti e come funziona il pagamento.",
+  transactionLicenseTitle: "Scegli una licenza",
+  transactionLicenseBody: "Prima di pagare, controlla formato, usi consentiti, limiti e condizioni stabilite dal produttore.",
+  transactionPaymentTitle: "Paga nel negozio del produttore",
+  transactionPaymentBody: "Il checkout mostra i metodi di pagamento abilitati per quel negozio. Ogni acquisto viene elaborato con un produttore alla volta.",
+  transactionDeliveryTitle: "Ricevi i file e il contratto",
+  transactionDeliveryBody: "Dopo l’approvazione del pagamento, puoi accedere ai file inclusi e al contratto della licenza. Per i servizi, il produttore consegna entro i tempi pubblicati.",
+  sellerEarningsTitle: "Commissioni chiare per i produttori",
+  sellerEarningsBody: "Per i pagamenti elaborati da Mercado Pago, la commissione di Mundo Sonoro è il 10% dell’importo della vendita. Mercado Pago può applicare costi di elaborazione o finanziamento separati; il produttore riceve il netto in base al conto e alla transazione.",
+  faqLicenseTermsQ: "Cosa include una licenza beat?",
+  faqLicenseTermsA: "Ogni produttore definisce le proprie licenze. Prima di pagare, controlla formato, uso commerciale, esclusività, limiti di riproduzioni o video, crediti e condizioni. La licenza accettata viene registrata in un contratto collegato all’acquisto.",
+  faqDeliveryQ: "Cosa ricevo dopo l’acquisto?",
+  faqDeliveryA: "Per beat e sound kit ricevi i file inclusi nel formato pubblicato e il contratto corrispondente dopo l’approvazione del pagamento. I servizi vengono consegnati secondo tempi e dettagli indicati dal produttore.",
+  faqPaymentMethodsQ: "Quali metodi di pagamento posso usare?",
+  faqPaymentMethodsA: "Ogni produttore abilita le proprie opzioni. Il negozio può offrire Mercado Pago o PayPal; i metodi disponibili sono mostrati prima della conferma. Con PayPal, il produttore coordina direttamente il pagamento e possono applicarsi commissioni PayPal.",
+  faqProducerFeesQ: "Quanto riceve il produttore da una vendita?",
+  faqProducerFeesA: "Per i pagamenti elaborati da Mercado Pago, Mundo Sonoro trattiene una commissione del 10% sull’importo della vendita. Mercado Pago può addebitare separatamente costi di elaborazione o finanziamento. Il netto può variare in base al metodo di pagamento e alla transazione.",
+  faqMultipleProducersQ: "Posso pagare insieme beat di più produttori?",
+  faqMultipleProducersA: "Per ora, ogni checkout riguarda un negozio e un produttore. Se scegli prodotti di negozi diversi, completa un acquisto separato per ciascun produttore.",
+  faqSubscriptionRenewalQ: "L’abbonamento del produttore si rinnova automaticamente?",
+  faqSubscriptionRenewalA: "No. Ogni pagamento copre un periodo mensile e non avvia addebiti automatici. Per continuare, il produttore avvia un altro pagamento prima o dopo la fine del periodo attuale.",
+  supportContact: "Aiuto e contatti",
+  supportContactHint: "Ti serve aiuto con un acquisto, una licenza, un account o un pagamento? Contattaci.",
+});
+Object.assign(translations.de, {
+  transactionGuideKicker: "Kaufen und verkaufen, Schritt für Schritt",
+  transactionGuideTitle: "Du weißt, was du kaufst und wie die Zahlung läuft.",
+  transactionLicenseTitle: "Lizenz auswählen",
+  transactionLicenseBody: "Prüfe vor der Zahlung Format, erlaubte Nutzung, Limits und die vom Produzenten festgelegten Bedingungen.",
+  transactionPaymentTitle: "Im Shop des Produzenten bezahlen",
+  transactionPaymentBody: "Im Checkout siehst du die für diesen Shop aktivierten Zahlungsmethoden. Jeder Kauf wird jeweils mit einem Produzenten abgewickelt.",
+  transactionDeliveryTitle: "Dateien und Vertrag erhalten",
+  transactionDeliveryBody: "Nach bestätigter Zahlung erhältst du Zugriff auf die enthaltenen Dateien und den Lizenzvertrag. Services werden innerhalb der angegebenen Frist geliefert.",
+  sellerEarningsTitle: "Transparente Gebühren für Produzenten",
+  sellerEarningsBody: "Bei Zahlungen über Mercado Pago beträgt die Gebühr von Mundo Sonoro 10 % des Verkaufspreises. Mercado Pago kann zusätzliche Bearbeitungs- oder Finanzierungskosten berechnen; der Produzent erhält den Nettobetrag entsprechend Konto und Transaktion.",
+  faqLicenseTermsQ: "Was umfasst eine Beat-Lizenz?",
+  faqLicenseTermsA: "Jeder Produzent legt die Lizenzen selbst fest. Prüfe vor der Zahlung Format, kommerzielle Nutzung, Exklusivität, Stream- oder Video-Limits, Namensnennung und Bedingungen. Die akzeptierte Lizenz wird in einem mit dem Kauf verknüpften Vertrag festgehalten.",
+  faqDeliveryQ: "Was erhalte ich nach dem Kauf?",
+  faqDeliveryA: "Bei Beats und Sound-Kits erhältst du nach bestätigter Zahlung die enthaltenen Dateien im angegebenen Format und den zugehörigen Vertrag. Services werden gemäß Frist und Angaben des Produzenten geliefert.",
+  faqPaymentMethodsQ: "Welche Zahlungsmethoden kann ich nutzen?",
+  faqPaymentMethodsA: "Jeder Produzent aktiviert seine eigenen Optionen. Ein Shop kann Mercado Pago oder PayPal anbieten; die verfügbaren Methoden werden vor der Bestätigung angezeigt. Bei PayPal stimmt der Produzent die Zahlung direkt ab; PayPal-Gebühren können anfallen.",
+  faqProducerFeesQ: "Wie viel erhält der Produzent bei einem Verkauf?",
+  faqProducerFeesA: "Bei Zahlungen über Mercado Pago zieht Mundo Sonoro eine Gebühr von 10 % des Verkaufspreises ab. Mercado Pago kann separate Bearbeitungs- oder Finanzierungskosten berechnen. Der Nettobetrag kann je nach Zahlungsmethode und Transaktion variieren.",
+  faqMultipleProducersQ: "Kann ich Beats mehrerer Produzenten gemeinsam bezahlen?",
+  faqMultipleProducersA: "Derzeit gehört jeder Checkout zu einem Shop und einem Produzenten. Wenn du Produkte aus verschiedenen Shops auswählst, schließt du für jeden Produzenten einen eigenen Kauf ab.",
+  faqSubscriptionRenewalQ: "Verlängert sich das Produzenten-Abo automatisch?",
+  faqSubscriptionRenewalA: "Nein. Jede Zahlung gilt für einen Monat und löst keine automatischen Abbuchungen aus. Für die Fortsetzung startet der Produzent vor oder nach Ablauf des aktuellen Zeitraums eine weitere Zahlung.",
+  supportContact: "Hilfe und Kontakt",
+  supportContactHint: "Fragen zu Kauf, Lizenz, Konto oder Zahlung? Schreib uns.",
+});
+Object.assign(translations.fr, {
+  transactionGuideKicker: "Acheter et vendre, étape par étape",
+  transactionGuideTitle: "Vous savez ce que vous achetez et comment le paiement fonctionne.",
+  transactionLicenseTitle: "Choisissez une licence",
+  transactionLicenseBody: "Avant de payer, vérifiez le format, les usages autorisés, les limites et les conditions définies par le producteur.",
+  transactionPaymentTitle: "Payez dans la boutique du producteur",
+  transactionPaymentBody: "Le paiement affiche les moyens activés pour cette boutique. Chaque achat est effectué auprès d’un seul producteur à la fois.",
+  transactionDeliveryTitle: "Recevez les fichiers et le contrat",
+  transactionDeliveryBody: "Une fois le paiement approuvé, vous accédez aux fichiers inclus et au contrat de licence. Pour les services, le producteur livre dans le délai indiqué.",
+  sellerEarningsTitle: "Des frais clairs pour les producteurs",
+  sellerEarningsBody: "Pour les paiements traités par Mercado Pago, les frais de Mundo Sonoro sont de 10 % du montant de la vente. Mercado Pago peut facturer séparément le traitement ou le financement ; le producteur reçoit le montant net selon son compte et la transaction.",
+  faqLicenseTermsQ: "Que comprend une licence de beat ?",
+  faqLicenseTermsA: "Chaque producteur définit ses licences. Avant de payer, vérifiez le format, l’usage commercial, l’exclusivité, les limites de streams ou de vidéos, les crédits et les conditions. La licence acceptée est enregistrée dans un contrat associé à l’achat.",
+  faqDeliveryQ: "Que vais-je recevoir après l’achat ?",
+  faqDeliveryA: "Pour les beats et sound kits, vous recevez les fichiers inclus au format indiqué et le contrat correspondant après approbation du paiement. Les services sont livrés selon le délai et les détails fournis par le producteur.",
+  faqPaymentMethodsQ: "Quels moyens de paiement puis-je utiliser ?",
+  faqPaymentMethodsA: "Chaque producteur active ses propres options. Une boutique peut proposer Mercado Pago ou PayPal ; les moyens disponibles sont affichés avant la confirmation. Avec PayPal, le producteur coordonne le paiement directement et des frais PayPal peuvent s’appliquer.",
+  faqProducerFeesQ: "Combien le producteur reçoit-il sur une vente ?",
+  faqProducerFeesA: "Pour les paiements traités par Mercado Pago, Mundo Sonoro prélève 10 % du montant de la vente. Mercado Pago peut facturer séparément le traitement ou le financement. Le montant net peut varier selon le moyen de paiement et la transaction.",
+  faqMultipleProducersQ: "Puis-je payer des beats de plusieurs producteurs ensemble ?",
+  faqMultipleProducersA: "Pour le moment, chaque paiement concerne une boutique et un producteur. Si vous choisissez des produits de différentes boutiques, vous effectuez un achat séparé pour chaque producteur.",
+  faqSubscriptionRenewalQ: "L’abonnement producteur se renouvelle-t-il automatiquement ?",
+  faqSubscriptionRenewalA: "Non. Chaque paiement couvre un mois et ne déclenche aucun prélèvement automatique. Pour continuer, le producteur effectue un nouveau paiement avant ou après la fin de la période en cours.",
+  supportContact: "Aide et contact",
+  supportContactHint: "Besoin d’aide pour un achat, une licence, un compte ou un paiement ? Contactez-nous.",
+});
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>("es");
-  useEffect(() => {
-    const stored = readStoredLanguage();
-    setLanguage(stored);
-    document.documentElement.lang = stored;
-  }, []);
+export function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage: Language }) {
+  const [language, setLanguage] = useState<Language>(initialLanguage);
   const changeLanguage = useCallback((next: Language) => {
     setLanguage(next);
     document.cookie = `mundo-sonoro-language=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;

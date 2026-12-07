@@ -3,12 +3,35 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import type { Metadata } from "next";
+import { isSiteLanguage, landingMetadata } from "@/lib/site-language";
 
-export const metadata: Metadata = {
-  title: { absolute: "Mundo Sonoro | Marketplace de beats y licencias" },
-  description: "Descubrí beats, comprá licencias y encontrá sound kits y servicios para llevar tu música más lejos.",
-  alternates: { canonical: new URL("/", process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").toString() },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const languageCookie = (await cookies()).get("mundo-sonoro-language")?.value;
+  const language = isSiteLanguage(languageCookie) ? languageCookie : "es";
+  const content = landingMetadata[language];
+  const canonical = new URL("/", process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").toString();
+
+  return {
+    title: { absolute: content.title },
+    description: content.description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      locale: content.openGraphLocale,
+      url: canonical,
+      siteName: "Mundo Sonoro",
+      title: content.title,
+      description: content.description,
+      images: [{ url: "/opengraph-image", alt: "Mundo Sonoro" }],
+    },
+    twitter: {
+      card: "summary",
+      title: content.title,
+      description: content.description,
+      images: ["/opengraph-image"],
+    },
+  };
+}
 
 async function getPublicList<T>(path: string): Promise<T[] | null> {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
