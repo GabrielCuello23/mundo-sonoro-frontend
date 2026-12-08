@@ -52,7 +52,7 @@ function CommentCard(props: CommentCardProps) {
           disabled={props.liking}
           aria-label={t(comment.likedByViewer ? "unlikeComment" : "likeComment")}
           aria-pressed={comment.likedByViewer}
-          className={`inline-flex items-center gap-1.5 text-xs transition hover:text-[#a5d94a] disabled:opacity-50 ${comment.likedByViewer ? "text-[#a5d94a]" : "text-white/45"}`}
+          className={`inline-flex items-center gap-1.5 text-xs transition hover:text-[var(--store-primary,#a5d94a)] disabled:opacity-50 ${comment.likedByViewer ? "text-[var(--store-primary,#a5d94a)]" : "text-white/45"}`}
         >
           <Heart size={14} fill={comment.likedByViewer ? "currentColor" : "none"} />
           <span>{comment.likeCount}</span>
@@ -60,7 +60,7 @@ function CommentCard(props: CommentCardProps) {
         <button
           type="button"
           onClick={() => props.onReply(comment)}
-          className="text-xs font-semibold text-white/45 transition hover:text-[#d8fa6d]"
+          className="text-xs font-semibold text-white/45 transition hover:text-[var(--store-primary,#d8fa6d)]"
         >
           {t("reply")}
         </button>
@@ -79,13 +79,13 @@ function CommentCard(props: CommentCardProps) {
             onChange={(event) => props.onReplyContent(event.target.value)}
             placeholder={t("replyPlaceholder")}
             aria-label={t("replyTo")}
-            className="min-h-12 flex-1 resize-y rounded-xl border border-white/10 bg-black/15 px-3 py-2 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]"
+            className="min-h-12 flex-1 resize-y rounded-xl border border-white/10 bg-black/15 px-3 py-2 text-sm text-white outline-none placeholder:text-white/25 focus:border-[var(--store-primary,#d8fa6d)]"
           />
           <button
             type="submit"
             disabled={props.replying || !props.replyContent.trim()}
             aria-label={t("publishReply")}
-            className="self-end rounded-full bg-[#d8fa6d] p-3 text-[#0b0d0b] disabled:opacity-50"
+            className="self-end rounded-full bg-[var(--store-primary,#d8fa6d)] p-3 text-[var(--store-on-primary,#0b0d0b)] disabled:opacity-50"
           >
             {props.replying ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
           </button>
@@ -227,7 +227,7 @@ export function BeatComments({ beatId }: { beatId: string }) {
         <span className="flex items-center gap-2">
           <MessageCircle size={15} />{t("comments")}{loaded && <span className="text-white/30">({total})</span>}
         </span>
-        <span className="text-[#d8fa6d]">{open ? t("hide") : t("viewComments")}</span>
+        <span className="text-[var(--store-primary,#d8fa6d)]">{open ? t("hide") : t("viewComments")}</span>
       </button>
       {open && (
         <div className="mt-4 space-y-4">
@@ -263,7 +263,7 @@ export function BeatComments({ beatId }: { beatId: string }) {
               <form onSubmit={(event) => submitComment(event)} className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <label className="block">
                   <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-white/45">{t("writeComment")}</span>
-                  <textarea required maxLength={2000} value={content} onChange={(event) => setContent(event.target.value)} placeholder={t("commentPlaceholder")} className="min-h-24 w-full resize-y rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" />
+                  <textarea required maxLength={2000} value={content} onChange={(event) => setContent(event.target.value)} placeholder={t("commentPlaceholder")} className="min-h-24 w-full resize-y rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/25 focus:border-[var(--store-primary,#d8fa6d)]" />
                 </label>
                 {account ? (
                   <fieldset>
@@ -274,8 +274,8 @@ export function BeatComments({ beatId }: { beatId: string }) {
                     </div>
                   </fieldset>
                 ) : <p className="text-xs leading-5 text-white/45">{t("commentGuestHint")}</p>}
-                {anonymous && <label className="block"><span className="mb-2 block text-xs font-semibold text-white/45">{t("commentAliasLabel")}</span><input maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder={t("commentAliasPlaceholder")} className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" /></label>}
-                <button type="submit" disabled={submitting || !content.trim()} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-4 py-2.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"><Send size={15} />{submitting ? t("sendingComment") : t("publishComment")}</button>
+                {anonymous && <label className="block"><span className="mb-2 block text-xs font-semibold text-white/45">{t("commentAliasLabel")}</span><input maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder={t("commentAliasPlaceholder")} className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/25 focus:border-[var(--store-primary,#d8fa6d)]" /></label>}
+                <button type="submit" disabled={submitting || !content.trim()} className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--store-primary,#d8fa6d)] px-4 py-2.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)] transition hover:bg-white hover:text-[#0b0d0b] disabled:cursor-not-allowed disabled:opacity-50"><Send size={15} />{submitting ? t("sendingComment") : t("publishComment")}</button>
               </form>
             </>
           )}

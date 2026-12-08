@@ -5,7 +5,7 @@ import type { PublicMemberships, PublicProducerStore } from "@/components/storef
 export const getStore = cache(async (handle: string): Promise<PublicProducerStore> => {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
   const response = await fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}`, {
-    next: { revalidate: 300 },
+    cache: 'no-store',
   });
   if (!response.ok) notFound();
   return response.json() as Promise<PublicProducerStore>;
