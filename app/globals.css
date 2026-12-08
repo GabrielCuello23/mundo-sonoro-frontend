@@ -107,7 +107,7 @@ body {
   min-height: 72px;
 }
 
-.storefront-blocks > section:not(.storefront-hero) {
+.storefront-blocks > .storefront-section {
   z-index: 1;
 }
 
@@ -388,4 +388,47 @@ a {
     right: -35%;
     top: -12%;
   }
+}
+
+/* Overrides apply only to the selected section; untouched sections keep their theme. */
+.storefront-section-custom:not([data-section-type="cta"]):not([data-section-type="stats"]):not([data-section-type="richText"]):not([data-section-type="services"]):not([data-section-type="image"]) {
+  background-color: var(--section-background);
+  color: var(--section-foreground);
+}
+.storefront-section-custom > section,
+.storefront-section-custom > .storefront-hero {
+  background-color: transparent !important;
+}
+.storefront-section-custom > .storefront-hero {
+  background-image: none !important;
+}
+.storefront-section-custom [data-section-surface] {
+  background-color: var(--section-background) !important;
+  color: var(--section-foreground) !important;
+}
+.storefront-section-custom :is(h1, h2, p, figcaption) {
+  color: var(--section-foreground) !important;
+}
+.storefront-section-custom :is([data-stat-card], article) :is(h3, p) {
+  color: inherit !important;
+}
+[data-custom-card="true"] :is(h3, p) {
+  color: inherit !important;
+}
+
+[data-custom-beat="true"] :is(h3, p),
+[data-custom-beat="true"] > div > span {
+  color: inherit !important;
+}
+[data-custom-catalog="true"] > div > :is(span, p),
+[data-custom-catalog="true"] > div > div > p {
+  color: var(--section-foreground) !important;
+}
+
+.storefront-section-custom article:not([data-custom-card]):not([data-popular-card]) {
+  color: var(--section-foreground);
+}
+[data-custom-catalog="true"] .storefront-track-row:not([data-custom-beat]) :is(h3, p),
+[data-custom-catalog="true"] .storefront-track-row:not([data-custom-beat]) > div > span {
+  color: var(--section-foreground) !important;
 }

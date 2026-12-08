@@ -45,6 +45,7 @@ import {
   trackBeatEvent,
 } from "@/lib/public-engagement";
 import { LandingBlocks, STOREFRONT_ACCENT, type LandingDocument } from "@/components/storefront/landing-blocks";
+import { colorContrast, sectionColors, validColor } from "@/components/storefront/color-utils";
 import { BeatComments } from "@/components/storefront/beat-comments";
 import {
   readLikedBeatIds,
@@ -273,6 +274,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
   const landing = previewLanding ?? store.landing;
   const landingBlocks = landing?.document?.blocks ?? [];
   const hasCustomLanding = landingBlocks.length > 0;
+  const catalogBlock = landingBlocks.find((block) => block.type === "catalog");
   const catalogLayout = "list";
   const storefrontHeroBlocks = landingBlocks.some((block) => block.type === "hero")
     ? landingBlocks.filter((block) => block.type === "hero")
@@ -293,20 +295,12 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
     { label: t("storeNavContact"), href: "#store-contact" },
   ];
   const primaryColor = landing?.primaryColor ?? STOREFRONT_ACCENT;
-  const contrastColor = (color: string) => {
-    if (!/^#[0-9a-f]{6}$/i.test(color)) return "#0b0d0b";
-    const channels = [1, 3, 5].map((index) => {
-      const value = parseInt(color.slice(index, index + 2), 16) / 255;
-      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2] > 0.179 ? "#0b0d0b" : "#ffffff";
-  };
   const themeStyle = {
     "--store-primary": primaryColor,
     "--store-primary-rgb": /^#[0-9a-f]{6}$/i.test(primaryColor) ? [1, 3, 5].map((index) => parseInt(primaryColor.slice(index, index + 2), 16)).join(" ") : "165 217 74",
-    "--store-on-primary": contrastColor(primaryColor),
+    "--store-on-primary": colorContrast(primaryColor),
     "--store-secondary": landing?.secondaryColor ?? "#050505",
-    "--store-on-secondary": contrastColor(landing?.secondaryColor ?? "#050505"),
+    "--store-on-secondary": colorContrast(landing?.secondaryColor ?? "#050505"),
   } as CSSProperties;
   const cartStorageKey = `mundo-sonoro:cart:${store.producer.username}`;
 
@@ -560,7 +554,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
 
       <LandingBlocks document={{ version: 1, blocks: storefrontHeroBlocks }} theme={{ primaryColor, secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} searchTerm={searchTerm} onSearchChange={setSearchTerm} />
 
-      <section id="store-catalog-grid" className="storefront-catalog relative z-10 mx-auto max-w-[1120px] scroll-mt-20 px-4 pb-24 sm:px-6 lg:pb-36">
+      <section id="store-catalog-grid" data-custom-catalog={validColor(catalogBlock?.settings.sectionColor) ? "true" : undefined} style={{ ...sectionColors(catalogBlock), ...(validColor(catalogBlock?.settings.sectionColor) ? { backgroundColor: validColor(catalogBlock?.settings.sectionColor) } : {}), ...(validColor(catalogBlock?.settings.buttonColor) ? { "--store-primary": validColor(catalogBlock?.settings.buttonColor), "--store-on-primary": colorContrast(String(catalogBlock?.settings.buttonColor)) } as CSSProperties : {}) }} className="storefront-catalog relative z-10 mx-auto max-w-[1120px] scroll-mt-20 px-4 pb-24 sm:px-6 lg:pb-36">
         <div className="storefront-track-head hidden grid-cols-[minmax(0,1.7fr)_76px_72px_minmax(0,1fr)_240px] gap-4 border-b border-white/[0.14] px-3 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45 md:grid">
           <span className="pl-[6.75rem]">{t("storeTrackColumn")}</span><span>{t("storeTimeColumn")}</span><span>{t("storeBpmColumn")}</span><span>{t("storeTagsColumn")}</span><span aria-hidden="true" />
         </div>
@@ -747,6 +741,8 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
                 paymentMethods={store.producer.paymentMethods}
                 onAddToCart={(license) => addToCart(beat, license)}
                 compact={catalogLayout === "list"}
+                cardColor={validColor(catalogBlock?.settings[`beatCardColor:${beat.id}`])}
+                buttonColor={validColor(catalogBlock?.settings[`beatButtonColor:${beat.id}`])}
               />
             ))}
           </div>
@@ -980,6 +976,8 @@ function PublicBeatCard({
   paymentMethods,
   onAddToCart,
   compact = false,
+  cardColor,
+  buttonColor,
 }: {
   beat: PublicBeat;
   active: boolean;
@@ -993,6 +991,8 @@ function PublicBeatCard({
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
   onAddToCart: (license: PublicLicense) => void;
   compact?: boolean;
+  cardColor?: string;
+  buttonColor?: string;
 }) {
   const { t, language } = useLanguage();
   const firstLicense = beat.licenses[0];
@@ -1001,7 +1001,7 @@ function PublicBeatCard({
   const [duration, setDuration] = useState("--:--");
   if (compact) {
     return (
-      <article id={`beat-${beat.id}`} className="storefront-track-row group border-b border-white/[0.14] py-2.5 transition-colors hover:bg-white/[0.025] sm:py-3">
+      <article id={`beat-${beat.id}`} data-custom-beat={cardColor ? "true" : undefined} style={cardColor ? { backgroundColor: cardColor, color: colorContrast(cardColor) } : undefined} className="storefront-track-row group border-b border-white/[0.14] py-2.5 transition-colors hover:bg-white/[0.025] sm:py-3">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:grid-cols-[minmax(0,1.7fr)_76px_72px_minmax(0,1fr)_240px] md:gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={onPlay} aria-label={`${t(active ? "pauseTrack" : "playTrack")} ${beat.title}`} className="group/art relative h-11 w-11 shrink-0 overflow-hidden bg-[#161616] sm:h-12 sm:w-12">
@@ -1021,7 +1021,7 @@ function PublicBeatCard({
           <div className="flex items-center justify-end gap-1.5 sm:gap-2">
             <button type="button" aria-label={`${t("downloadTrack")} ${beat.title}`} onClick={() => beat.freeDownloadEnabled ? setFreeDownloadOpen(true) : setShowLicenses((current) => !current)} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:h-11 sm:w-11"><Download size={18} /></button>
             <button type="button" aria-label={`${t("shareTrack")} ${beat.title}`} onClick={onShare} className="hidden h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:flex sm:h-11 sm:w-11"><Share2 size={18} /></button>
-            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents) : "—"}</span></button>
+            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} style={buttonColor ? { backgroundColor: buttonColor, color: colorContrast(buttonColor) } : undefined} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents) : "—"}</span></button>
           </div>
         </div>
         {beat.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5 pl-14 md:hidden">{beat.tags.slice(0, 3).map((tag) => <span key={tag} className="rounded-full bg-[#151515] px-2.5 py-1 text-[10px] text-white/75">{tag}</span>)}</div>}
@@ -1033,7 +1033,7 @@ function PublicBeatCard({
     );
   }
   return (
-    <article id={`beat-${beat.id}`} className={`group overflow-hidden transition duration-200 ${compact ? "flex min-h-[92px] items-center border-b border-white/[0.13] bg-transparent hover:bg-white/[0.035]" : "rounded-[1.75rem] border border-white/10 bg-white/[0.045] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]"}`}>
+    <article id={`beat-${beat.id}`} data-custom-beat={cardColor ? "true" : undefined} style={cardColor ? { backgroundColor: cardColor, color: colorContrast(cardColor) } : undefined} className={`group overflow-hidden transition duration-200 ${compact ? "flex min-h-[92px] items-center border-b border-white/[0.13] bg-transparent hover:bg-white/[0.035]" : "rounded-[1.75rem] border border-white/10 bg-white/[0.045] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]"}`}>
       <div className={`relative overflow-hidden bg-[#202020] ${compact ? "ml-2 h-14 w-14 shrink-0 sm:ml-3 sm:h-16 sm:w-16" : "aspect-[1.25]"}`}>
         {beat.cover ? (
           <Image
