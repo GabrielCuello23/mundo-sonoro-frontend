@@ -21,8 +21,7 @@
     "build": "npm run build:prod",
     "start": "npm run serve:prod",
     "lint": "eslint .",
-    "i18n:check": "node ../scripts/check-i18n.mjs frontend",
-    "test:storefront-publishing": "node scripts/test-storefront-publishing.mjs"
+    "i18n:check": "node ../scripts/check-i18n.mjs frontend"
   },
   "dependencies": {
     "@mercadopago/sdk-react": "1.0.7",
