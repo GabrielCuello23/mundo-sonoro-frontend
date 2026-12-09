@@ -432,3 +432,14 @@ a {
 [data-custom-catalog="true"] .storefront-track-row:not([data-custom-beat]) > div > span {
   color: var(--section-foreground) !important;
 }
+
+.storefront-page[data-preview-editable="true"] [data-landing-block-id] {
+  cursor: pointer;
+  outline: 1px dashed transparent;
+  outline-offset: -2px;
+  transition: outline-color 140ms ease;
+}
+
+.storefront-page[data-preview-editable="true"] [data-landing-block-id]:hover {
+  outline-color: var(--store-primary, #a5d94a);
+}

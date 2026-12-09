@@ -128,7 +128,7 @@ export function LandingBlocks({ document, theme, producerName, coverUrl, contact
       if (block.type === "contact") return <section key={block.id} id="store-contact" className="scroll-mt-24 bg-black px-5 py-16 sm:px-8 sm:py-20 lg:py-24"><div className="mx-auto max-w-[980px]"><h2 className="text-center text-3xl font-extrabold text-white sm:text-4xl">{title || t("storeNavContact")}</h2>{description && <p className="mx-auto mt-3 max-w-2xl text-center text-base leading-7 text-white/65">{description}</p>}<ContactForm email={contactEmail} producerName={producerName} accent={buttonColor} /></div></section>;
       return <section key={block.id} id="store-about" className="mx-auto max-w-4xl scroll-mt-24 px-6 py-8 lg:px-10"><div data-section-surface className={`${alignment(block)} rounded-[2rem] border border-white/10 bg-white/[0.04] p-7 sm:p-10`}><p className="text-xs font-bold uppercase tracking-[0.25em]" style={{ color: theme.primaryColor }}>{eyebrow || t("storeNavAbout")}</p><h2 className="mt-3 text-3xl font-black text-white">{title}</h2><p className="mt-4 whitespace-pre-line text-base leading-8 text-white/60">{description}</p></div></section>;
       };
-      return <div key={block.id} className={`storefront-section ${customBackground ? "storefront-section-custom" : ""}`} data-section-type={block.type} style={sectionColors(block)}>{renderBlock()}</div>;
+      return <div key={block.id} data-landing-block-id={block.id} className={`storefront-section ${customBackground ? "storefront-section-custom" : ""}`} data-section-type={block.type} style={sectionColors(block)}>{renderBlock()}</div>;
     })}
   </div>;
 }

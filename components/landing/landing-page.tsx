@@ -418,8 +418,6 @@ export function LandingPage({
   const [followedProducers, setFollowedProducers] = useState<string[]>([]);
   const [subscribedProducers, setSubscribedProducers] = useState<string[]>([]);
   const [notificationProducers, setNotificationProducers] = useState<string[]>([]);
-  const [kitAlerts, setKitAlerts] = useState(true);
-  const [discountAlerts, setDiscountAlerts] = useState(false);
   const [historyIds, setHistoryIds] = useState<string[]>([]);
   const [savedSearches, setSavedSearches] = useState<Array<{ id: string; label: string; query: string; genre: string; createdAt: string }>>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -458,8 +456,6 @@ export function LandingPage({
           item && ["id", "label", "query", "genre"].every((key) => typeof item[key] === "string"),
         ));
       }
-      if (typeof storedDiscovery.kitAlerts === "boolean") setKitAlerts(storedDiscovery.kitAlerts);
-      if (typeof storedDiscovery.discountAlerts === "boolean") setDiscountAlerts(storedDiscovery.discountAlerts);
     }
     setHydrated(true);
     let cancelled = false;
@@ -481,6 +477,18 @@ export function LandingPage({
       .catch(() => { if (!cancelled) setPlaylistNotice("playlistLoadError"); });
     return () => { cancelled = true; };
   }, [currentUser]);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    let cancelled = false;
+    setSavedSearches([]);
+    const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
+    fetch(`${api}/users/me/saved-searches`, { credentials: "include" })
+      .then((response) => { if (!response.ok) throw new Error(); return response.json(); })
+      .then((items) => { if (!cancelled && Array.isArray(items)) setSavedSearches(items); })
+      .catch(() => { if (!cancelled) toast.error(t("savedSearchSyncError")); });
+    return () => { cancelled = true; };
+  }, [currentUser, t]);
 
   const producerHandles = useMemo(
     () => [...new Set(beats.map((beat) => beat.producer.username))],
@@ -537,12 +545,10 @@ export function LandingPage({
       followedProducers,
       subscribedProducers,
       notificationProducers,
-      kitAlerts,
-      discountAlerts,
       historyIds,
-      savedSearches,
+      ...(!currentUser ? { savedSearches } : {}),
     });
-  }, [discountAlerts, followedProducers, historyIds, hydrated, kitAlerts, notificationProducers, savedSearches, subscribedProducers]);
+  }, [currentUser, followedProducers, historyIds, hydrated, notificationProducers, savedSearches, subscribedProducers]);
   useEffect(
     () => () => {
       audioRef.current?.pause();
@@ -881,8 +887,15 @@ export function LandingPage({
   const saveDiscoverySearch = () => {
     const query = searchTerm.trim();
     const label = query || (genre !== "Todos" ? genre : t("allSounds"));
-    setSavedSearches((current) => [{ id: crypto.randomUUID(), label, query, genre, createdAt: new Date().toISOString() }, ...current].slice(0, 8));
+    persistSavedSearches([{ id: crypto.randomUUID(), label: label.slice(0, 120), query: query.slice(0, 120), genre: genre.slice(0, 80), createdAt: new Date().toISOString() }, ...savedSearches].slice(0, 8));
     setDiscoveryTab("saved");
+  };
+  const persistSavedSearches = (searches: typeof savedSearches) => {
+    if (!currentUser) { setSavedSearches(searches); return; }
+    const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
+    void fetch(`${api}/users/me/saved-searches`, { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ searches }) })
+      .then((response) => { if (!response.ok) throw new Error(); setSavedSearches(searches); })
+      .catch(() => toast.error(t("savedSearchSyncError")));
   };
   const useSavedSearch = (savedSearch: { query: string; genre: string }) => {
     setSearchTerm(savedSearch.query);
@@ -898,6 +911,7 @@ export function LandingPage({
       });
       if (!response.ok) throw new Error("logout");
       setCurrentUser(null);
+      setSavedSearches([]);
       setPlaylists([]);
       setActivePlaylistId(null);
       setPlaylistPickerBeat(null);
@@ -908,7 +922,7 @@ export function LandingPage({
   };
   const heroBeat = beats.find((beat) => beat.audio?.audioUrl);
   const favoriteBeats = beats.filter((beat) => favorites.includes(beat.id));
-  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || process.env.NEXT_PUBLIC_LEGAL_EMAIL?.trim() || "legal@mundo-sonoro.com";
+  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || process.env.NEXT_PUBLIC_LEGAL_EMAIL?.trim() || "estudioaws9@gmail.com";
 
   return (
     <main id="top" className="overflow-hidden bg-[#0b0d0b] text-[#f4f3ec]">
@@ -1273,7 +1287,6 @@ export function LandingPage({
         </div>
         {!unavailable.beats && <DiscoveryHub
           beats={beats}
-          kitCount={kitCount}
           filteredBeats={filteredBeats}
           filters={discoveryFilters}
           onFiltersChange={setDiscoveryFilters}
@@ -1293,14 +1306,10 @@ export function LandingPage({
           onToggleFollow={toggleFollow}
           onToggleSubscribe={toggleSubscription}
           onToggleProducerNotifications={toggleProducerNotifications}
-          kitAlerts={kitAlerts}
-          discountAlerts={discountAlerts}
-          onToggleKitAlerts={() => setKitAlerts((current) => !current)}
-          onToggleDiscountAlerts={() => setDiscountAlerts((current) => !current)}
           savedSearches={savedSearches}
           onSaveSearch={saveDiscoverySearch}
           onUseSavedSearch={useSavedSearch}
-          onDeleteSavedSearch={(id) => setSavedSearches((current) => current.filter((item) => item.id !== id))}
+          onDeleteSavedSearch={(id) => persistSavedSearches(savedSearches.filter((item) => item.id !== id))}
         />}
         {visibleBeats.length > 0 ? (
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -1832,7 +1841,7 @@ export function LandingPage({
           <Link href="/legal/cookies" className="transition hover:text-white">{t("legalCookiesTitle")}</Link>
           <Link href="/legal/refunds" className="transition hover:text-white">{t("legalRefundsTitle")}</Link>
           <Link href="/legal/content" className="transition hover:text-white">{t("legalContentTitle")}</Link>
-          <a href={`mailto:${process.env.NEXT_PUBLIC_LEGAL_EMAIL ?? "legal@mundo-sonoro.com"}?subject=${encodeURIComponent(t("legalWithdrawalAction"))}`} className="font-semibold text-[#d8fa6d] transition hover:text-white">{t("legalWithdrawalAction")}</a>
+          <a href={`mailto:${process.env.NEXT_PUBLIC_LEGAL_EMAIL?.trim() || "estudioaws9@gmail.com"}?subject=${encodeURIComponent(t("legalWithdrawalAction"))}`} className="font-semibold text-[#d8fa6d] transition hover:text-white">{t("legalWithdrawalAction")}</a>
           <a href={`mailto:${supportEmail}?subject=${encodeURIComponent(t("supportContact"))}`} className="inline-flex items-center gap-1.5 font-semibold text-[#9eece0] transition hover:text-white"><Mail size={14} aria-hidden="true" />{t("supportContact")}</a>
         </div>
         <p className="mx-auto max-w-7xl px-6 pb-8 text-xs leading-5 text-white/50 lg:px-10">{t("supportContactHint")} <a className="underline underline-offset-4 hover:text-white" href={`mailto:${supportEmail}?subject=${encodeURIComponent(t("supportContact"))}`}>{supportEmail}</a></p>

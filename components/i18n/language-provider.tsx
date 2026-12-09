@@ -27,6 +27,17 @@ export const languages: Array<{
 
 const translations: Record<Language, Record<string, string>> = {
   es: {
+    purchaseRecoveryHint: "Para recuperar una compra invitada, iniciá sesión con un código enviado al mismo email usado en la compra.",
+    loginUseCode: "Ingresar con un código por email",
+    loginCodeExplanation: "Te enviaremos un código de acceso de seis dígitos.",
+    loginCodeLabel: "Código de acceso",
+    loginSendCode: "Enviar código",
+    loginCodeSent: "Si el correo es válido, recibirás un código. Revisá también el correo no deseado.",
+    loginCodeRequestError: "No pudimos enviar el código. Intentá nuevamente.",
+    loginCodeInvalid: "El código es incorrecto o venció.",
+    loginUsePassword: "Ingresar con contraseña",
+    loginResendCode: "Solicitar otro código",
+    loginDevelopmentCode: "Código de desarrollo",
     language: "Idioma",
     purchaseCenter: "Mi compra",
     purchaseLoading: "Cargando tu compra…",
@@ -129,6 +140,17 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Ocultar",
   },
   en: {
+    purchaseRecoveryHint: "To recover a guest purchase, sign in using a code sent to the email used at checkout.",
+    loginUseCode: "Sign in with an email code",
+    loginCodeExplanation: "We will email you a six-digit sign-in code.",
+    loginCodeLabel: "Sign-in code",
+    loginSendCode: "Send code",
+    loginCodeSent: "If the email is valid, you will receive a code. Check your spam folder too.",
+    loginCodeRequestError: "We could not send the code. Try again.",
+    loginCodeInvalid: "The code is invalid or expired.",
+    loginUsePassword: "Sign in with a password",
+    loginResendCode: "Request another code",
+    loginDevelopmentCode: "Development code",
     language: "Language",
     purchaseCenter: "My purchase",
     purchaseLoading: "Loading your purchase…",
@@ -231,6 +253,17 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Hide",
   },
   pt: {
+    purchaseRecoveryHint: "Para recuperar uma compra como visitante, entre com um código enviado ao email usado na compra.",
+    loginUseCode: "Entrar com código por email",
+    loginCodeExplanation: "Enviaremos um código de acesso de seis dígitos.",
+    loginCodeLabel: "Código de acesso",
+    loginSendCode: "Enviar código",
+    loginCodeSent: "Se o email for válido, você receberá um código. Confira também o spam.",
+    loginCodeRequestError: "Não foi possível enviar o código. Tente novamente.",
+    loginCodeInvalid: "O código é inválido ou expirou.",
+    loginUsePassword: "Entrar com senha",
+    loginResendCode: "Solicitar outro código",
+    loginDevelopmentCode: "Código de desenvolvimento",
     language: "Idioma",
     purchaseCenter: "Minha compra",
     purchaseLoading: "Carregando sua compra…",
@@ -333,6 +366,17 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Ocultar",
   },
   it: {
+    purchaseRecoveryHint: "Per recuperare un acquisto come ospite, accedi con un codice inviato all’email usata per l’acquisto.",
+    loginUseCode: "Accedi con un codice via email",
+    loginCodeExplanation: "Ti invieremo un codice di accesso di sei cifre.",
+    loginCodeLabel: "Codice di accesso",
+    loginSendCode: "Invia codice",
+    loginCodeSent: "Se l’email è valida, riceverai un codice. Controlla anche lo spam.",
+    loginCodeRequestError: "Non è stato possibile inviare il codice. Riprova.",
+    loginCodeInvalid: "Il codice non è valido o è scaduto.",
+    loginUsePassword: "Accedi con password",
+    loginResendCode: "Richiedi un altro codice",
+    loginDevelopmentCode: "Codice di sviluppo",
     language: "Lingua",
     purchaseCenter: "Il mio acquisto",
     purchaseLoading: "Caricamento dell'acquisto…",
@@ -435,6 +479,17 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Nascondi",
   },
   de: {
+    purchaseRecoveryHint: "Um einen Gastkauf wiederherzustellen, melde dich mit einem Code an, der an die beim Kauf verwendete E-Mail-Adresse gesendet wird.",
+    loginUseCode: "Mit einem E-Mail-Code anmelden",
+    loginCodeExplanation: "Wir senden dir einen sechsstelligen Anmeldecode.",
+    loginCodeLabel: "Anmeldecode",
+    loginSendCode: "Code senden",
+    loginCodeSent: "Wenn die E-Mail gültig ist, erhältst du einen Code. Prüfe auch den Spam-Ordner.",
+    loginCodeRequestError: "Der Code konnte nicht gesendet werden. Versuche es erneut.",
+    loginCodeInvalid: "Der Code ist ungültig oder abgelaufen.",
+    loginUsePassword: "Mit Passwort anmelden",
+    loginResendCode: "Neuen Code anfordern",
+    loginDevelopmentCode: "Entwicklungscode",
     language: "Sprache",
     purchaseCenter: "Mein Kauf",
     purchaseLoading: "Dein Kauf wird geladen…",
@@ -537,6 +592,17 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Ausblenden",
   },
   fr: {
+    purchaseRecoveryHint: "Pour retrouver un achat invité, connectez-vous avec un code envoyé à l’adresse email utilisée lors de l’achat.",
+    loginUseCode: "Se connecter avec un code par email",
+    loginCodeExplanation: "Nous vous enverrons un code de connexion à six chiffres.",
+    loginCodeLabel: "Code de connexion",
+    loginSendCode: "Envoyer le code",
+    loginCodeSent: "Si l’email est valide, vous recevrez un code. Vérifiez aussi les courriers indésirables.",
+    loginCodeRequestError: "Impossible d’envoyer le code. Réessayez.",
+    loginCodeInvalid: "Le code est invalide ou expiré.",
+    loginUsePassword: "Se connecter avec un mot de passe",
+    loginResendCode: "Demander un autre code",
+    loginDevelopmentCode: "Code de développement",
     language: "Langue",
     purchaseCenter: "Mon achat",
     purchaseLoading: "Chargement de votre achat…",
@@ -2960,6 +3026,56 @@ Object.assign(translations.pt, { faqShowMore: "Mostrar mais", confirmRemoveFavor
 Object.assign(translations.it, { faqShowMore: "Mostra altro", confirmRemoveFavorite: "Vuoi rimuovere questo beat dai preferiti?" });
 Object.assign(translations.de, { faqShowMore: "Mehr anzeigen", confirmRemoveFavorite: "Diesen Beat aus deinen Favoriten entfernen?" });
 Object.assign(translations.fr, { faqShowMore: "Afficher plus", confirmRemoveFavorite: "Retirer ce beat de vos favoris ?" });
+
+Object.assign(translations.es, {
+  legalContactBody: "Mundo Sonoro es operado por {entity}, CUIT 20-44896809-0, con domicilio en Uruguay 1367, Pilar, Buenos Aires, Argentina. Para consultas, solicitudes de privacidad o reclamos, escribí al correo indicado.",
+  producerRefundTitle: "Reclamos y devoluciones de productores",
+  producerRefundTerms: "Cada productor debe atender las solicitudes de cancelación y devolución de sus ventas y gestionar los reembolsos que correspondan, de acuerdo con la ley aplicable. Los compradores también pueden contactar a Mundo Sonoro para recibir ayuda con su reclamo. Esto no limita los derechos de los consumidores ni las obligaciones legales de la plataforma.",
+});
+Object.assign(translations.en, {
+  legalContactBody: "Mundo Sonoro is operated by {entity}, tax ID (CUIT) 20-44896809-0, at Uruguay 1367, Pilar, Buenos Aires, Argentina. For questions, privacy requests or complaints, email the address below.",
+  producerRefundTitle: "Producer complaints and refunds",
+  producerRefundTerms: "Each producer must handle cancellation and refund requests for their sales and arrange refunds where required by applicable law. Buyers may also contact Mundo Sonoro for help with a complaint. This does not limit consumer rights or the platform's legal obligations.",
+});
+Object.assign(translations.pt, {
+  legalContactBody: "Mundo Sonoro é operado por {entity}, CUIT 20-44896809-0, com domicílio em Uruguay 1367, Pilar, Buenos Aires, Argentina. Para dúvidas, solicitações de privacidade ou reclamações, escreva para o endereço abaixo.",
+  producerRefundTitle: "Reclamações e reembolsos dos produtores",
+  producerRefundTerms: "Cada produtor deve atender aos pedidos de cancelamento e reembolso de suas vendas e providenciar os reembolsos exigidos pela lei aplicável. Compradores também podem entrar em contato com Mundo Sonoro para obter ajuda com uma reclamação. Isso não limita os direitos dos consumidores nem as obrigações legais da plataforma.",
+});
+Object.assign(translations.it, {
+  legalContactBody: "Mundo Sonoro è gestito da {entity}, codice fiscale (CUIT) 20-44896809-0, con domicilio in Uruguay 1367, Pilar, Buenos Aires, Argentina. Per domande, richieste sulla privacy o reclami, scrivi all'indirizzo indicato.",
+  producerRefundTitle: "Reclami e rimborsi dei produttori",
+  producerRefundTerms: "Ogni produttore deve gestire le richieste di cancellazione e rimborso relative alle proprie vendite e provvedere ai rimborsi previsti dalla legge applicabile. Gli acquirenti possono anche contattare Mundo Sonoro per assistenza con un reclamo. Ciò non limita i diritti dei consumatori né gli obblighi legali della piattaforma.",
+});
+Object.assign(translations.de, {
+  legalContactBody: "Mundo Sonoro wird von {entity}, Steuernummer (CUIT) 20-44896809-0, Uruguay 1367, Pilar, Buenos Aires, Argentinien, betrieben. Für Fragen, Datenschutzanfragen oder Beschwerden schreiben Sie an die angegebene E-Mail-Adresse.",
+  producerRefundTitle: "Beschwerden und Rückerstattungen der Produzenten",
+  producerRefundTerms: "Jeder Produzent bearbeitet Stornierungs- und Rückerstattungsanfragen für seine Verkäufe und veranlasst die nach geltendem Recht erforderlichen Rückerstattungen. Käufer können sich bei Beschwerden auch an Mundo Sonoro wenden. Verbraucherrechte und gesetzliche Pflichten der Plattform bleiben unberührt.",
+});
+Object.assign(translations.fr, {
+  legalContactBody: "Mundo Sonoro est exploité par {entity}, identifiant fiscal (CUIT) 20-44896809-0, domicilié au Uruguay 1367, Pilar, Buenos Aires, Argentine. Pour toute question, demande relative à la confidentialité ou réclamation, écrivez à l'adresse indiquée.",
+  producerRefundTitle: "Réclamations et remboursements des producteurs",
+  producerRefundTerms: "Chaque producteur traite les demandes d'annulation et de remboursement liées à ses ventes et effectue les remboursements prévus par la loi applicable. Les acheteurs peuvent aussi contacter Mundo Sonoro pour obtenir de l'aide concernant une réclamation. Cela ne limite pas les droits des consommateurs ni les obligations légales de la plateforme.",
+});
+
+Object.assign(translations.es, { savedSearchSyncError: 'No se pudieron sincronizar las búsquedas guardadas.', saveCurrentSearchHint: 'Guardá tu búsqueda actual para volver a usarla.' });
+Object.assign(translations.en, { savedSearchSyncError: 'Could not sync saved searches.', saveCurrentSearchHint: 'Save your current search to use it again.' });
+Object.assign(translations.pt, { savedSearchSyncError: 'Não foi possível sincronizar as buscas salvas.', saveCurrentSearchHint: 'Salve sua busca atual para usá-la novamente.' });
+Object.assign(translations.it, { savedSearchSyncError: 'Impossibile sincronizzare le ricerche salvate.', saveCurrentSearchHint: 'Salva la ricerca attuale per usarla di nuovo.' });
+Object.assign(translations.de, { savedSearchSyncError: 'Gespeicherte Suchen konnten nicht synchronisiert werden.', saveCurrentSearchHint: 'Speichere deine Suche, um sie erneut zu verwenden.' });
+Object.assign(translations.fr, { savedSearchSyncError: 'Impossible de synchroniser les recherches enregistrées.', saveCurrentSearchHint: 'Enregistrez votre recherche pour la réutiliser.' });
+Object.assign(translations.es, { resetForgot: '¿Olvidaste tu contraseña?', resetNewPassword: 'Nueva contraseña', resetSubmit: 'Restablecer contraseña' });
+Object.assign(translations.en, { resetForgot: 'Forgot your password?', resetNewPassword: 'New password', resetSubmit: 'Reset password' });
+Object.assign(translations.pt, { resetForgot: 'Esqueceu sua senha?', resetNewPassword: 'Nova senha', resetSubmit: 'Redefinir senha' });
+Object.assign(translations.it, { resetForgot: 'Hai dimenticato la password?', resetNewPassword: 'Nuova password', resetSubmit: 'Reimposta password' });
+Object.assign(translations.de, { resetForgot: 'Passwort vergessen?', resetNewPassword: 'Neues Passwort', resetSubmit: 'Passwort zurücksetzen' });
+Object.assign(translations.fr, { resetForgot: 'Mot de passe oublié ?', resetNewPassword: 'Nouveau mot de passe', resetSubmit: 'Réinitialiser le mot de passe' });
+Object.assign(translations.es, { kitContract: 'Ver contrato' });
+Object.assign(translations.en, { kitContract: 'View contract' });
+Object.assign(translations.pt, { kitContract: 'Ver contrato' });
+Object.assign(translations.it, { kitContract: 'Vedi contratto' });
+Object.assign(translations.de, { kitContract: 'Vertrag ansehen' });
+Object.assign(translations.fr, { kitContract: 'Voir le contrat' });
 
 export function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage: Language }) {
   const [language, setLanguage] = useState<Language>(initialLanguage);

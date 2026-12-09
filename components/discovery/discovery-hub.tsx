@@ -9,13 +9,11 @@ import {
   Bell,
   BellRing,
   Bookmark,
-  Check,
   CheckCircle2,
   Clock3,
   Headphones,
   History,
   ListFilter,
-  Package,
   Pause,
   Play,
   Radio,
@@ -59,7 +57,6 @@ type SavedSearch = {
 
 type Props = {
   beats: PublicCatalogBeat[];
-  kitCount: number;
   filteredBeats: PublicCatalogBeat[];
   filters: DiscoveryFilters;
   onFiltersChange: (next: DiscoveryFilters) => void;
@@ -79,10 +76,6 @@ type Props = {
   onToggleFollow: (username: string) => void;
   onToggleSubscribe: (username: string) => void;
   onToggleProducerNotifications: (username: string) => void;
-  kitAlerts: boolean;
-  discountAlerts: boolean;
-  onToggleKitAlerts: () => void;
-  onToggleDiscountAlerts: () => void;
   savedSearches: SavedSearch[];
   onSaveSearch: () => void;
   onUseSavedSearch: (savedSearch: SavedSearch) => void;
@@ -187,7 +180,6 @@ function MiniBeat({ beat, active, onPlay }: { beat: PublicCatalogBeat; active: b
 
 export function DiscoveryHub({
   beats,
-  kitCount,
   filteredBeats,
   filters,
   onFiltersChange,
@@ -207,10 +199,6 @@ export function DiscoveryHub({
   onToggleFollow,
   onToggleSubscribe,
   onToggleProducerNotifications,
-  kitAlerts,
-  discountAlerts,
-  onToggleKitAlerts,
-  onToggleDiscountAlerts,
   savedSearches,
   onSaveSearch,
   onUseSavedSearch,
@@ -310,7 +298,7 @@ export function DiscoveryHub({
 
       {activeTab === "history" && <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"><div className="flex items-end justify-between"><div><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#9eece0]"><Headphones size={14} /> {t("keepListening")}</p><h4 className="mt-2 text-xl font-black text-white">{t("recentHistory")}</h4></div><span className="text-xs text-white/65">{history.length} {t("plays")}</span></div><div className="mt-5 grid grid-cols-1 gap-2 md:grid-cols-2">{history.length > 0 ? history.map((beat) => <MiniBeat key={beat.id} beat={beat} active={activeBeat === beat.id} onPlay={() => onPlay(beat)} />) : <div className="col-span-full rounded-xl border border-dashed border-white/15 p-8 text-center"><History className="mx-auto text-white/65" size={26} /><p className="mt-3 font-semibold text-white">{t("historyEmpty")}</p><p className="mt-2 text-sm text-white/65">{t("historyEmptyHint")}</p></div>}</div></div>}
 
-      {activeTab === "saved" && <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_0.8fr]"><div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"><div className="flex items-end justify-between"><div><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#d8fa6d]"><Bookmark size={14} /> {t("savedSearchesTitle")}</p><h4 className="mt-2 text-xl font-black text-white">{t("returnToFindings")}</h4></div><span className="text-xs text-white/65">{savedSearches.length} {t("savedCount")}</span></div><div className="mt-5 space-y-2">{savedSearches.length > 0 ? savedSearches.map((savedSearch) => <div key={savedSearch.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] p-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{savedSearch.label}</p><p className="mt-1 truncate text-xs text-white/65">{savedSearch.query || t("allSounds")} · {savedSearch.genre === "Todos" ? t("allSounds") : savedSearch.genre}</p></div><button type="button" onClick={() => onUseSavedSearch(savedSearch)} className="rounded-full bg-white/[0.08] px-3 py-2 text-xs font-bold text-white hover:bg-[#d8fa6d] hover:text-[#0b0d0b]">{t("use")}</button><button type="button" onClick={() => onDeleteSavedSearch(savedSearch.id)} aria-label={`${t("removeSavedSearch")} ${savedSearch.label}`} className="text-white/30 hover:text-[#ff846c]"><X size={15} /></button></div>) : <p className="rounded-xl border border-dashed border-white/15 p-7 text-center text-sm text-white/65">{t("saveCurrentSearchHint")}</p>}</div></div><div className="rounded-2xl border border-[#9eece0]/20 bg-[#9eece0]/[0.06] p-5"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#9eece0]"><BellRing size={14} /> {t("alertsSummary")}</p><h4 className="mt-3 text-xl font-black text-white">{t("yourWeek")}</h4><p className="mt-2 text-sm leading-6 text-white/65">{t("weeklySummary")}</p><div className="mt-5 space-y-2"><button type="button" onClick={onToggleKitAlerts} className={`flex w-full items-center justify-between rounded-xl border px-3 py-3 text-left text-xs font-semibold transition ${kitAlerts ? "border-[#9eece0]/35 bg-[#9eece0]/10 text-white" : "border-white/10 text-white/65"}`}><span className="flex items-center gap-2"><Package size={15} /> {t("newSoundKits")}</span><span className={`h-5 w-9 rounded-full p-1 transition ${kitAlerts ? "bg-[#9eece0]" : "bg-white/15"}`}><span className={`block h-3 w-3 rounded-full bg-[#0b0d0b] transition ${kitAlerts ? "translate-x-4" : ""}`} /></span></button><button type="button" onClick={onToggleDiscountAlerts} className={`flex w-full items-center justify-between rounded-xl border px-3 py-3 text-left text-xs font-semibold transition ${discountAlerts ? "border-[#ff846c]/35 bg-[#ff846c]/10 text-white" : "border-white/10 text-white/65"}`}><span className="flex items-center gap-2"><TrendingUp size={15} /> {t("discountsOffers")}</span><span className={`h-5 w-9 rounded-full bg-white/15 p-1 transition ${discountAlerts ? "bg-[#ff846c]" : ""}`}><span className={`block h-3 w-3 rounded-full bg-[#0b0d0b] transition ${discountAlerts ? "translate-x-4" : ""}`} /></span></button></div><div className="mt-5 rounded-xl bg-black/15 p-3 text-xs leading-5 text-white/65"><Check size={14} className="mr-1 inline text-[#9eece0]" /> {t("nextSummary")} · {kitCount.toLocaleString(language)} {t("kits")}</div></div></div>}
+      {activeTab === "saved" && <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_0.8fr]"><div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"><div className="flex items-end justify-between"><div><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#d8fa6d]"><Bookmark size={14} /> {t("savedSearchesTitle")}</p><h4 className="mt-2 text-xl font-black text-white">{t("returnToFindings")}</h4></div><span className="text-xs text-white/65">{savedSearches.length} {t("savedCount")}</span></div><div className="mt-5 space-y-2">{savedSearches.length > 0 ? savedSearches.map((savedSearch) => <div key={savedSearch.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] p-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{savedSearch.label}</p><p className="mt-1 truncate text-xs text-white/65">{savedSearch.query || t("allSounds")} · {savedSearch.genre === "Todos" ? t("allSounds") : savedSearch.genre}</p></div><button type="button" onClick={() => onUseSavedSearch(savedSearch)} className="rounded-full bg-white/[0.08] px-3 py-2 text-xs font-bold text-white hover:bg-[#d8fa6d] hover:text-[#0b0d0b]">{t("use")}</button><button type="button" onClick={() => onDeleteSavedSearch(savedSearch.id)} aria-label={`${t("removeSavedSearch")} ${savedSearch.label}`} className="text-white/30 hover:text-[#ff846c]"><X size={15} /></button></div>) : <p className="rounded-xl border border-dashed border-white/15 p-7 text-center text-sm text-white/65">{t("saveCurrentSearchHint")}</p>}</div></div></div>}
     </div>
   );
 }

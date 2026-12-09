@@ -92,7 +92,7 @@ export function PurchaseCenter({ purchaseId, initialToken }: { purchaseId: strin
           Mundo Sonoro
         </Link>
         <section className="mt-12 rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-10">
-          {loading ? <div className="flex justify-center py-16"><Loader2 className="animate-spin text-[#d8fa6d]" /></div> : error || !purchase ? <div className="py-12 text-center"><h1 className="text-2xl font-black">{t("purchaseLoadError")}</h1><Link href="/" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#d8fa6d]"><ArrowLeft size={16} />{t("purchaseBack")}</Link></div> : <>
+          {loading ? <div className="flex justify-center py-16"><Loader2 className="animate-spin text-[#d8fa6d]" /></div> : error || !purchase ? <div className="py-12 text-center"><h1 className="text-2xl font-black">{t("purchaseLoadError")}</h1><p className="mt-4 text-sm text-white/60">{t("purchaseRecoveryHint")}</p><Link href={`/login?returnTo=${encodeURIComponent(`/purchase/${purchaseId}`)}`} className="mt-5 block text-sm font-bold text-[#d8fa6d]">{t("signIn")}</Link><Link href="/" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#d8fa6d]"><ArrowLeft size={16} />{t("purchaseBack")}</Link></div> : <>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8fa6d]">{t("purchaseCenter")}</p>
             <h1 className="mt-3 text-3xl font-black">{t("purchaseTitle")}</h1>
             <Link href="/purchases" className="mt-3 inline-flex text-sm font-semibold text-[#d8fa6d]">{t("purchasesTitle")}</Link>

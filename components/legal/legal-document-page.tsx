@@ -17,6 +17,7 @@ const documentConfig: Record<
       ["legalTermsScopeTitle", "legalTermsScopeBody"],
       ["legalTermsAccountTitle", "legalTermsAccountBody"],
       ["legalTermsMarketplaceTitle", "legalTermsMarketplaceBody"],
+      ["producerRefundTitle", "producerRefundTerms"],
       ["legalTermsConductTitle", "legalTermsConductBody"],
     ],
   },
@@ -62,8 +63,8 @@ const documentConfig: Record<
   },
 };
 
-const legalEmail = process.env.NEXT_PUBLIC_LEGAL_EMAIL ?? "legal@mundo-sonoro.com";
-const legalEntity = process.env.NEXT_PUBLIC_LEGAL_ENTITY ?? "Mundo Sonoro";
+const legalEmail = process.env.NEXT_PUBLIC_LEGAL_EMAIL?.trim() || "estudioaws9@gmail.com";
+const legalEntity = process.env.NEXT_PUBLIC_LEGAL_ENTITY?.trim() || "Gabriel Maximiliano Cuello";
 
 export function LegalDocumentPage({ type }: { type: DocumentType }) {
   const { t } = useLanguage();

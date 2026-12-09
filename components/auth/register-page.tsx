@@ -333,6 +333,7 @@ export function RegisterPage() {
                 <Link href="/legal/privacy" target="_blank" className="font-semibold text-[#d8fa6d] hover:text-white">
                   {t("legalPrivacyTitle")}
                 </Link>.
+                {accountType === "PRODUCER" && <span className="mt-2 block">{t("producerRefundTerms")}</span>}
               </span>
             </label>
             <button

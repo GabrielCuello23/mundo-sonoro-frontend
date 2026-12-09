@@ -249,6 +249,21 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
     window.parent.postMessage({ type: "mundo-sonoro-preview-ready" }, origin);
     return () => window.removeEventListener("message", receive);
   }, [preview]);
+  useEffect(() => {
+    if (!preview || window.parent === window) return;
+    const backofficeOrigin = (() => { try { return new URL(process.env.NEXT_PUBLIC_BACKOFFICE_URL ?? "http://localhost:5173").origin; } catch { return null; } })();
+    if (!backofficeOrigin) return;
+    const selectSection = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const section = target?.closest<HTMLElement>("[data-landing-block-id]");
+      if (!section) return;
+      if (target?.closest("a, button")) event.preventDefault();
+      event.stopPropagation();
+      window.parent.postMessage({ type: "mundo-sonoro-preview-select", blockId: section.dataset.landingBlockId }, backofficeOrigin);
+    };
+    window.document.addEventListener("click", selectSection, true);
+    return () => window.document.removeEventListener("click", selectSection, true);
+  }, [preview]);
   const { language, t } = useLanguage();
   const [activeBeat, setActiveBeat] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -533,7 +548,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
   }, [language, t]);
 
   return (
-    <main className="storefront-page min-h-screen overflow-hidden bg-[#090909] text-[#f4f3ec]" style={themeStyle}>
+    <main className="storefront-page min-h-screen overflow-hidden bg-[#090909] text-[#f4f3ec]" data-preview-editable={preview ? "true" : undefined} style={themeStyle}>
       <div className="storefront-grain pointer-events-none fixed inset-0" />
       <header className="storefront-header sticky top-0 z-40 border-b border-white/[0.08] bg-black/95 backdrop-blur-xl">
         <div className="storefront-header-inner mx-auto flex min-h-[62px] max-w-[1600px] items-center gap-6 px-4 sm:px-6 lg:px-8">
@@ -554,7 +569,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
 
       <LandingBlocks document={{ version: 1, blocks: storefrontHeroBlocks }} theme={{ primaryColor, secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} searchTerm={searchTerm} onSearchChange={setSearchTerm} />
 
-      <section id="store-catalog-grid" data-custom-catalog={validColor(catalogBlock?.settings.sectionColor) ? "true" : undefined} style={{ ...sectionColors(catalogBlock), ...(validColor(catalogBlock?.settings.sectionColor) ? { backgroundColor: validColor(catalogBlock?.settings.sectionColor) } : {}), ...(validColor(catalogBlock?.settings.buttonColor) ? { "--store-primary": validColor(catalogBlock?.settings.buttonColor), "--store-on-primary": colorContrast(String(catalogBlock?.settings.buttonColor)) } as CSSProperties : {}) }} className="storefront-catalog relative z-10 mx-auto max-w-[1120px] scroll-mt-20 px-4 pb-24 sm:px-6 lg:pb-36">
+      <section id="store-catalog-grid" data-landing-block-id={catalogBlock?.id} data-custom-catalog={validColor(catalogBlock?.settings.sectionColor) ? "true" : undefined} style={{ ...sectionColors(catalogBlock), ...(validColor(catalogBlock?.settings.sectionColor) ? { backgroundColor: validColor(catalogBlock?.settings.sectionColor) } : {}), ...(validColor(catalogBlock?.settings.buttonColor) ? { "--store-primary": validColor(catalogBlock?.settings.buttonColor), "--store-on-primary": colorContrast(String(catalogBlock?.settings.buttonColor)) } as CSSProperties : {}) }} className="storefront-catalog relative z-10 mx-auto max-w-[1120px] scroll-mt-20 px-4 pb-24 sm:px-6 lg:pb-36">
         <div className="storefront-track-head hidden grid-cols-[minmax(0,1.7fr)_76px_72px_minmax(0,1fr)_240px] gap-4 border-b border-white/[0.14] px-3 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45 md:grid">
           <span className="pl-[6.75rem]">{t("storeTrackColumn")}</span><span>{t("storeTimeColumn")}</span><span>{t("storeBpmColumn")}</span><span>{t("storeTagsColumn")}</span><span aria-hidden="true" />
         </div>
