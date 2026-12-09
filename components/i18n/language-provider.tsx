@@ -3170,3 +3170,63 @@ export function mercadoPagoLocale(language: Language) {
     } as const
   )[language];
 }
+
+Object.assign(translations.es, {
+  "simpleBuyingSteps": "Escuchá el preview → elegí una licencia → pagá y descargá tus archivos.",
+  "advancedDiscovery": "Más filtros y recomendaciones",
+  "simpleDiscovery": "Volver a la búsqueda simple"
+});
+
+Object.assign(translations.en, {
+  "simpleBuyingSteps": "Listen to the preview → choose a license → pay and download your files.",
+  "advancedDiscovery": "More filters and recommendations",
+  "simpleDiscovery": "Back to simple search"
+});
+
+Object.assign(translations.pt, {
+  "simpleBuyingSteps": "Ouça a prévia → escolha uma licença → pague e baixe seus arquivos.",
+  "advancedDiscovery": "Mais filtros e recomendações",
+  "simpleDiscovery": "Voltar à busca simples"
+});
+
+Object.assign(translations.it, {
+  "simpleBuyingSteps": "Ascolta l’anteprima → scegli una licenza → paga e scarica i file.",
+  "advancedDiscovery": "Altri filtri e consigli",
+  "simpleDiscovery": "Torna alla ricerca semplice"
+});
+
+Object.assign(translations.de, {
+  "simpleBuyingSteps": "Hör dir die Vorschau an → wähle eine Lizenz → bezahle und lade deine Dateien herunter.",
+  "advancedDiscovery": "Weitere Filter und Empfehlungen",
+  "simpleDiscovery": "Zur einfachen Suche"
+});
+
+Object.assign(translations.fr, {
+  "simpleBuyingSteps": "Écoutez l’aperçu → choisissez une licence → payez et téléchargez vos fichiers.",
+  "advancedDiscovery": "Plus de filtres et de recommandations",
+  "simpleDiscovery": "Revenir à la recherche simple"
+});
+
+Object.assign(translations.es, {"acceptRightsBeforeContinue": "Aceptá el resumen de derechos antes de continuar."});
+
+Object.assign(translations.en, {"acceptRightsBeforeContinue": "Accept the rights summary before continuing."});
+
+Object.assign(translations.pt, {"acceptRightsBeforeContinue": "Aceite o resumo de direitos antes de continuar."});
+
+Object.assign(translations.it, {"acceptRightsBeforeContinue": "Accetta il riepilogo dei diritti prima di continuare."});
+
+Object.assign(translations.de, {"acceptRightsBeforeContinue": "Akzeptiere die Rechteübersicht, bevor du fortfährst."});
+
+Object.assign(translations.fr, {"acceptRightsBeforeContinue": "Acceptez le résumé des droits avant de continuer."});
+
+Object.assign(translations.es, {"purchasePaymentPending": "El pago todavía no está aprobado. Los archivos se habilitan después de la confirmación.", "purchasePaymentFailed": "El pago fue rechazado o cancelado. Esta compra no habilita descargas.", "purchasePaymentRefunded": "El pago fue reembolsado o revertido. Las descargas están deshabilitadas.", "purchaseRecheckPayment": "Consultar el estado del pago"});
+
+Object.assign(translations.en, {"purchasePaymentPending": "Payment has not been approved yet. Files become available after confirmation.", "purchasePaymentFailed": "Payment was rejected or cancelled. Downloads are not available for this purchase.", "purchasePaymentRefunded": "Payment was refunded or reversed. Downloads are disabled.", "purchaseRecheckPayment": "Check payment status"});
+
+Object.assign(translations.pt, {"purchasePaymentPending": "O pagamento ainda não foi aprovado. Os arquivos ficam disponíveis após a confirmação.", "purchasePaymentFailed": "O pagamento foi rejeitado ou cancelado. Esta compra não libera downloads.", "purchasePaymentRefunded": "O pagamento foi reembolsado ou revertido. Os downloads estão desativados.", "purchaseRecheckPayment": "Consultar status do pagamento"});
+
+Object.assign(translations.it, {"purchasePaymentPending": "Il pagamento non è ancora approvato. I file saranno disponibili dopo la conferma.", "purchasePaymentFailed": "Il pagamento è stato rifiutato o annullato. I download non sono disponibili.", "purchasePaymentRefunded": "Il pagamento è stato rimborsato o stornato. I download sono disabilitati.", "purchaseRecheckPayment": "Controlla lo stato del pagamento"});
+
+Object.assign(translations.de, {"purchasePaymentPending": "Die Zahlung wurde noch nicht bestätigt. Die Dateien werden nach der Bestätigung freigeschaltet.", "purchasePaymentFailed": "Die Zahlung wurde abgelehnt oder storniert. Für diesen Kauf sind keine Downloads verfügbar.", "purchasePaymentRefunded": "Die Zahlung wurde erstattet oder zurückgebucht. Downloads sind deaktiviert.", "purchaseRecheckPayment": "Zahlungsstatus prüfen"});
+
+Object.assign(translations.fr, {"purchasePaymentPending": "Le paiement n’est pas encore approuvé. Les fichiers seront disponibles après confirmation.", "purchasePaymentFailed": "Le paiement a été refusé ou annulé. Les téléchargements ne sont pas disponibles.", "purchasePaymentRefunded": "Le paiement a été remboursé ou annulé. Les téléchargements sont désactivés.", "purchaseRecheckPayment": "Vérifier le paiement"});

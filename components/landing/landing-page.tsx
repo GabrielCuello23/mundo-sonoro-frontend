@@ -238,7 +238,7 @@ function BeatCard({
   const { t, language } = useLanguage();
   const coverGradient =
     coverGradients[beat.id.charCodeAt(0) % coverGradients.length];
-  const license = beat.licenses[0];
+  const license = beat.licenses.find((item) => item.enabled);
   return (
     <article id={`beat-${beat.id}`} className="group rounded-[1.75rem] border border-white/10 bg-white/[0.045] p-3 transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.075]">
       <div
@@ -385,6 +385,7 @@ export function LandingPage({
   unavailable: { beats: boolean; kits: boolean; services: boolean };
 }) {
   const { t, language } = useLanguage();
+  const [advancedDiscovery, setAdvancedDiscovery] = useState(false);
   const [currentUser, setCurrentUser] = useState(initialUser);
   const [beatLimit, setBeatLimit] = useState(INITIAL_LANDING_BEATS);
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
@@ -678,7 +679,7 @@ export function LandingPage({
     void audio.play().catch(handleError);
   };
   const addToCart = (beat: PublicCatalogBeat) => {
-    const license = beat.licenses[0];
+    const license = beat.licenses.find((item) => item.enabled);
     if (!license) return;
     setCartItems((current) =>
       current.some(
@@ -1285,7 +1286,13 @@ export function LandingPage({
             {filteredBeats.length.toLocaleString(language)} {t("published")}
           </span>}
         </div>
-        {!unavailable.beats && <DiscoveryHub
+        {!unavailable.beats && <div className="mt-8 space-y-4">
+          {!advancedDiscovery && <><label className="block"><span className="sr-only">{t("searchPlaceholder")}</span><input type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setBeatLimit(INITIAL_LANDING_BEATS); }} placeholder={t("searchPlaceholder")} className="w-full rounded-2xl border border-white/20 bg-white/5 px-5 py-4 text-base outline-none focus:border-[#d8fa6d]" /></label>
+          <div className="flex flex-wrap gap-2">{genres.map((item) => <button type="button" key={item} aria-pressed={genre === item} onClick={() => { setGenre(item); setBeatLimit(INITIAL_LANDING_BEATS); }} className={`rounded-full border px-4 py-2 text-sm ${genre === item ? "border-[#d8fa6d] bg-[#d8fa6d] text-black" : "border-white/20 text-white/70"}`}>{item === "Todos" ? t("allSounds") : item}</button>)}</div></>}
+          <p className="text-sm leading-6 text-white/65">{t("simpleBuyingSteps")}</p>
+          <button type="button" aria-expanded={advancedDiscovery} aria-controls="advanced-discovery" onClick={() => setAdvancedDiscovery((value) => !value)} className="text-sm font-semibold text-[#d8fa6d] underline underline-offset-4">{t(advancedDiscovery ? "simpleDiscovery" : "advancedDiscovery")}</button>
+        </div>}
+        {!unavailable.beats && advancedDiscovery && <div id="advanced-discovery"><DiscoveryHub
           beats={beats}
           filteredBeats={filteredBeats}
           filters={discoveryFilters}
@@ -1310,7 +1317,7 @@ export function LandingPage({
           onSaveSearch={saveDiscoverySearch}
           onUseSavedSearch={useSavedSearch}
           onDeleteSavedSearch={(id) => persistSavedSearches(savedSearches.filter((item) => item.id !== id))}
-        />}
+        /></div>}
         {visibleBeats.length > 0 ? (
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visibleBeats.map((beat) => (

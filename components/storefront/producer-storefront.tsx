@@ -2104,7 +2104,7 @@ function CheckoutModal({
                         {paypalEmail && (
                           <a
                             href={`mailto:${paypalEmail}?subject=${encodeURIComponent(`Pago PayPal · ${bundle?.name ?? beat?.title ?? "beats seleccionados"} · ${license?.name ?? "Paquete"}`)}`}
-                            onClick={(event) => { if (!rightsAccepted) { event.preventDefault(); toast.error("Aceptá el resumen de derechos antes de continuar."); } }}
+                            onClick={(event) => { if (!rightsAccepted) { event.preventDefault(); toast.error(t("acceptRightsBeforeContinue")); } }}
                             className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#9ebcff] hover:text-white"
                           >
                             {paypalEmail}
