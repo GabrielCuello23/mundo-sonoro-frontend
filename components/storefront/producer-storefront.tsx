@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createPortal } from "react-dom";
@@ -51,6 +51,8 @@ import {
   readLikedBeatIds,
   writeLikedBeatIds,
 } from "@/lib/viewer-engagement";
+
+import { publicApiUrl, usePagedCatalog, type CatalogFacets, type CatalogPagination } from "@/hooks/use-paged-catalog";
 
 export type PublicLicense = {
   id: string;
@@ -170,6 +172,8 @@ type StoreCartItem = {
   terms: string | null;
 };
 
+type PublicExtras = { products: PublicDigitalProduct[]; services: PublicServiceOffering[]; pagination?: { page: number; pageSize: number; productsHasMore: boolean; servicesHasMore: boolean } };
+
 export type PublicProducerStore = {
   producer: {
     id: string;
@@ -198,8 +202,10 @@ export type PublicProducerStore = {
     document?: LandingDocument | null;
   } | null;
   beats: PublicBeat[];
+  pagination?: CatalogPagination;
+  facets?: CatalogFacets;
   bundles: PublicBundle[];
-  extras?: { products: PublicDigitalProduct[]; services: PublicServiceOffering[] };
+  extras?: PublicExtras;
   memberships?: PublicMemberships;
   playlists?: Array<{ name: string; description: string | null; slug: string; itemCount: number }>;
 };
@@ -226,13 +232,6 @@ function formatLimit(value: number | null, unlimited: string, language: string):
 }
 
 type BeatSort = "newest" | "oldest" | "likes" | "priceAsc" | "priceDesc";
-
-function beatStartingPrice(beat: PublicBeat): number {
-  const prices = beat.licenses
-    .filter((license) => license.enabled)
-    .map((license) => license.priceCents);
-  return prices.length > 0 ? Math.min(...prices) : Number.POSITIVE_INFINITY;
-}
 
 export function ProducerStorefront({ store, preview = false }: { store: PublicProducerStore; preview?: boolean }) {
   const [previewLanding, setPreviewLanding] = useState<PublicProducerStore["landing"]>(null);
@@ -282,7 +281,24 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
   const [cartItems, setCartItems] = useState<StoreCartItem[]>([]);
   const [cartHydrated, setCartHydrated] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [extras] = useState<{ products: PublicDigitalProduct[]; services: PublicServiceOffering[] }>(store.extras ?? { products: [], services: [] });
+  const [extras, setExtras] = useState<PublicExtras>(store.extras ?? { products: [], services: [] });
+  const [extrasLoading, setExtrasLoading] = useState(false);
+  const [extrasError, setExtrasError] = useState(false);
+  async function loadMoreExtras() {
+    if (extrasLoading) return;
+    setExtrasLoading(true); setExtrasError(false);
+    try {
+      const response = await fetch(`${publicApiUrl()}/public/producers/${encodeURIComponent(store.producer.username)}/extras?page=${(extras.pagination?.page ?? 1) + 1}&pageSize=30`);
+      if (!response.ok) throw new Error("EXTRAS_LOAD_FAILED");
+      const result = await response.json() as PublicExtras;
+      setExtras((current) => ({ ...result,
+        products: [...current.products, ...result.products.filter((item) => !current.products.some(({ id }) => id === item.id))],
+        services: [...current.services, ...result.services.filter((item) => !current.services.some(({ id }) => id === item.id))],
+      }));
+    } catch { setExtrasError(true); }
+    finally { setExtrasLoading(false); }
+  }
+
   const [memberships] = useState<PublicMemberships>(store.memberships ?? { plans: [], contents: [] });
   const [selectedDigitalProduct, setSelectedDigitalProduct] = useState<PublicDigitalProduct | null>(null);
   const [selectedService, setSelectedService] = useState<PublicServiceOffering | null>(null);
@@ -319,88 +335,17 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
   } as CSSProperties;
   const cartStorageKey = `mundo-sonoro:cart:${store.producer.username}`;
 
-  const filterOptions = useMemo(
-    () => ({
-      genres: Array.from(
-        new Set(
-          store.beats
-            .map((beat) => beat.genre)
-            .filter((value): value is string => Boolean(value)),
-        ),
-      ).sort((a, b) => a.localeCompare(b, language)),
-      moods: Array.from(
-        new Set(
-          store.beats
-            .map((beat) => beat.mood)
-            .filter((value): value is string => Boolean(value)),
-        ),
-      ).sort((a, b) => a.localeCompare(b, language)),
-      keys: Array.from(
-        new Set(
-          store.beats
-            .map((beat) => beat.musicalKey)
-            .filter((value): value is string => Boolean(value)),
-        ),
-      ).sort((a, b) => a.localeCompare(b, language)),
-    }),
-    [language, store.beats],
-  );
-
-  const filteredBeats = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLocaleLowerCase(language);
-    const minBpmValue = Number(minBpm);
-    const maxBpmValue = Number(maxBpm);
-    const maxPriceValue = Number(maxPrice) * 100;
-    const matches = store.beats.filter((beat) => {
-      const searchable = [
-        beat.title,
-        beat.description ?? "",
-        beat.genre ?? "",
-        beat.mood ?? "",
-        beat.musicalKey ?? "",
-        ...beat.tags,
-      ]
-        .join(" ")
-        .toLocaleLowerCase(language);
-      const startingPrice = beatStartingPrice(beat);
-      return (
-        (!normalizedSearch || searchable.includes(normalizedSearch)) &&
-        (!genreFilter || beat.genre === genreFilter) &&
-        (!moodFilter || beat.mood === moodFilter) &&
-        (!keyFilter || beat.musicalKey === keyFilter) &&
-        (!minBpm || (beat.bpm !== null && beat.bpm >= minBpmValue)) &&
-        (!maxBpm || (beat.bpm !== null && beat.bpm <= maxBpmValue)) &&
-        (!maxPrice || startingPrice <= maxPriceValue)
-      );
-    });
-    return matches.sort((a, b) => {
-      if (sort === "oldest")
-        return (
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-        );
-      if (sort === "likes")
-        return (
-          b.likeCount - a.likeCount ||
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-      if (sort === "priceAsc")
-        return beatStartingPrice(a) - beatStartingPrice(b);
-      if (sort === "priceDesc")
-        return beatStartingPrice(b) - beatStartingPrice(a);
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
-  }, [
-    genreFilter,
-    keyFilter,
-    language,
-    maxBpm,
-    maxPrice,
-    minBpm,
-    moodFilter,
-    searchTerm,
-    sort,
-    store.beats,
-  ]);
+  const catalog = usePagedCatalog(store.beats, store.pagination ?? { page: 1, pageSize: 30, total: store.beats.length, totalPages: 1 }, {
+    ownerId: store.producer.id, q: searchTerm, genre: genreFilter, mood: moodFilter,
+    musicalKey: keyFilter, minBpm, maxBpm, maxPriceCents: maxPrice ? String(Math.round(Number(maxPrice) * 100)) : "",
+    sort: sort === "likes" ? "popular" : sort,
+  });
+  const filterOptions = store.facets ?? {
+    genres: [...new Set(store.beats.map((beat) => beat.genre).filter((value): value is string => Boolean(value)))],
+    moods: [...new Set(store.beats.map((beat) => beat.mood).filter((value): value is string => Boolean(value)))],
+    keys: [...new Set(store.beats.map((beat) => beat.musicalKey).filter((value): value is string => Boolean(value)))],
+  };
+  const filteredBeats = catalog.items;
 
   const activeFilterCount = [
     genreFilter,
@@ -575,7 +520,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
         </div>
         <div className="storefront-filters mb-6 border-b border-white/[0.12] py-2.5">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] text-white/45">{filteredBeats.length.toLocaleString(language)} {t("results")}</span>
+            <span className="text-[11px] text-white/45">{catalog.total.toLocaleString(language)} {t("results")}</span>
             <button
               type="button"
               onClick={() => setFiltersOpen((current) => !current)}
@@ -712,7 +657,9 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
             ))}
           </div>
         )}
-        {store.beats.length === 0 ? (
+        {catalog.loading && <p role="status" className="mb-5 text-sm text-white/60">{t("catalogLoading")}</p>}
+        {catalog.error && <p role="alert" className="mb-5 text-sm text-white/60">{t("catalogLoadError")} <button type="button" onClick={catalog.retry}>{t("catalogRetry")}</button></p>}
+        {(catalog.loading || catalog.error) && filteredBeats.length === 0 ? null : catalog.total === 0 && !activeFilterCount ? (
           <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] px-6 py-20 text-center">
             <Music2 className="mx-auto text-white/25" size={36} />
             <p className="mt-4 text-lg font-semibold text-white/70">
@@ -762,7 +709,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
             ))}
           </div>
         )}
-        {store.beats.length > 8 && <button type="button" onClick={() => { clearFilters(); setSearchTerm(""); window.document.getElementById("store-catalog-grid")?.scrollIntoView({ behavior: "smooth" }); }} className="mx-auto mt-10 flex min-h-[58px] w-full max-w-[310px] items-center justify-center bg-[var(--store-primary,#a5d94a)] px-8 text-sm font-black uppercase text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95">{t("browseAllTracks")}</button>}
+        {catalog.hasMore && <button type="button" disabled={catalog.loading} onClick={catalog.loadMore} className="mx-auto mt-10 block rounded-full bg-[var(--store-primary,#a5d94a)] px-8 py-4 font-bold text-[var(--store-on-primary,#0b0d0b)] disabled:opacity-50">{t("catalogLoadMore")}</button>}
       </section>
 
       {storefrontContentBlocks.length > 0 && <LandingBlocks document={{ version: 1, blocks: storefrontContentBlocks }} theme={{ primaryColor, secondaryColor: landing?.secondaryColor ?? "#050505" }} producerName={store.producer.displayName} contactEmail={store.producer.email} licenses={landingLicenses} />}
@@ -856,6 +803,9 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
               </div>
             )}
           </div>
+          {extrasError && <p role="alert" className="mt-5 text-sm text-white/60">{t("catalogLoadError")}</p>}
+          {(extras.pagination?.productsHasMore || extras.pagination?.servicesHasMore) && <button type="button" onClick={() => void loadMoreExtras()} disabled={extrasLoading} className="mx-auto mt-8 block rounded-full bg-[var(--store-primary,#d8fa6d)] px-6 py-3 font-bold text-[var(--store-on-primary,#0b0d0b)] disabled:opacity-50">{t(extrasLoading ? "catalogLoading" : extrasError ? "catalogRetry" : "catalogLoadMore")}</button>}
+
         </section>
       )}
 

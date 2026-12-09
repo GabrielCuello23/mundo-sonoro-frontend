@@ -20,6 +20,8 @@ function formatCommentDate(value: string, language: string) {
 }
 
 type CommentCardProps = {
+  beatId: string;
+  onReplies: (parentId: string, replies: BeatComment[]) => void;
   comment: BeatComment;
   language: string;
   replyTarget: string | null;
@@ -36,6 +38,19 @@ type CommentCardProps = {
 function CommentCard(props: CommentCardProps) {
   const { t } = useLanguage();
   const { comment } = props;
+  const [replyPage, setReplyPage] = useState(0);
+  const [hasMoreReplies, setHasMoreReplies] = useState((comment.replyCount ?? 0) > comment.replies.length);
+  const [loadingReplies, setLoadingReplies] = useState(false);
+  const [repliesError, setRepliesError] = useState(false);
+  async function loadReplies() {
+    setLoadingReplies(true); setRepliesError(false);
+    try {
+      const result = await getBeatComments(props.beatId, replyPage + 1, comment.id);
+      props.onReplies(comment.id, result.items);
+      setReplyPage(result.pagination.page); setHasMoreReplies(result.pagination.hasMore);
+    } catch { setRepliesError(true); }
+    finally { setLoadingReplies(false); }
+  }
   return (
     <article className="rounded-xl bg-white/[0.04] p-4">
       <div className="flex items-center justify-between gap-3">
@@ -55,7 +70,7 @@ function CommentCard(props: CommentCardProps) {
           className={`inline-flex items-center gap-1.5 text-xs transition hover:text-[var(--store-primary,#a5d94a)] disabled:opacity-50 ${comment.likedByViewer ? "text-[var(--store-primary,#a5d94a)]" : "text-white/45"}`}
         >
           <Heart size={14} fill={comment.likedByViewer ? "currentColor" : "none"} />
-          <span>{comment.likeCount}</span>
+          <span>{comment.likeCount.toLocaleString(props.language)}</span>
         </button>
         <button
           type="button"
@@ -92,6 +107,7 @@ function CommentCard(props: CommentCardProps) {
         </form>
       )}
 
+      {(hasMoreReplies || repliesError) && <button type="button" disabled={loadingReplies} onClick={() => void loadReplies()} className="mt-3 text-xs text-white/60">{t(loadingReplies ? "catalogLoading" : repliesError ? "catalogRetry" : "catalogViewReplies")}</button>}
       {comment.replies.length > 0 && (
         <div className="mt-4 space-y-3 border-l border-white/10 pl-3 sm:pl-4">
           {comment.replies.map((reply) => (
@@ -118,6 +134,9 @@ export function BeatComments({ beatId }: { beatId: string }) {
   const [loading, setLoading] = useState(false);
   const [comments, setComments] = useState<BeatComment[]>([]);
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [account, setAccount] = useState<AuthenticatedCommentUser | null>(null);
   const [anonymous, setAnonymous] = useState(true);
   const [content, setContent] = useState("");
@@ -139,6 +158,7 @@ export function BeatComments({ beatId }: { beatId: string }) {
         if (!active) return;
         setComments(commentData.items);
         setTotal(commentData.total);
+        setPage(commentData.pagination.page); setHasMore(commentData.pagination.hasMore);
         setAccount(currentUser);
         setAnonymous(!currentUser);
         setLoaded(true);
@@ -151,6 +171,16 @@ export function BeatComments({ beatId }: { beatId: string }) {
       });
     return () => { active = false; };
   }, [beatId, loaded, open]);
+
+  async function loadMore() {
+    setLoadingMore(true); setError(null);
+    try {
+      const result = await getBeatComments(beatId, page + 1);
+      setComments((current) => [...current, ...result.items.filter((item) => !current.some(({ id }) => id === item.id))]);
+      setPage(result.pagination.page); setHasMore(result.pagination.hasMore);
+    } catch { setError("COMMENTS_LOAD_FAILED"); }
+    finally { setLoadingMore(false); }
+  }
 
   function displayAuthor(comment: BeatComment) {
     if (comment.isAnonymous) return comment.authorName || t("anonymousUser");
@@ -225,7 +255,7 @@ export function BeatComments({ beatId }: { beatId: string }) {
         aria-expanded={open}
       >
         <span className="flex items-center gap-2">
-          <MessageCircle size={15} />{t("comments")}{loaded && <span className="text-white/30">({total})</span>}
+          <MessageCircle size={15} />{t("comments")}{loaded && <span className="text-white/30">({total.toLocaleString(language)})</span>}
         </span>
         <span className="text-[var(--store-primary,#d8fa6d)]">{open ? t("hide") : t("viewComments")}</span>
       </button>
@@ -247,6 +277,8 @@ export function BeatComments({ beatId }: { beatId: string }) {
                   <CommentCard
                     key={comment.id}
                     comment={comment}
+                    beatId={beatId}
+                    onReplies={(parentId, replies) => setComments((current) => updateComment(current, parentId, (parent) => ({ ...parent, replies: [...parent.replies, ...replies.filter((item) => !parent.replies.some(({ id }) => id === item.id))] })))}
                     language={language}
                     replyTarget={replyTarget}
                     replyContent={replyContent}
@@ -260,6 +292,7 @@ export function BeatComments({ beatId }: { beatId: string }) {
                   />
                 ))}
               </div>
+              {hasMore && <button type="button" disabled={loadingMore} onClick={() => void loadMore()} className="text-sm text-white/60">{t(loadingMore ? "catalogLoading" : "catalogLoadMore")}</button>}
               <form onSubmit={(event) => submitComment(event)} className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <label className="block">
                   <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-white/45">{t("writeComment")}</span>

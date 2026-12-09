@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, ListFilter, Music2, Search } from "lucide-react";
 import { useLanguage } from "@/components/i18n/language-provider";
 import type { PublicCatalogBeat } from "@/components/landing/landing-page";
 
-type Props = { beats: PublicCatalogBeat[] };
+import { usePagedCatalog, type CatalogFacets, type CatalogPagination } from "@/hooks/use-paged-catalog";
+type Props = { beats: PublicCatalogBeat[]; pagination: CatalogPagination; facets: CatalogFacets };
 
-export function BeatsCatalog({ beats }: Props) {
+export function BeatsCatalog({ beats, pagination, facets }: Props) {
   const { t, language } = useLanguage();
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("");
@@ -22,35 +23,13 @@ export function BeatsCatalog({ beats }: Props) {
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sort, setSort] = useState("popular");
 
-  const genres = useMemo(() => [...new Set(beats.map((beat) => beat.genre).filter((value): value is string => Boolean(value)))].sort(), [beats]);
-  const moods = useMemo(() => [...new Set(beats.map((beat) => beat.mood).filter((value): value is string => Boolean(value)))].sort(), [beats]);
-  const filtered = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    const results = beats.filter((beat) => {
-      const searchText = [beat.title, beat.genre, beat.mood, beat.producer.displayName, beat.producer.username, ...beat.tags].join(" ").toLowerCase();
-      return (!normalizedQuery || searchText.includes(normalizedQuery))
-        && (!genre || beat.genre === genre)
-        && (!mood || beat.mood === mood)
-        && (!minBpm || (beat.bpm !== null && beat.bpm >= Number(minBpm)))
-        && (!maxBpm || (beat.bpm !== null && beat.bpm <= Number(maxBpm)))
-        && (!licenseType || beat.licenses.some((license) => license.enabled && license.type === licenseType))
-        && (!price || (() => {
-          const minPrice = beat.licenses.filter((license) => license.enabled).reduce((lowest, license) => Math.min(lowest, license.priceCents), Number.POSITIVE_INFINITY);
-          if (price === "free") return beat.freeDownloadEnabled || minPrice === 0;
-          if (price === "under-10k") return minPrice <= 1_000_000;
-          if (price === "under-25k") return minPrice <= 2_500_000;
-          return Number.isFinite(minPrice) && minPrice > 2_500_000;
-        })())
-        && (!fileType || beat.tags.some((tag) => tag.toLowerCase().includes(fileType)) || beat.licenses.some((license) => (license.deliveryFormat ?? "").toLowerCase().includes(fileType)))
-        && (!verifiedOnly || Boolean(beat.producer.verified));
-    });
-    return results.sort((a, b) => {
-      if (sort === "newest") return new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime();
-      if (sort === "oldest") return new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime();
-      if (sort === "title") return a.title.localeCompare(b.title, language);
-      return b.likeCount - a.likeCount;
-    });
-  }, [beats, fileType, genre, language, licenseType, maxBpm, minBpm, mood, price, query, sort, verifiedOnly]);
+  const catalog = usePagedCatalog(beats, pagination, {
+    q: query, genre, mood, minBpm, maxBpm, licenseType, priceRange: price,
+    fileType, verifiedOnly: String(verifiedOnly), sort,
+  });
+  const genres = facets.genres;
+  const moods = facets.moods;
+  const filtered = catalog.items;
 
   return (
     <main className="min-h-screen bg-[#0b0d0b] px-5 py-10 text-[#f4f3ec] sm:px-8 lg:px-12">
@@ -61,7 +40,7 @@ export function BeatsCatalog({ beats }: Props) {
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#d8fa6d]">{t("completeCatalog")}</p>
             <h1 className="mt-3 text-4xl font-black tracking-[-0.05em] text-white sm:text-6xl">{t("allBeatsTitle")}</h1>
           </div>
-          <p className="text-sm text-white/60">{filtered.length.toLocaleString(language)} {t("published")}</p>
+          <p className="text-sm text-white/60">{catalog.total.toLocaleString(language)} {t("published")}</p>
         </header>
 
         <section aria-label={t("filters")} className="mt-8 rounded-3xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
@@ -90,6 +69,8 @@ export function BeatsCatalog({ beats }: Props) {
           <p className="mt-4 flex items-center gap-2 text-xs text-white/50"><ListFilter size={14} />{t("catalogFilterHint")}</p>
         </section>
 
+        {catalog.loading && <p role="status" className="mt-6 text-sm text-white/60">{t("catalogLoading")}</p>}
+        {catalog.error && <p role="alert" className="mt-6 text-sm text-white/60">{t("catalogLoadError")} <button type="button" onClick={catalog.retry}>{t("catalogRetry")}</button></p>}
         {filtered.length ? <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((beat) => {
             const license = beat.licenses[0];
@@ -110,7 +91,8 @@ export function BeatsCatalog({ beats }: Props) {
               </div>
             </article>;
           })}
-        </div> : <div className="mt-8 rounded-3xl border border-dashed border-white/15 px-5 py-16 text-center"><Music2 className="mx-auto text-[#d8fa6d]" size={28} /><p className="mt-4 text-lg font-semibold text-white">{t("noFilteredTitle")}</p><p className="mt-2 text-sm text-white/55">{beats.length ? t("noFilteredHint") : t("catalogLoadError")}</p></div>}
+        </div> : !catalog.loading && !catalog.error ? <div className="mt-8 rounded-3xl border border-dashed border-white/15 px-5 py-16 text-center"><Music2 className="mx-auto text-[#d8fa6d]" size={28} /><p className="mt-4 text-lg font-semibold text-white">{t("noFilteredTitle")}</p><p className="mt-2 text-sm text-white/55">{t("noFilteredHint")}</p></div> : null}
+        {catalog.hasMore && <button type="button" disabled={catalog.loading} onClick={catalog.loadMore} className="mx-auto mt-8 block rounded-full bg-[#d8fa6d] px-6 py-3 font-bold text-[#0b0d0b] disabled:opacity-50">{t("catalogLoadMore")}</button>}
       </div>
     </main>
   );

@@ -27,6 +27,10 @@ export const languages: Array<{
 
 const translations: Record<Language, Record<string, string>> = {
   es: {
+    catalogLoadMore: "Cargar más",
+    catalogLoading: "Cargando resultados…",
+    catalogRetry: "Reintentar",
+    catalogViewReplies: "Ver respuestas",
     purchaseRecoveryHint: "Para recuperar una compra invitada, iniciá sesión con un código enviado al mismo email usado en la compra.",
     loginUseCode: "Ingresar con un código por email",
     loginCodeExplanation: "Te enviaremos un código de acceso de seis dígitos.",
@@ -140,6 +144,10 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Ocultar",
   },
   en: {
+    catalogLoadMore: "Load more",
+    catalogLoading: "Loading results…",
+    catalogRetry: "Try again",
+    catalogViewReplies: "View replies",
     purchaseRecoveryHint: "To recover a guest purchase, sign in using a code sent to the email used at checkout.",
     loginUseCode: "Sign in with an email code",
     loginCodeExplanation: "We will email you a six-digit sign-in code.",
@@ -253,6 +261,10 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Hide",
   },
   pt: {
+    catalogLoadMore: "Carregar mais",
+    catalogLoading: "Carregando resultados…",
+    catalogRetry: "Tentar novamente",
+    catalogViewReplies: "Ver respostas",
     purchaseRecoveryHint: "Para recuperar uma compra como visitante, entre com um código enviado ao email usado na compra.",
     loginUseCode: "Entrar com código por email",
     loginCodeExplanation: "Enviaremos um código de acesso de seis dígitos.",
@@ -366,6 +378,10 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Ocultar",
   },
   it: {
+    catalogLoadMore: "Carica altri",
+    catalogLoading: "Caricamento risultati…",
+    catalogRetry: "Riprova",
+    catalogViewReplies: "Mostra risposte",
     purchaseRecoveryHint: "Per recuperare un acquisto come ospite, accedi con un codice inviato all’email usata per l’acquisto.",
     loginUseCode: "Accedi con un codice via email",
     loginCodeExplanation: "Ti invieremo un codice di accesso di sei cifre.",
@@ -479,6 +495,10 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Nascondi",
   },
   de: {
+    catalogLoadMore: "Mehr laden",
+    catalogLoading: "Ergebnisse werden geladen…",
+    catalogRetry: "Erneut versuchen",
+    catalogViewReplies: "Antworten anzeigen",
     purchaseRecoveryHint: "Um einen Gastkauf wiederherzustellen, melde dich mit einem Code an, der an die beim Kauf verwendete E-Mail-Adresse gesendet wird.",
     loginUseCode: "Mit einem E-Mail-Code anmelden",
     loginCodeExplanation: "Wir senden dir einen sechsstelligen Anmeldecode.",
@@ -592,6 +612,10 @@ const translations: Record<Language, Record<string, string>> = {
     hide: "Ausblenden",
   },
   fr: {
+    catalogLoadMore: "Afficher plus",
+    catalogLoading: "Chargement des résultats…",
+    catalogRetry: "Réessayer",
+    catalogViewReplies: "Voir les réponses",
     purchaseRecoveryHint: "Pour retrouver un achat invité, connectez-vous avec un code envoyé à l’adresse email utilisée lors de l’achat.",
     loginUseCode: "Se connecter avec un code par email",
     loginCodeExplanation: "Nous vous enverrons un code de connexion à six chiffres.",

@@ -55,11 +55,13 @@ export type BeatComment = {
   likeCount: number;
   likedByViewer: boolean;
   replies: BeatComment[];
+  replyCount?: number;
 };
 
 export type BeatCommentsResponse = {
   items: BeatComment[];
   total: number;
+  pagination: { page: number; pageSize: number; hasMore: boolean };
 };
 
 export type AuthenticatedCommentUser = {
@@ -68,8 +70,8 @@ export type AuthenticatedCommentUser = {
   avatarUrl?: string | null;
 };
 
-export async function getBeatComments(beatId: string) {
-  const query = new URLSearchParams({ visitorId: getVisitorId() });
+export async function getBeatComments(beatId: string, page = 1, parentId?: string) {
+  const query = new URLSearchParams({ visitorId: getVisitorId(), page: String(page), pageSize: "30", ...(parentId ? { parentId } : {}) });
   const response = await fetch(`${apiUrl()}/public/catalog/beats/${beatId}/comments?${query}`, {
     credentials: "include",
   });

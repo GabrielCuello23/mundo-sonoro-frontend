@@ -23,23 +23,33 @@ async function getJson<T>(url: string, fallback: T): Promise<T> {
   }
 }
 
+async function getAllPublicItems(path: string): Promise<SitemapItem[]> {
+  const all: SitemapItem[] = [];
+  for (let page = 1; page <= 1000; page++) {
+    const items = await getJson<SitemapItem[]>(`${path}${path.includes("?") ? "&" : "?"}page=${page}&pageSize=100`, []);
+    all.push(...items);
+    if (items.length < 100) break;
+  }
+  return all;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
   const storeDomain = process.env.NEXT_PUBLIC_STORE_DOMAIN?.replace(/^https?:\/\//, "").replace(/\/$/, "");
   const [catalog, products, services, producers, playlists] = await Promise.all([
     getJson<CatalogPayload>(`${apiUrl}/public/catalog?page=1&pageSize=100&sort=newest`, { items: [] }),
-    getJson<SitemapItem[]>(`${apiUrl}/public/digital-products?type=SOUND_KIT`, []),
-    getJson<SitemapItem[]>(`${apiUrl}/public/services`, []),
+    getAllPublicItems(`${apiUrl}/public/digital-products?type=SOUND_KIT`),
+    getAllPublicItems(`${apiUrl}/public/services`),
     getJson<SitemapItem[]>(`${apiUrl}/public/producers`, []),
     getJson<SitemapItem[]>(`${apiUrl}/public/playlists`, []),
   ]);
   const totalPages = Math.min(1000, Math.max(1, catalog.pagination?.totalPages ?? 1));
-  const remainingCatalogPages = await Promise.all(
-    Array.from({ length: totalPages - 1 }, (_, index) =>
-      getJson<CatalogPayload>(`${apiUrl}/public/catalog?page=${index + 2}&pageSize=100&sort=newest`, { items: [] }),
-    ),
-  );
+  const remainingCatalogPages: CatalogPayload[] = [];
+  for (let start = 2; start <= totalPages; start += 4) {
+    remainingCatalogPages.push(...await Promise.all(Array.from({ length: Math.min(4, totalPages - start + 1) }, (_, index) =>
+      getJson<CatalogPayload>(`${apiUrl}/public/catalog?page=${start + index}&pageSize=100&sort=newest`, { items: [] }))));
+  }
   const beats = [catalog, ...remainingCatalogPages].flatMap((page) => page.items ?? []);
 
   const canonicalSiteUrl = new URL("/", siteUrl).toString();

@@ -30,7 +30,7 @@ export async function getStoreExtras(handle: string) {
     : { plans: [], contents: [] };
   const playlists = playlistsResponse.ok ? await playlistsResponse.json() : [];
   return {
-    extras: { products: extras.products ?? [], services: extras.services ?? [] },
+    extras: { products: extras.products ?? [], services: extras.services ?? [], pagination: extras.pagination },
     memberships: { plans: memberships.plans ?? [], contents: memberships.contents ?? [] },
     playlists: Array.isArray(playlists) ? playlists : [],
   };
