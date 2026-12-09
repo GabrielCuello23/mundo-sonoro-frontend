@@ -3230,3 +3230,15 @@ Object.assign(translations.it, {"purchasePaymentPending": "Il pagamento non è a
 Object.assign(translations.de, {"purchasePaymentPending": "Die Zahlung wurde noch nicht bestätigt. Die Dateien werden nach der Bestätigung freigeschaltet.", "purchasePaymentFailed": "Die Zahlung wurde abgelehnt oder storniert. Für diesen Kauf sind keine Downloads verfügbar.", "purchasePaymentRefunded": "Die Zahlung wurde erstattet oder zurückgebucht. Downloads sind deaktiviert.", "purchaseRecheckPayment": "Zahlungsstatus prüfen"});
 
 Object.assign(translations.fr, {"purchasePaymentPending": "Le paiement n’est pas encore approuvé. Les fichiers seront disponibles après confirmation.", "purchasePaymentFailed": "Le paiement a été refusé ou annulé. Les téléchargements ne sont pas disponibles.", "purchasePaymentRefunded": "Le paiement a été remboursé ou annulé. Les téléchargements sont désactivés.", "purchaseRecheckPayment": "Vérifier le paiement"});
+
+Object.assign(translations.es, {"coverFor": "Portada de"});
+
+Object.assign(translations.en, {"coverFor": "Cover for"});
+
+Object.assign(translations.pt, {"coverFor": "Capa de"});
+
+Object.assign(translations.it, {"coverFor": "Copertina di"});
+
+Object.assign(translations.de, {"coverFor": "Cover für"});
+
+Object.assign(translations.fr, {"coverFor": "Pochette de"});

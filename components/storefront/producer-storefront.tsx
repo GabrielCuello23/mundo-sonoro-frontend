@@ -769,7 +769,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
                   {extras.products.map((product) => (
                     <article key={product.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045]">
                       <div className="relative aspect-[1.6] bg-gradient-to-br from-[var(--store-primary,#d8fa6d)] via-[#718c35] to-[#1b2924]">
-                        {product.cover?.imageUrl && <Image src={product.cover.imageUrl} alt={`Portada de ${product.title}`} fill unoptimized className="object-cover opacity-75" />}
+                        {product.cover?.imageUrl && <Image src={product.cover.imageUrl} alt={`${t("coverFor")} ${product.title}`} fill unoptimized className="object-cover opacity-75" />}
                         <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur">{product.type.replaceAll("_", " ")}</span>
                       </div>
                       <div className="p-4">
@@ -970,7 +970,7 @@ function PublicBeatCard({
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:grid-cols-[minmax(0,1.7fr)_76px_72px_minmax(0,1fr)_240px] md:gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={onPlay} aria-label={`${t(active ? "pauseTrack" : "playTrack")} ${beat.title}`} className="group/art relative h-11 w-11 shrink-0 overflow-hidden bg-[#161616] sm:h-12 sm:w-12">
-              {beat.cover ? <Image src={beat.cover.imageUrl} alt={`Portada de ${beat.title}`} fill unoptimized className="object-cover" /> : <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#555,transparent_35%),linear-gradient(135deg,#292929,#090909)]" />}
+              {beat.cover ? <Image src={beat.cover.imageUrl} alt={`${t("coverFor")} ${beat.title}`} fill unoptimized className="object-cover" /> : <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#555,transparent_35%),linear-gradient(135deg,#292929,#090909)]" />}
               <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-100 transition group-hover/art:bg-black/60 md:opacity-0 md:group-hover/art:opacity-100">{active ? <span className="text-xs font-black">Ⅱ</span> : <Play size={16} fill="currentColor" />}</span>
             </button>
             <div className="min-w-0 flex-1">
@@ -1003,7 +1003,7 @@ function PublicBeatCard({
         {beat.cover ? (
           <Image
             src={beat.cover.imageUrl}
-            alt={`Portada de ${beat.title}`}
+            alt={`${t("coverFor")} ${beat.title}`}
             fill
             unoptimized
             className="object-cover transition duration-500 group-hover:scale-105"
@@ -1018,7 +1018,7 @@ function PublicBeatCard({
         <div className={`absolute flex gap-1.5 ${compact ? "right-1 top-1" : "right-4 top-4 gap-2"}`}>
           <button
             type="button"
-            aria-label={`${liked ? "Quitar like" : "Dar like"} a ${beat.title}`}
+            aria-label={`${liked ? t("removeFavorite") : t("favorite")} ${beat.title}`}
             onClick={onLike}
             className={`flex items-center justify-center rounded-full backdrop-blur transition ${compact ? "h-6 w-6" : "h-9 w-9"} ${liked ? "bg-[var(--store-primary,#d8fa6d)] text-[var(--store-on-primary,#0b0d0b)]" : "bg-black/40 text-white hover:bg-white hover:text-[#0b0d0b]"}`}
           >
@@ -1026,7 +1026,7 @@ function PublicBeatCard({
           </button>
           <button
             type="button"
-            aria-label={`Compartir ${beat.title}`}
+            aria-label={`${t("share")} ${beat.title}`}
             onClick={onShare}
             className={`flex items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition hover:bg-white hover:text-[#0b0d0b] ${compact ? "h-6 w-6" : "h-9 w-9"}`}
           >
@@ -1034,7 +1034,7 @@ function PublicBeatCard({
           </button>
         </div>
         <button
-          aria-label={`${active ? "Pausar" : "Reproducir"} ${beat.title}`}
+          aria-label={`${active ? t("pause") : t("play")} ${beat.title}`}
           onClick={onPlay}
           className={`absolute flex items-center justify-center rounded-full bg-[var(--store-primary,#a5d94a)] text-[var(--store-on-primary,#0b0d0b)] shadow-xl transition hover:scale-105 ${compact ? "left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100" : "bottom-4 left-4 h-12 w-12"}`}
         >
