@@ -6,3 +6,7 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+
+# Isolated browser test build artifacts
+.next-sales-test-*/
+.tsconfig-sales-test-*.json
