@@ -1582,36 +1582,48 @@ Object.assign(translations.es, {
   viewFavorites: "Ver favoritos",
   viewCart: "Ver carrito",
   listenMusic: "Escuchar música",
+  socialLinkedin: "LinkedIn de Mundo Sonoro",
+  socialInstagram: "Instagram de Mundo Sonoro",
   closePanel: "Cerrar panel",
 });
 Object.assign(translations.en, {
   viewFavorites: "View favorites",
   viewCart: "View cart",
   listenMusic: "Listen to music",
+  socialLinkedin: "Mundo Sonoro on LinkedIn",
+  socialInstagram: "Mundo Sonoro on Instagram",
   closePanel: "Close panel",
 });
 Object.assign(translations.pt, {
   viewFavorites: "Ver favoritos",
   viewCart: "Ver carrinho",
   listenMusic: "Ouvir música",
+  socialLinkedin: "LinkedIn do Mundo Sonoro",
+  socialInstagram: "Mundo Sonoro no Instagram",
   closePanel: "Fechar painel",
 });
 Object.assign(translations.it, {
   viewFavorites: "Vedi preferiti",
   viewCart: "Vedi carrello",
   listenMusic: "Ascolta musica",
+  socialLinkedin: "Mundo Sonoro su LinkedIn",
+  socialInstagram: "Mundo Sonoro su Instagram",
   closePanel: "Chiudi pannello",
 });
 Object.assign(translations.de, {
   viewFavorites: "Favoriten ansehen",
   viewCart: "Warenkorb ansehen",
   listenMusic: "Musik hören",
+  socialLinkedin: "Mundo Sonoro auf LinkedIn",
+  socialInstagram: "Mundo Sonoro auf Instagram",
   closePanel: "Panel schließen",
 });
 Object.assign(translations.fr, {
   viewFavorites: "Voir les favoris",
   viewCart: "Voir le panier",
   listenMusic: "Écouter la musique",
+  socialLinkedin: "Mundo Sonoro sur LinkedIn",
+  socialInstagram: "Mundo Sonoro sur Instagram",
   closePanel: "Fermer le panneau",
 });
 
@@ -3242,3 +3254,117 @@ Object.assign(translations.it, {"coverFor": "Copertina di"});
 Object.assign(translations.de, {"coverFor": "Cover für"});
 
 Object.assign(translations.fr, {"coverFor": "Pochette de"});
+
+Object.assign(translations.es, {
+  "digitalFilesFormat": "ZIP / archivos digitales",
+  "customServiceLicense": "Servicio personalizado",
+  "privateServiceDelivery": "Entrega privada dentro de Mundo Sonoro",
+  "futureParticipationSummary": "Participación futura: {profit}% de ganancias y {publishing}% de publishing.",
+  "royaltyFreeSummary": "Licencia royalty-free: sin participación futura.",
+  "temporarilyUnavailable": "No pudimos cargar esta página. Intentá nuevamente.",
+  "retryPage": "Reintentar"
+});
+
+Object.assign(translations.en, {
+  "digitalFilesFormat": "ZIP / digital files",
+  "customServiceLicense": "Custom service",
+  "privateServiceDelivery": "Private delivery within Mundo Sonoro",
+  "futureParticipationSummary": "Future participation: {profit}% profit share and {publishing}% publishing share.",
+  "royaltyFreeSummary": "Royalty-free license: no future participation.",
+  "temporarilyUnavailable": "We could not load this page. Please try again.",
+  "retryPage": "Try again"
+});
+
+Object.assign(translations.pt, {
+  "digitalFilesFormat": "ZIP / arquivos digitais",
+  "customServiceLicense": "Serviço personalizado",
+  "privateServiceDelivery": "Entrega privada no Mundo Sonoro",
+  "futureParticipationSummary": "Participação futura: {profit}% dos lucros e {publishing}% de publishing.",
+  "royaltyFreeSummary": "Licença royalty-free: sem participação futura.",
+  "temporarilyUnavailable": "Não foi possível carregar esta página. Tente novamente.",
+  "retryPage": "Tentar novamente"
+});
+
+Object.assign(translations.it, {
+  "digitalFilesFormat": "ZIP / file digitali",
+  "customServiceLicense": "Servizio personalizzato",
+  "privateServiceDelivery": "Consegna privata su Mundo Sonoro",
+  "futureParticipationSummary": "Partecipazione futura: {profit}% degli utili e {publishing}% di publishing.",
+  "royaltyFreeSummary": "Licenza royalty-free: nessuna partecipazione futura.",
+  "temporarilyUnavailable": "Impossibile caricare questa pagina. Riprova.",
+  "retryPage": "Riprova"
+});
+
+Object.assign(translations.de, {
+  "digitalFilesFormat": "ZIP / digitale Dateien",
+  "customServiceLicense": "Individueller Service",
+  "privateServiceDelivery": "Private Lieferung über Mundo Sonoro",
+  "futureParticipationSummary": "Zukünftige Beteiligung: {profit}% Gewinn und {publishing}% Publishing.",
+  "royaltyFreeSummary": "Royalty-free-Lizenz: keine zukünftige Beteiligung.",
+  "temporarilyUnavailable": "Diese Seite konnte nicht geladen werden. Versuche es erneut.",
+  "retryPage": "Erneut versuchen"
+});
+
+Object.assign(translations.fr, {
+  "digitalFilesFormat": "ZIP / fichiers numériques",
+  "customServiceLicense": "Service personnalisé",
+  "privateServiceDelivery": "Livraison privée sur Mundo Sonoro",
+  "futureParticipationSummary": "Participation future : {profit}% des bénéfices et {publishing}% du publishing.",
+  "royaltyFreeSummary": "Licence royalty-free : sans participation future.",
+  "temporarilyUnavailable": "Impossible de charger cette page. Réessayez.",
+  "retryPage": "Réessayer"
+});
+
+Object.assign(translations.es, {
+  "apiRequestFailed": "No se pudo completar la operación. Intentá nuevamente.",
+  "apiInvalidRequest": "Revisá los datos ingresados e intentá nuevamente.",
+  "apiSessionExpired": "No pudimos verificar tu sesión o tus credenciales. Volvé a iniciar sesión.",
+  "apiForbidden": "No tenés permisos para realizar esta operación.",
+  "apiRateLimited": "Hay demasiadas solicitudes. Esperá un momento y volvé a intentar.",
+  "apiPaymentVerifying": "Estamos verificando el pago. No vuelvas a pagar; consultá el estado de tu compra."
+});
+
+Object.assign(translations.en, {
+  "apiRequestFailed": "The operation could not be completed. Please try again.",
+  "apiInvalidRequest": "Check the information you entered and try again.",
+  "apiSessionExpired": "We could not verify your session or credentials. Please sign in again.",
+  "apiForbidden": "You do not have permission to perform this action.",
+  "apiRateLimited": "Too many requests. Please wait a moment and try again.",
+  "apiPaymentVerifying": "We are verifying your payment. Do not pay again; check your purchase status."
+});
+
+Object.assign(translations.pt, {
+  "apiRequestFailed": "Não foi possível concluir a operação. Tente novamente.",
+  "apiInvalidRequest": "Confira os dados informados e tente novamente.",
+  "apiSessionExpired": "Não foi possível verificar sua sessão ou credenciais. Entre novamente.",
+  "apiForbidden": "Você não tem permissão para realizar esta ação.",
+  "apiRateLimited": "Muitas solicitações. Aguarde um momento e tente novamente.",
+  "apiPaymentVerifying": "Estamos verificando seu pagamento. Não pague novamente; consulte o estado da compra."
+});
+
+Object.assign(translations.it, {
+  "apiRequestFailed": "Impossibile completare l’operazione. Riprova.",
+  "apiInvalidRequest": "Controlla i dati inseriti e riprova.",
+  "apiSessionExpired": "Impossibile verificare la sessione o le credenziali. Accedi nuovamente.",
+  "apiForbidden": "Non hai il permesso di eseguire questa operazione.",
+  "apiRateLimited": "Troppe richieste. Attendi un momento e riprova.",
+  "apiPaymentVerifying": "Stiamo verificando il pagamento. Non pagare di nuovo; controlla lo stato dell’acquisto."
+});
+
+Object.assign(translations.de, {
+  "apiRequestFailed": "Der Vorgang konnte nicht abgeschlossen werden. Versuche es erneut.",
+  "apiInvalidRequest": "Prüfe deine Angaben und versuche es erneut.",
+  "apiSessionExpired": "Sitzung oder Zugangsdaten konnten nicht bestätigt werden. Melde dich erneut an.",
+  "apiForbidden": "Du hast keine Berechtigung für diese Aktion.",
+  "apiRateLimited": "Zu viele Anfragen. Warte einen Moment und versuche es erneut.",
+  "apiPaymentVerifying": "Wir prüfen deine Zahlung. Bezahle nicht erneut; prüfe den Status deines Kaufs."
+});
+
+Object.assign(translations.fr, {
+  "apiRequestFailed": "Impossible de terminer l’opération. Réessayez.",
+  "apiInvalidRequest": "Vérifiez les informations saisies et réessayez.",
+  "apiSessionExpired": "Impossible de vérifier votre session ou vos identifiants. Reconnectez-vous.",
+  "apiForbidden": "Vous n’avez pas l’autorisation d’effectuer cette action.",
+  "apiRateLimited": "Trop de demandes. Patientez un instant et réessayez.",
+  "apiPaymentVerifying": "Nous vérifions votre paiement. Ne payez pas à nouveau ; consultez l’état de votre achat."
+});

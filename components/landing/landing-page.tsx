@@ -24,6 +24,8 @@ import {
   Globe2,
   Headphones,
   Heart,
+  Instagram,
+  Linkedin,
   Share2,
   Menu,
   Mail,
@@ -117,7 +119,7 @@ type PublicService = {
 
 type CartItem = { beatId: string; licenseId: string };
 type Drawer = "cart" | "favorites" | "playlists" | null;
-const INITIAL_LANDING_BEATS = 9;
+const INITIAL_LANDING_BEATS = 6;
 const MORE_LANDING_BEATS = 3;
 const coverGradients = [
   "from-[#27371b] via-[#718c35] to-[#d8fa6d]",
@@ -1838,6 +1840,24 @@ export function LandingPage({
               className="transition hover:text-white"
             >
               <Headphones size={17} />
+            </a>
+            <a
+              href="https://www.linkedin.com/company/mundosonoro/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("socialLinkedin")}
+              className="transition hover:text-white"
+            >
+              <Linkedin size={17} aria-hidden="true" />
+            </a>
+            <a
+              href="https://www.instagram.com/mundosonoro._/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("socialInstagram")}
+              className="transition hover:text-white"
+            >
+              <Instagram size={17} aria-hidden="true" />
             </a>
             <span className="ml-3 text-[11px]">© {new Date().getFullYear()} Mundo Sonoro</span>
           </div>

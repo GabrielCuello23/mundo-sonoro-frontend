@@ -1,4 +1,5 @@
 "use client";
+import { apiErrorMessage } from "@/lib/api-error";
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
@@ -210,12 +211,12 @@ export type PublicProducerStore = {
   playlists?: Array<{ name: string; description: string | null; slug: string; itemCount: number }>;
 };
 
-function formatPrice(cents: number): string {
-  const activeLanguage = typeof document === "undefined" ? "es" : document.documentElement.lang || "es";
+function formatPrice(cents: number, language: string): string {
+  const activeLanguage = language;
   return new Intl.NumberFormat(activeLanguage === "es" ? "es-AR" : activeLanguage, {
     style: "currency",
     currency: "ARS",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
   }).format(cents / 100);
 }
 
@@ -223,7 +224,7 @@ function formatMembershipPrice(cents: number, currency: string, language: string
   return new Intl.NumberFormat(language, {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
   }).format(cents / 100);
 }
 
@@ -397,7 +398,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
 
   useEffect(() => {
     if (!cartHydrated) return;
-    window.localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
+    try { window.localStorage.setItem(cartStorageKey, JSON.stringify(cartItems)); } catch { /* The cart remains usable when storage is unavailable. */ }
   }, [cartHydrated, cartItems, cartStorageKey]);
 
   useEffect(() => () => audioRef.current?.pause(), []);
@@ -504,7 +505,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
           {hasCustomLanding && <nav aria-label={t("storeNavigation")} className="hidden min-w-0 flex-1 items-center justify-center gap-7 overflow-x-auto lg:flex">{navItems.map((item) => <a key={item.href} href={item.href} className="shrink-0 text-[13px] font-medium text-white/55 transition hover:text-white">{item.label}</a>)}</nav>}
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
             <button type="button" aria-label={t("searchStoreBeats")} onClick={() => window.document.getElementById("store-home")?.scrollIntoView({ behavior: "smooth" })} className="px-2 text-white/55 transition hover:text-white"><Search size={19} /></button>
-            <button type="button" onClick={() => setCartOpen(true)} className="relative flex items-center gap-2 border-l border-white/10 px-3 py-2 text-xs font-semibold text-white/70 transition hover:text-white" aria-label={`${t("cart")} (${cartItems.length})`}><ShoppingCart size={17} /><span className="hidden sm:inline">{formatPrice(cartItems.reduce((total, item) => total + item.priceCents, 0))}</span>{cartItems.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--store-primary,#d8fa6d)] px-1 text-[10px] font-black text-[var(--store-on-primary,#0b0d0b)]">{cartItems.length}</span>}</button>
+            <button type="button" onClick={() => setCartOpen(true)} className="relative flex items-center gap-2 border-l border-white/10 px-3 py-2 text-xs font-semibold text-white/70 transition hover:text-white" aria-label={`${t("cart")} (${cartItems.length})`}><ShoppingCart size={17} /><span className="hidden sm:inline">{formatPrice(cartItems.reduce((total, item) => total + item.priceCents, 0), language)}</span>{cartItems.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--store-primary,#d8fa6d)] px-1 text-[10px] font-black text-[var(--store-on-primary,#0b0d0b)]">{cartItems.length}</span>}</button>
             <LanguageSwitcher dark />
             {hasCustomLanding ? <Link href="/login" className="hidden items-center gap-2 border-l border-white/10 pl-3 text-xs font-semibold text-white/55 transition hover:text-white sm:flex"><UserPlus size={16} />{t("storeNavLogin")}</Link> : <Link href="/" className="hidden items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45 transition hover:text-white"><ArrowLeft size={15} />{t("backHome")}</Link>}
           </div>
@@ -773,7 +774,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
                         <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur">{product.type.replaceAll("_", " ")}</span>
                       </div>
                       <div className="p-4">
-                        <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-white"><Link href={`/kit/${product.slug}`} className="hover:text-[var(--store-primary,#d8fa6d)]">{product.title}</Link></h3><span className="text-sm font-bold text-[var(--store-primary,#d8fa6d)]">{t("startingAt")} {formatPrice(product.licenses?.[0]?.priceCents ?? product.priceCents)}</span></div>
+                        <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-white"><Link href={`/kit/${product.slug}`} className="hover:text-[var(--store-primary,#d8fa6d)]">{product.title}</Link></h3><span className="text-sm font-bold text-[var(--store-primary,#d8fa6d)]">{t("startingAt")} {formatPrice(product.licenses?.[0]?.priceCents ?? product.priceCents, language)}</span></div>
                         <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/45">{product.description ?? product.licenseName}</p>
                         {product.preview?.audioUrl && <audio className="mt-3 h-8 w-full" controls preload="none" src={product.preview.audioUrl}>{t("audioUnsupported")}</audio>}
                         {product.soundCount ? <p className="mt-2 text-xs text-white/35">{product.soundCount.toLocaleString(language)} {t("soundsLabel")} · {(product.licenses?.length ?? 0).toLocaleString(language)} {t("licensesLabel")}</p> : null}
@@ -793,7 +794,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
                 <div className="space-y-3">
                   {extras.services.map((service) => (
                     <article key={service.id} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
-                      <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white"><Link href={`/service/${service.slug ?? service.id}`} className="hover:text-[var(--store-primary,#a5d94a)]">{service.title}</Link></h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[var(--store-primary,#a5d94a)]">{t("startingAt")} {formatPrice(service.priceCents)}</span></div>
+                      <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white"><Link href={`/service/${service.slug ?? service.id}`} className="hover:text-[var(--store-primary,#a5d94a)]">{service.title}</Link></h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[var(--store-primary,#a5d94a)]">{t("startingAt")} {formatPrice(service.priceCents, language)}</span></div>
                       <p className="mt-3 text-sm leading-6 text-white/45">{service.description}</p>
                       <p className="mt-3 text-xs text-white/40">{t("deliveryInDays").replace("{days}", service.deliveryDays.toLocaleString(language))} · {service.revisionsIncluded.toLocaleString(language)} {t(service.revisionsIncluded === 1 ? "revisionSingular" : "revisionPlural")}</p>
                       <button type="button" onClick={() => setSelectedService(service)} className="mt-4 w-full rounded-full border border-[rgb(var(--store-primary-rgb)/0.5)] px-4 py-2.5 text-xs font-bold text-[var(--store-primary,#a5d94a)]">{t("requestService")}</button>
@@ -870,7 +871,7 @@ function BundleCard({
   paypalEmail?: string | null;
   paymentMethods: PublicProducerStore["producer"]["paymentMethods"];
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   return (
     <>
@@ -890,7 +891,7 @@ function BundleCard({
           </div>
           <div className="shrink-0 text-right">
             <p className="text-2xl font-black text-[var(--store-primary,#d8fa6d)]">
-              {formatPrice(bundle.priceCents)}
+              {formatPrice(bundle.priceCents, language)}
             </p>
             <p className="text-[10px] uppercase tracking-widest text-white/35">
               {t("fixedPrice")}
@@ -986,7 +987,7 @@ function PublicBeatCard({
           <div className="flex items-center justify-end gap-1.5 sm:gap-2">
             <button type="button" aria-label={`${t("downloadTrack")} ${beat.title}`} onClick={() => beat.freeDownloadEnabled ? setFreeDownloadOpen(true) : setShowLicenses((current) => !current)} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:h-11 sm:w-11"><Download size={18} /></button>
             <button type="button" aria-label={`${t("shareTrack")} ${beat.title}`} onClick={onShare} className="hidden h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:flex sm:h-11 sm:w-11"><Share2 size={18} /></button>
-            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} style={buttonColor ? { backgroundColor: buttonColor, color: colorContrast(buttonColor) } : undefined} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents) : "—"}</span></button>
+            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} style={buttonColor ? { backgroundColor: buttonColor, color: colorContrast(buttonColor) } : undefined} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents, language) : "—"}</span></button>
           </div>
         </div>
         {beat.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5 pl-14 md:hidden">{beat.tags.slice(0, 3).map((tag) => <span key={tag} className="rounded-full bg-[#151515] px-2.5 py-1 text-[10px] text-white/75">{tag}</span>)}</div>}
@@ -1093,7 +1094,7 @@ function PublicBeatCard({
           {firstLicense && (
             <div className="shrink-0 pl-2 text-right">
               <p className={`font-semibold text-white ${compact ? "text-xs sm:text-sm" : "text-lg text-[var(--store-primary,#d8fa6d)]"}`}>
-                {t("startingAt")} {formatPrice(firstLicense.priceCents)}
+                {t("startingAt")} {formatPrice(firstLicense.priceCents, language)}
               </p>
               <p className="mt-1 text-[9px] uppercase tracking-widest text-white/40">
                 {firstLicense.name}
@@ -1214,7 +1215,7 @@ function LicenseOption({
               </span>
             </div>
             <span className="shrink-0 font-semibold text-[var(--store-primary,#d8fa6d)]">
-              {formatPrice(license.priceCents)}
+              {formatPrice(license.priceCents, language)}
             </span>
           </div>
           <div className="flex min-w-0 flex-[2_1_24rem] flex-wrap items-center gap-2">
@@ -1303,7 +1304,7 @@ function OfferModal({
   license: PublicLicense;
   onClose: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [amount, setAmount] = useState(String(Math.max(1, Math.round(license.priceCents / 100))));
@@ -1377,7 +1378,7 @@ function OfferModal({
   return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`${t("makeOfferFor")} ${beat.title}`}>
     <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#151b16] p-6 text-white shadow-2xl sm:p-8">
       <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--store-primary,#d8fa6d)]">{t("privateNegotiation")}</p><h3 className="mt-2 text-2xl font-black">{t("makeAnOffer")}</h3><p className="mt-2 text-sm text-white/50">{beat.title} · {license.name}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white" aria-label={t("close")}><X size={20} /></button></div>
-      {!authChecked ? <div className="py-12 text-center text-sm text-white/55"><Loader2 className="mx-auto mb-3 animate-spin" size={20} />{t("checkingSession")}</div> : !authenticated ? <div className="mt-8 rounded-2xl border border-[rgb(var(--store-primary-rgb)/0.2)] bg-[rgb(var(--store-primary-rgb)/0.06)] p-5"><p className="font-bold">{t("loginRequired")}</p><p className="mt-2 text-sm leading-6 text-white/55">{t("offerAccountHint")}</p><Link href="/login" className="mt-4 inline-flex rounded-full bg-[var(--store-primary,#d8fa6d)] px-4 py-2.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)]">{t("signIn")}</Link></div> : sent ? <div className="mt-8 rounded-2xl border border-[rgb(var(--store-primary-rgb)/0.3)] bg-[rgb(var(--store-primary-rgb)/0.1)] p-6 text-center"><CheckCircle2 className="mx-auto text-[var(--store-primary,#d8fa6d)]" size={38} /><h4 className="mt-3 text-xl font-bold">{t("offerSent")}</h4><p className="mt-2 text-sm leading-6 text-white/55">{t("offerConversationBackofficeHint")}</p><div className="mt-5 flex flex-wrap justify-center gap-2"><Link href={backofficeUrl + "/offers"} className="rounded-full bg-[var(--store-primary,#d8fa6d)] px-4 py-2.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)]">{t("viewNegotiation")}</Link><button type="button" onClick={onClose} className="rounded-full border border-white/20 px-4 py-2.5 text-sm font-bold text-white">{t("close")}</button></div></div> : <form onSubmit={submit} className="mt-7 space-y-5"><div className="rounded-xl bg-white/[0.05] p-4 text-sm text-white/65">{t("publishedPrice")}: <strong className="text-white">{formatPrice(license.priceCents)}</strong></div><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("yourOfferArs")}</span><input required min="1" step="1" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[var(--store-primary,#d8fa6d)]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("messageLabel")} <span className="font-normal text-white/35">{t("optional")}</span></span><textarea maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={t("offerMessagePlaceholder")} className="min-h-24 w-full resize-y rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-[var(--store-primary,#d8fa6d)]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("expiresAt")} <span className="font-normal text-white/35">{t("optionalMaxDays")}</span></span><input type="datetime-local" min={minExpiration} max={maxExpiration} value={expiresAt} onChange={(event) => { setExpiresAt(event.target.value); setFormError(""); }} aria-invalid={invalidExpiration} className={`w-full rounded-xl border bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[var(--store-primary,#d8fa6d)] ${invalidExpiration ? "border-[#ff846c]" : "border-white/15"}`} />{invalidExpiration && <span className="mt-2 block text-sm text-[#ffb2a3]" role="alert">{t("offerExpirationRange")}</span>}</label>{formError && <p className="rounded-xl border border-[#ff846c]/30 bg-[#ff846c]/10 px-4 py-3 text-sm leading-5 text-[#ffb2a3]" role="alert" aria-live="polite">{formError}</p>}<button type="submit" disabled={submitting || invalidExpiration} className="flex w-full items-center justify-center rounded-full bg-[var(--store-primary,#d8fa6d)] px-5 py-3.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)] disabled:opacity-60">{submitting ? t("sending") : t("sendOffer")}</button></form>}
+      {!authChecked ? <div className="py-12 text-center text-sm text-white/55"><Loader2 className="mx-auto mb-3 animate-spin" size={20} />{t("checkingSession")}</div> : !authenticated ? <div className="mt-8 rounded-2xl border border-[rgb(var(--store-primary-rgb)/0.2)] bg-[rgb(var(--store-primary-rgb)/0.06)] p-5"><p className="font-bold">{t("loginRequired")}</p><p className="mt-2 text-sm leading-6 text-white/55">{t("offerAccountHint")}</p><Link href="/login" className="mt-4 inline-flex rounded-full bg-[var(--store-primary,#d8fa6d)] px-4 py-2.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)]">{t("signIn")}</Link></div> : sent ? <div className="mt-8 rounded-2xl border border-[rgb(var(--store-primary-rgb)/0.3)] bg-[rgb(var(--store-primary-rgb)/0.1)] p-6 text-center"><CheckCircle2 className="mx-auto text-[var(--store-primary,#d8fa6d)]" size={38} /><h4 className="mt-3 text-xl font-bold">{t("offerSent")}</h4><p className="mt-2 text-sm leading-6 text-white/55">{t("offerConversationBackofficeHint")}</p><div className="mt-5 flex flex-wrap justify-center gap-2"><Link href={backofficeUrl + "/offers"} className="rounded-full bg-[var(--store-primary,#d8fa6d)] px-4 py-2.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)]">{t("viewNegotiation")}</Link><button type="button" onClick={onClose} className="rounded-full border border-white/20 px-4 py-2.5 text-sm font-bold text-white">{t("close")}</button></div></div> : <form onSubmit={submit} className="mt-7 space-y-5"><div className="rounded-xl bg-white/[0.05] p-4 text-sm text-white/65">{t("publishedPrice")}: <strong className="text-white">{formatPrice(license.priceCents, language)}</strong></div><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("yourOfferArs")}</span><input required min="1" step="1" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[var(--store-primary,#d8fa6d)]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("messageLabel")} <span className="font-normal text-white/35">{t("optional")}</span></span><textarea maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={t("offerMessagePlaceholder")} className="min-h-24 w-full resize-y rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-[var(--store-primary,#d8fa6d)]" /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-white/70">{t("expiresAt")} <span className="font-normal text-white/35">{t("optionalMaxDays")}</span></span><input type="datetime-local" min={minExpiration} max={maxExpiration} value={expiresAt} onChange={(event) => { setExpiresAt(event.target.value); setFormError(""); }} aria-invalid={invalidExpiration} className={`w-full rounded-xl border bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-[var(--store-primary,#d8fa6d)] ${invalidExpiration ? "border-[#ff846c]" : "border-white/15"}`} />{invalidExpiration && <span className="mt-2 block text-sm text-[#ffb2a3]" role="alert">{t("offerExpirationRange")}</span>}</label>{formError && <p className="rounded-xl border border-[#ff846c]/30 bg-[#ff846c]/10 px-4 py-3 text-sm leading-5 text-[#ffb2a3]" role="alert" aria-live="polite">{formError}</p>}<button type="submit" disabled={submitting || invalidExpiration} className="flex w-full items-center justify-center rounded-full bg-[var(--store-primary,#d8fa6d)] px-5 py-3.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)] disabled:opacity-60">{submitting ? t("sending") : t("sendOffer")}</button></form>}
     </div>
   </div>, document.body);
 }
@@ -1560,7 +1561,7 @@ function CartModal({
   onRemove: (beatId: string) => void;
   onClose: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const totalCents = items.reduce((sum, item) => sum + item.priceCents, 0);
 
@@ -1591,7 +1592,7 @@ function CartModal({
                     <p className="mt-1 text-xs text-white/45">{item.licenseName} · {item.deliveryFormat}{item.exclusive ? ` · ${t("exclusive")}` : ""}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <span className="font-bold text-[var(--store-primary,#d8fa6d)]">{formatPrice(item.priceCents)}</span>
+                    <span className="font-bold text-[var(--store-primary,#d8fa6d)]">{formatPrice(item.priceCents, language)}</span>
                     <button type="button" onClick={() => onRemove(item.beatId)} className="rounded-full p-2 text-white/40 hover:bg-white/10 hover:text-[var(--store-primary,#a5d94a)]" aria-label={`${t("remove")} ${item.title}`}>
                       <X size={15} />
                     </button>
@@ -1601,7 +1602,7 @@ function CartModal({
             </div>
             <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
               <span className="text-sm text-white/50">{t("subtotal")}</span>
-              <span className="text-2xl font-black text-white">{formatPrice(totalCents)}</span>
+              <span className="text-2xl font-black text-white">{formatPrice(totalCents, language)}</span>
             </div>
             <button type="button" onClick={() => setCheckoutOpen(true)} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--store-primary,#d8fa6d)] px-5 py-3.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)] transition hover:bg-white hover:text-[#0b0d0b]">
               <ShoppingCart size={16} /> {t("continueToPayment")}
@@ -1653,19 +1654,19 @@ function ServiceRequestModal({
     const kind = file.type.startsWith("audio/") ? "AUDIO" : "DOCUMENT";
     const intent = await fetch(`${apiUrl}/files/upload-intents`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ originalName: file.name, contentType: file.type || "application/octet-stream", sizeBytes: file.size, kind }) });
     const data = await intent.json();
-    if (!intent.ok) throw new Error(data?.message || "No se pudo preparar el archivo.");
+    if (!intent.ok) throw new Error(apiErrorMessage(data, t));
     const upload = await fetch(data.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file });
-    if (!upload.ok) throw new Error("No se pudo subir la referencia.");
+    if (!upload.ok) throw new Error(apiErrorMessage(null, t));
     const completed = await fetch(`${apiUrl}/files/${data.file.id}/complete`, { method: "POST", credentials: "include" });
     let asset = await completed.json();
-    if (!completed.ok) throw new Error(asset?.message || "No se pudo completar la referencia.");
+    if (!completed.ok) throw new Error(apiErrorMessage(asset, t));
     for (let attempt = 0; attempt < 240 && asset.status !== "READY"; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       const statusResponse = await fetch(`${apiUrl}/files/${data.file.id}`, { credentials: "include" });
       asset = await statusResponse.json();
-      if (!statusResponse.ok) throw new Error(asset?.message || "No se pudo completar la referencia.");
+      if (!statusResponse.ok) throw new Error(apiErrorMessage(asset, t));
     }
-    if (asset.status !== "READY") throw new Error("No se pudo completar la referencia.");
+    if (asset.status !== "READY") throw new Error(apiErrorMessage(null, t));
     return asset.id as string;
   }
 
@@ -1677,7 +1678,7 @@ function ServiceRequestModal({
       const referenceAssetIds = reference ? [await uploadReference(reference)] : [];
       const response = await fetch(`${apiUrl}/service-orders`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offeringId: service.id, buyerEmail: email.trim(), brief: brief.trim(), priceCents: service.priceCents, referenceAssetIds }) });
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.message || t("loginToRequestService"));
+      if (!response.ok) throw new Error(apiErrorMessage(data, t));
       setOrder({ id: data.id, title: service.title, priceCents: data.agreedPriceCents ?? service.priceCents });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("serviceOrderCreateError"));
@@ -1687,7 +1688,7 @@ function ServiceRequestModal({
   if (order) return <CheckoutModal serviceOrder={order} contactEmail={contactEmail} paypalEmail={paypalEmail} paymentMethods={paymentMethods} onClose={onClose} />;
   return createPortal(<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`${t("requestServiceFor")} ${service.title}`}>
     <form onSubmit={submit} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[#151b16] p-6 shadow-2xl sm:p-8">
-      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--store-primary,#a5d94a)]">{t("customRequest")}</p><h3 className="mt-2 text-2xl font-black text-white">{service.title}</h3><p className="mt-2 text-sm text-white/50">{t("startingAt")} {formatPrice(service.priceCents)} · {t("deliveryInDays").replace("{days}", service.deliveryDays.toLocaleString(language))} · {service.revisionsIncluded.toLocaleString(language)} {t(service.revisionsIncluded === 1 ? "revisionSingular" : "revisionPlural")}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10" aria-label={t("close")}><X size={20} /></button></div>
+      <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--store-primary,#a5d94a)]">{t("customRequest")}</p><h3 className="mt-2 text-2xl font-black text-white">{service.title}</h3><p className="mt-2 text-sm text-white/50">{t("startingAt")} {formatPrice(service.priceCents, language)} · {t("deliveryInDays").replace("{days}", service.deliveryDays.toLocaleString(language))} · {service.revisionsIncluded.toLocaleString(language)} {t(service.revisionsIncluded === 1 ? "revisionSingular" : "revisionPlural")}</p></div><button type="button" onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10" aria-label={t("close")}><X size={20} /></button></div>
       <label className="mt-6 block text-sm font-semibold text-white/70">{t("contactEmail")}<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("emailPlaceholder")} className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[var(--store-primary,#a5d94a)]" /></label>
       <label className="mt-5 block text-sm font-semibold text-white/70">{t("briefing")}<textarea required value={brief} onChange={(event) => setBrief(event.target.value)} placeholder={t("briefingPlaceholder")} className="mt-2 min-h-36 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[var(--store-primary,#a5d94a)]" /></label>
       <label className="mt-5 block text-sm font-semibold text-white/70">{t("referenceFile")} <span className="font-normal text-white/35">{t("optional")}</span><input type="file" accept="audio/*,.pdf,.doc,.docx,.zip" onChange={(event) => setReference(event.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm text-white/55 file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white" /></label>
@@ -1753,7 +1754,7 @@ function CheckoutModal({
   const rightsItems = cartItems ?? (digitalProduct ? [{
     title: digitalProduct.title,
     licenseName: digitalProduct.licenseName,
-    deliveryFormat: "ZIP / archivos digitales",
+    deliveryFormat: t("digitalFilesFormat"),
     maxStreams: null,
     maxDownloads: null,
     maxVideos: null,
@@ -1763,8 +1764,8 @@ function CheckoutModal({
     terms: null,
   }] : serviceOrder ? [{
     title: serviceOrder.title,
-    licenseName: "Servicio personalizado",
-    deliveryFormat: "Entrega privada dentro de Mundo Sonoro",
+    licenseName: t("customServiceLicense"),
+    deliveryFormat: t("privateServiceDelivery"),
     maxStreams: null, maxDownloads: null, maxVideos: null,
     commercialUse: true, exclusive: false, requiresCredit: false, terms: null,
   }] : license && beat ? [{
@@ -1789,7 +1790,7 @@ function CheckoutModal({
     commercialUse: selectedKitLicense.commercialUse,
     exclusive: false,
     requiresCredit: selectedKitLicense.requiresCredit,
-    terms: `${selectedKitLicense.terms ?? ""}${selectedKitLicense.futureParticipation ? ` Participación futura: ${selectedKitLicense.profitShareBps / 100}% profit share y ${selectedKitLicense.publishingShareBps / 100}% publishing share.` : " Licencia royalty-free: sin participación futura."}`,
+    terms: `${selectedKitLicense.terms ?? ""}${selectedKitLicense.futureParticipation ? ` ${t("futureParticipationSummary").replace("{profit}", new Intl.NumberFormat(language).format(selectedKitLicense.profitShareBps / 100)).replace("{publishing}", new Intl.NumberFormat(language).format(selectedKitLicense.publishingShareBps / 100))}` : ` ${t("royaltyFreeSummary")}`}`,
   } : null;
   const checkoutRightsItems = digitalRightsItem ? [digitalRightsItem] : rightsItems;
   const apiContext = serviceOrder
@@ -1802,6 +1803,7 @@ function CheckoutModal({
       ? { items: cartItems.map((item) => ({ beatId: item.beatId, licenseId: item.licenseId })) }
       : { beatId: beat!.id, licenseId: license!.id };
   const idempotencyScope = JSON.stringify(apiContext);
+  const idempotencyStorageKey = `mundo-sonoro:checkout:${idempotencyScope}:${email.trim().toLowerCase()}`;
 
   async function applyCoupon() {
     if (!couponCode.trim()) return;
@@ -1812,12 +1814,12 @@ function CheckoutModal({
         body: JSON.stringify({ ...apiContext, couponCode, ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}) }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.message || t("invalidCoupon"));
+      if (!response.ok) throw new Error(apiErrorMessage(data, t));
       setQuote(data);
       setCouponMessage(
         t("discountApplied").replace(
           "{amount}",
-          formatPrice(data.discountCents),
+          formatPrice(data.discountCents, language),
         ),
       );
     } catch (caught) {
@@ -1848,11 +1850,14 @@ function CheckoutModal({
     }
     setSubmitting(true);
     try {
+      let persistedKey: string | null = null;
+      try { persistedKey = sessionStorage.getItem(idempotencyStorageKey); } catch { /* Use the in-memory key. */ }
       const idempotencyKey =
         idempotencyKeyRef.current?.scope === idempotencyScope
           ? idempotencyKeyRef.current.key
-          : crypto.randomUUID();
+          : persistedKey ?? crypto.randomUUID();
       idempotencyKeyRef.current = { scope: idempotencyScope, key: idempotencyKey };
+      try { sessionStorage.setItem(idempotencyStorageKey, idempotencyKey); } catch { /* In-memory retries remain protected. */ }
       const response = await fetch(`${apiUrl}/payments/mercadopago`, {
         method: "POST",
         credentials: "include",
@@ -1874,10 +1879,12 @@ function CheckoutModal({
           issuerId: formData.issuer_id ? Number(formData.issuer_id) : undefined,
         }),
       });
-      if (response.status < 500 && idempotencyKeyRef.current?.key === idempotencyKey)
-        idempotencyKeyRef.current = null;
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.message || t("paymentError"));
+      if ((response.status === 400 || (response.ok && ['approved', 'rejected', 'cancelled', 'refunded'].includes(data.status))) && idempotencyKeyRef.current?.key === idempotencyKey) {
+        idempotencyKeyRef.current = null;
+        try { sessionStorage.removeItem(idempotencyStorageKey); } catch { /* Nothing to clear. */ }
+      }
+      if (!response.ok) throw new Error(apiErrorMessage(data, t));
       const reference = data.orderId ?? data.serviceOrderId ?? data.digitalProductPurchaseId ?? "";
       toast.success(t("orderNumber").replace("{orderId}", reference));
       setResult({ status: data.status, orderId: data.orderId, serviceOrderId: data.serviceOrderId, digitalProductPurchaseId: data.digitalProductPurchaseId, purchaseAccessToken: data.purchaseAccessToken });
@@ -1921,14 +1928,14 @@ function CheckoutModal({
             <p className="mt-2 text-sm text-white/45">
               {t("total",)}:{" "}
               <span className="font-semibold text-white">
-                {formatPrice(quote?.totalCents ?? baseAmountCents)}
+                {formatPrice(quote?.totalCents ?? baseAmountCents, language)}
               </span>
             </p>
             {quote && (
               <p className="mt-1 text-xs text-[var(--store-primary,#d8fa6d)]">
                 {t("discountApplied").replace(
                   "{amount}",
-                  formatPrice(quote.discountCents),
+                  formatPrice(quote.discountCents, language),
                 )}
               </p>
             )}
@@ -1936,7 +1943,7 @@ function CheckoutModal({
               <label className="mt-4 block text-left text-xs font-semibold uppercase tracking-widest text-white/45">
                 {t("kitLicense")}
                 <select value={digitalProductLicenseId} onChange={(event) => setDigitalProductLicenseId(event.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-3 text-sm normal-case tracking-normal text-white outline-none focus:border-[var(--store-primary,#d8fa6d)]">
-                  {digitalProduct.licenses.filter((item) => item.enabled).map((item) => <option key={item.id} value={item.id}>{item.name} · {formatPrice(item.priceCents)} · {item.futureParticipation ? t("futureParticipation") : t("royaltyFree")}</option>)}
+                  {digitalProduct.licenses.filter((item) => item.enabled).map((item) => <option key={item.id} value={item.id}>{item.name} · {formatPrice(item.priceCents, language)} · {item.futureParticipation ? t("futureParticipation") : t("royaltyFree")}</option>)}
                 </select>
               </label>
             )}

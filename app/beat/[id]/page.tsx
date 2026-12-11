@@ -10,8 +10,9 @@ type BeatDetail = PublicBeat & { producer: { username: string; displayName: stri
 
 const getBeat = cache(async (id: string): Promise<BeatDetail> => {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
-  const response = await fetch(`${apiUrl}/public/catalog/beats/${encodeURIComponent(id)}`, { next: { revalidate: 300 } });
-  if (!response.ok) notFound();
+  const response = await fetch(`${apiUrl}/public/catalog/beats/${encodeURIComponent(id)}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error('PUBLIC_API_UNAVAILABLE');
   return response.json() as Promise<BeatDetail>;
 });
 

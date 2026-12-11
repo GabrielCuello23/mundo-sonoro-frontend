@@ -9,8 +9,9 @@ type ProductDetail = PublicDigitalProduct & { producer: { username: string; disp
 
 const getProduct = cache(async (slug: string): Promise<ProductDetail> => {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
-  const response = await fetch(`${apiUrl}/public/digital-products/${encodeURIComponent(slug)}`, { next: { revalidate: 300 } });
-  if (!response.ok) notFound();
+  const response = await fetch(`${apiUrl}/public/digital-products/${encodeURIComponent(slug)}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error('PUBLIC_API_UNAVAILABLE');
   return response.json() as Promise<ProductDetail>;
 });
 

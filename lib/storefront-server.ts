@@ -5,9 +5,10 @@ import type { PublicMemberships, PublicProducerStore } from "@/components/storef
 export const getStore = cache(async (handle: string): Promise<PublicProducerStore> => {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
   const response = await fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}`, {
-    cache: 'no-store',
+    cache: 'no-store', signal: AbortSignal.timeout(8000),
   });
-  if (!response.ok) notFound();
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error('PUBLIC_API_UNAVAILABLE');
   return response.json() as Promise<PublicProducerStore>;
 });
 
@@ -15,13 +16,13 @@ export async function getStoreExtras(handle: string) {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
   const [extrasResponse, membershipsResponse, playlistsResponse] = await Promise.all([
     fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}/extras`, {
-      next: { revalidate: 300 },
+      next: { revalidate: 300 }, signal: AbortSignal.timeout(8000),
     }),
     fetch(`${apiUrl}/public/producers/${encodeURIComponent(handle)}/memberships`, {
-      next: { revalidate: 300 },
+      next: { revalidate: 300 }, signal: AbortSignal.timeout(8000),
     }),
     fetch(`${apiUrl}/public/playlists/producer/${encodeURIComponent(handle)}`, {
-      next: { revalidate: 300 },
+      next: { revalidate: 300 }, signal: AbortSignal.timeout(8000),
     }),
   ]);
   const extras = extrasResponse.ok ? await extrasResponse.json() : { products: [], services: [] };

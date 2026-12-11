@@ -1,4 +1,5 @@
 "use client";
+import { apiErrorMessage } from "@/lib/api-error";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -74,7 +75,7 @@ export function SubscriptionCheckout() {
         signal: controller.signal,
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.message || t("loginProducer"));
+      if (!response.ok) throw new Error(apiErrorMessage(data, t));
       const nextStatus = data as SubscriptionStatus;
       setStatus(nextStatus);
       if (new URLSearchParams(window.location.search).get("plan") !== "PRO")
@@ -109,7 +110,7 @@ export function SubscriptionCheckout() {
           );
           const data = await response.json().catch(() => ({}));
           if (!response.ok)
-            throw new Error(data?.message || t("paymentError"));
+            throw new Error(apiErrorMessage(data, t));
           if (data.status === "processed" || data.status === "approved") {
             toast.success(t("paymentApprovedToast"));
             await loadStatus();
@@ -131,7 +132,7 @@ export function SubscriptionCheckout() {
           );
           const data = await response.json().catch(() => ({}));
           if (!response.ok)
-            throw new Error(data?.message || t("paymentError"));
+            throw new Error(apiErrorMessage(data, t));
           if (data.status === "approved") {
             toast.success(t("paymentApprovedToast"));
             await loadStatus();
@@ -194,7 +195,7 @@ export function SubscriptionCheckout() {
         },
       );
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.message || t("paymentError"));
+      if (!response.ok) throw new Error(apiErrorMessage(data, t));
       if (data.status === "approved") {
         toast.success(t("paymentApprovedToast"));
         await loadStatus();

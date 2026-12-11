@@ -24,7 +24,7 @@ function formatPrice(cents: number, language: string, currency = "ARS") {
   return new Intl.NumberFormat(language === "es" ? "es-AR" : language, {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
   }).format(cents / 100);
 }
 

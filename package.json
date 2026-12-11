@@ -15,13 +15,14 @@
     "build:staging": "node --env-file=.env.staging ./node_modules/next/dist/bin/next build",
     "serve:staging": "node --env-file=.env.staging ./node_modules/next/dist/bin/next start",
     "start:staging": "npm run build:staging && npm run serve:staging",
-    "build:prod": "node --env-file=.env.production ./node_modules/next/dist/bin/next build",
-    "serve:prod": "node --env-file=.env.production ./node_modules/next/dist/bin/next start",
+    "build:prod": "next build",
+    "serve:prod": "next start",
     "start:prod": "npm run build:prod && npm run serve:prod",
     "build": "npm run build:prod",
     "start": "npm run serve:prod",
     "lint": "eslint .",
-    "i18n:check": "node ../scripts/check-i18n.mjs frontend"
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "test:security": "node scripts/test-security-headers.mjs"
   },
   "dependencies": {
     "@mercadopago/sdk-react": "1.0.7",

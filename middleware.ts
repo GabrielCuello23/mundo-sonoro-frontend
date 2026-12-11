@@ -31,22 +31,25 @@ export function middleware(request: NextRequest) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }
-  const applyCspToHomePage = request.nextUrl.pathname === "/";
+  const applyCspToHomePage = true;
+  // TLS may terminate at Caddy, so use the original protocol it forwards.
+  const protocol = request.headers.get("x-forwarded-proto")?.split(",")[0].trim().toLowerCase()
+    ?? request.nextUrl.protocol.replace(":", "");
   const nonce = btoa(crypto.randomUUID());
   const contentSecurityPolicy = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://sdk.mercadopago.com${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' https: data: blob:",
+    `img-src 'self' https: data: blob:${protocol === "http" ? " http:" : ""}`,
     "font-src 'self' https: data:",
-    "connect-src 'self' https: wss:",
-    "media-src 'self' https: data: blob:",
+    `connect-src 'self' https: wss:${protocol === "http" ? " http: ws:" : ""}`,
+    `media-src 'self' https: data: blob:${protocol === "http" ? " http:" : ""}`,
     "frame-src 'self' https:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
+    ...(protocol === "https" ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
   const requestHeaders = new Headers(request.headers);
   if (applyCspToHomePage) {

@@ -7,8 +7,9 @@ type PublicPlaylist = Omit<Playlist, "isPublic"> & { owner: { username: string |
 
 async function getPlaylist(slug: string): Promise<PublicPlaylist> {
   const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
-  const response = await fetch(`${apiUrl}/public/playlists/${encodeURIComponent(slug)}`, { cache: "no-store" });
-  if (!response.ok) notFound();
+  const response = await fetch(`${apiUrl}/public/playlists/${encodeURIComponent(slug)}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error('PUBLIC_API_UNAVAILABLE');
   return response.json() as Promise<PublicPlaylist>;
 }
 
