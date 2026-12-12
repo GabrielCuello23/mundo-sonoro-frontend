@@ -19,6 +19,7 @@ import {
   ChevronRight,
   ChevronUp,
   CircleDollarSign,
+  Clock3,
   Disc3,
   Download,
   Globe2,
@@ -213,6 +214,105 @@ function Waveform({
           />
         ))}
     </div>
+  );
+}
+
+type LaunchSettings = {
+  launchAt: string;
+  betaLimit: number;
+  waitlist: { total: number; producers: number; buyers: number };
+};
+
+function LaunchWaitlistSection() {
+  const { t, language } = useLanguage();
+  const [settings, setSettings] = useState<LaunchSettings | null>(null);
+  const [remaining, setRemaining] = useState(0);
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<"PRODUCER" | "BUYER">("PRODUCER");
+  const [submitting, setSubmitting] = useState(false);
+  const [notice, setNotice] = useState<"success" | "duplicate" | "error" | null>(null);
+
+  useEffect(() => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
+    void fetch(`${apiUrl}/launch`)
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("launch"))))
+      .then((payload: LaunchSettings) => setSettings(payload))
+      .catch(() => setSettings({
+        launchAt: `${new Date().getUTCFullYear()}-12-20T00:00:00.000Z`,
+        betaLimit: 500,
+        waitlist: { total: 0, producers: 0, buyers: 0 },
+      }));
+  }, []);
+
+  useEffect(() => {
+    if (!settings) return;
+    const update = () => setRemaining(Math.max(0, new Date(settings.launchAt).getTime() - Date.now()));
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [settings]);
+
+  const days = Math.floor(remaining / 86_400_000);
+  const hours = Math.floor((remaining % 86_400_000) / 3_600_000);
+  const minutes = Math.floor((remaining % 3_600_000) / 60_000);
+  const seconds = Math.floor((remaining % 60_000) / 1000);
+  const number = (value: number) => new Intl.NumberFormat(language, { minimumIntegerDigits: 2, useGrouping: false }).format(value);
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setNotice(null);
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
+      const response = await fetch(`${apiUrl}/launch/waitlist`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, role }),
+      });
+      if (!response.ok) throw new Error("waitlist");
+      const payload = await response.json();
+      setNotice(payload.alreadyRegistered ? "duplicate" : "success");
+      setEmail("");
+      if (settings && !payload.alreadyRegistered) setSettings({ ...settings, waitlist: { ...settings.waitlist, total: settings.waitlist.total + 1, [role === "PRODUCER" ? "producers" : "buyers"]: settings.waitlist[role === "PRODUCER" ? "producers" : "buyers"] + 1 } });
+    } catch {
+      setNotice("error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section id="launch" className="border-y border-[#d8fa6d]/20 bg-[#d8fa6d] px-6 py-20 text-[#0b0d0b] lg:px-10 lg:py-28">
+      <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div>
+          <p className="text-xs font-black uppercase tracking-[0.25em] text-black/55">{t("launchKicker")}</p>
+          <h2 className="mt-4 max-w-3xl text-5xl font-black leading-[0.94] tracking-[-0.07em] sm:text-7xl">{t("launchTitle")}</h2>
+          <p className="mt-6 max-w-xl text-base leading-7 text-black/65">{t("launchDescription")}</p>
+          <div className="mt-8 flex flex-wrap gap-3" aria-label={t("launchCountdown") }>
+            {[[days, "launchDays"], [hours, "launchHours"], [minutes, "launchMinutes"], [seconds, "launchSeconds"]].map(([value, label]) => (
+              <div key={label} className="min-w-20 rounded-2xl border border-black/15 bg-white/35 px-4 py-3 text-center">
+                <p className="text-3xl font-black tabular-nums">{number(Number(value))}</p>
+                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.15em] text-black/55">{t(String(label))}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 text-sm font-semibold text-black/55">{t("launchBetaLimit").replace("{count}", String(settings?.betaLimit ?? 500))}</p>
+        </div>
+        <div className="rounded-[2rem] bg-[#0b0d0b] p-6 text-white shadow-2xl sm:p-8">
+          <div className="flex items-center gap-3 text-[#d8fa6d]"><Clock3 size={19} /><span className="text-xs font-black uppercase tracking-[0.2em]">{t("launchFormEyebrow")}</span></div>
+          <h3 className="mt-5 text-2xl font-black tracking-[-0.04em]">{t("launchFormTitle")}</h3>
+          <p className="mt-3 text-sm leading-6 text-white/55">{t("launchFormDescription")}</p>
+          <form className="mt-6 space-y-4" onSubmit={submit}>
+            <label className="block"><span className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-white/55">{t("email")}</span><input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("launchEmailPlaceholder")} className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/25 focus:border-[#d8fa6d]" /></label>
+            <label className="block"><span className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-white/55">{t("launchUserType")}</span><select value={role} onChange={(event) => setRole(event.target.value as "PRODUCER" | "BUYER")} className="w-full rounded-xl border border-white/15 bg-[#151b16] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]"><option value="PRODUCER">{t("producer")}</option><option value="BUYER">{t("buyer")}</option></select></label>
+            <button disabled={submitting} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#d8fa6d] px-5 py-3.5 text-sm font-black text-[#0b0d0b] transition hover:bg-white disabled:cursor-wait disabled:opacity-60">{submitting ? t("launchSubmitting") : t("launchNotifyButton")} <ArrowRight size={16} /></button>
+          </form>
+          {notice === "success" && <p role="status" className="mt-4 text-sm font-semibold text-[#d8fa6d]">{t("launchSuccess")}</p>}
+          {notice === "duplicate" && <p role="status" className="mt-4 text-sm font-semibold text-[#ffb4a7]">{t("launchDuplicate")}</p>}
+          {notice === "error" && <p role="alert" className="mt-4 text-sm font-semibold text-[#ffb4a7]">{t("launchError")}</p>}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -1451,6 +1551,8 @@ export function LandingPage({
           </div>
         </div>
       </section>
+
+      <LaunchWaitlistSection />
 
       <section
         id="producers"
