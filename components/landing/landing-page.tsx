@@ -230,7 +230,7 @@ function LaunchWaitlistSection() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"PRODUCER" | "BUYER">("PRODUCER");
   const [submitting, setSubmitting] = useState(false);
-  const [notice, setNotice] = useState<"success" | "duplicate" | "error" | null>(null);
+  const [notice, setNotice] = useState<"success" | "duplicate" | "email-error" | "error" | null>(null);
 
   useEffect(() => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -267,10 +267,14 @@ function LaunchWaitlistSection() {
       const response = await fetch(`${apiUrl}/launch/waitlist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, role }),
+        body: JSON.stringify({ email, role, language }),
       });
       if (!response.ok) throw new Error("waitlist");
       const payload = await response.json();
+      if (!payload.emailSent) {
+        setNotice("email-error");
+        return;
+      }
       setNotice(payload.alreadyRegistered ? "duplicate" : "success");
       setEmail("");
       if (settings && !payload.alreadyRegistered) setSettings({ ...settings, waitlist: { ...settings.waitlist, total: settings.waitlist.total + 1, [role === "PRODUCER" ? "producers" : "buyers"]: settings.waitlist[role === "PRODUCER" ? "producers" : "buyers"] + 1 } });
@@ -307,8 +311,9 @@ function LaunchWaitlistSection() {
             <label className="block"><span className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-white/55">{t("launchUserType")}</span><select value={role} onChange={(event) => setRole(event.target.value as "PRODUCER" | "BUYER")} className="w-full rounded-xl border border-white/15 bg-[#151b16] px-4 py-3 text-white outline-none focus:border-[#d8fa6d]"><option value="PRODUCER">{t("producer")}</option><option value="BUYER">{t("buyer")}</option></select></label>
             <button disabled={submitting} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#d8fa6d] px-5 py-3.5 text-sm font-black text-[#0b0d0b] transition hover:bg-white disabled:cursor-wait disabled:opacity-60">{submitting ? t("launchSubmitting") : t("launchNotifyButton")} <ArrowRight size={16} /></button>
           </form>
-          {notice === "success" && <p role="status" className="mt-4 text-sm font-semibold text-[#d8fa6d]">{t("launchSuccess")}</p>}
-          {notice === "duplicate" && <p role="status" className="mt-4 text-sm font-semibold text-[#ffb4a7]">{t("launchDuplicate")}</p>}
+          {notice === "success" && <p role="status" className="mt-4 text-sm font-semibold text-[#d8fa6d]">{t(role === "PRODUCER" ? "launchSuccessProducer" : "launchSuccessBuyer")}</p>}
+          {notice === "duplicate" && <p role="status" className="mt-4 text-sm font-semibold text-[#ffb4a7]">{t(role === "PRODUCER" ? "launchDuplicateProducer" : "launchDuplicateBuyer")}</p>}
+          {notice === "email-error" && <p role="alert" className="mt-4 text-sm font-semibold text-[#ffb4a7]">{t("launchEmailError")}</p>}
           {notice === "error" && <p role="alert" className="mt-4 text-sm font-semibold text-[#ffb4a7]">{t("launchError")}</p>}
         </div>
       </div>
