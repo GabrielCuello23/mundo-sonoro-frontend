@@ -20,6 +20,8 @@ type SubscriptionStatus = {
   isTrial: boolean;
   isActive: boolean;
   isFree: boolean;
+  isPaid: boolean;
+  accessSource: "TRIAL" | "FREE_ACCESS" | "PAID" | "NONE";
   canUpload: boolean;
   beatCount: number;
   beatLimit: number | null;
@@ -289,7 +291,7 @@ export function SubscriptionCheckout() {
     [selectedPlanPrice],
   );
   const selectedPlanCurrency = status?.plans?.[selectedPlan]?.currency ?? status?.currency ?? "ARS";
-  const selectedPlanIsActive = status?.isActive && status.subscriptionPlan === selectedPlan;
+  const selectedPlanIsActive = status?.isPaid && status.subscriptionPlan === selectedPlan;
 
   return (
     <main className="min-h-screen bg-[#0b0d0b] px-6 py-10 text-[#f4f3ec] sm:py-16">
@@ -328,12 +330,17 @@ export function SubscriptionCheckout() {
               <Loader2 size={17} className="animate-spin" />
               {t("loadingPlan")}
             </div>
-          ) : status?.isActive && status.isFree && status.subscriptionPlan === selectedPlan ? (
+          ) : status?.isActive && status.isFree && status.canUpload && status.subscriptionPlan === selectedPlan ? (
             <div className="mt-8 rounded-2xl border border-[#d8fa6d]/30 bg-[#d8fa6d]/10 p-5">
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="text-[#d8fa6d]" size={23} />
                 <div>
                   <p className="font-bold text-white">{t("freePlanActive")}</p>
+                  <p className="mt-1 text-sm text-white/55">
+                    {t("freeAccessBeatUsage")
+                      .replace("{used}", new Intl.NumberFormat(language).format(status.beatCount))
+                      .replace("{limit}", new Intl.NumberFormat(language).format(status.beatLimit ?? 20))}
+                  </p>
                   <p className="mt-1 text-sm text-white/55">
                     {status.isTrial
                       ? t("trialUntil").replace("{date}", new Intl.DateTimeFormat(language === "es" ? "es-AR" : language).format(new Date(status.trialEndsAt)))
