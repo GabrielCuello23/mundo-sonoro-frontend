@@ -22,6 +22,7 @@ type SubscriptionStatus = {
   isActive: boolean;
   isFree: boolean;
   isPaid: boolean;
+  sixMonthPromoAvailable: boolean;
   accessSource: "TRIAL" | "FREE_ACCESS" | "PAID" | "NONE";
   canUpload: boolean;
   beatCount: number;
@@ -149,6 +150,9 @@ export function SubscriptionCheckout() {
         }
       })();
     }
+    if (!isReadyProd) {
+      return;
+    }
     if (publicKey) {
       try {
         initMercadoPago(publicKey, { locale: mercadoPagoLocale(language) });
@@ -266,7 +270,9 @@ export function SubscriptionCheckout() {
         throw new Error(
           message === "SUBSCRIPTION_TICKET_PLAN_MISMATCH"
             ? t("ticketPlanMismatch")
-            : message || t("freeTicketRedeemError"),
+            : message === "SIX_MONTH_PROMO_LIMIT_REACHED"
+              ? t("sixMonthPromoLimitReached")
+              : message || t("freeTicketRedeemError"),
         );
       }
       setTicketCode("");

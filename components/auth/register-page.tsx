@@ -56,10 +56,11 @@ export function RegisterPage() {
   }, [createdUser, router]);
 
   useEffect(() => {
-    const requestedType = new URLSearchParams(window.location.search).get(
-      "type",
-    );
-    if (requestedType === "producer") setAccountType("PRODUCER");
+    const params = new URLSearchParams(window.location.search);
+    const requestedType = params.get("type");
+    const inviteCode = params.get("code")?.replace(/\D/g, "").slice(0, 9);
+    if (requestedType === "producer" || inviteCode) setAccountType("PRODUCER");
+    if (inviteCode) setSubscriptionTicketCode(inviteCode);
   }, []);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -88,6 +89,9 @@ export function RegisterPage() {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
+        if (payload.code === "SIX_MONTH_PROMO_LIMIT_REACHED") {
+          throw new Error(t("sixMonthPromoLimitReached"));
+        }
         const message = Array.isArray(payload.message)
           ? payload.message.join(", ")
           : payload.message;
