@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { useLanguage } from "@/components/i18n/language-provider";
 
 export function LaunchDisabledAction({
@@ -8,11 +8,15 @@ export function LaunchDisabledAction({
   className,
   wrapperClassName = "",
   noteClassName = "mt-2 text-xs leading-5 text-white/55",
+  style,
+  children,
 }: {
   label: string;
   className: string;
   wrapperClassName?: string;
   noteClassName?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
 }) {
   const { t } = useLanguage();
   const noteId = useId();
@@ -24,10 +28,12 @@ export function LaunchDisabledAction({
         <button
           type="button"
           disabled
+          aria-label={label}
           aria-describedby={noteId}
+          style={style}
           className={`${className} cursor-not-allowed opacity-50`}
         >
-          {label}
+          {children ?? label}
         </button>
       </span>
       <p id={noteId} className={noteClassName}>

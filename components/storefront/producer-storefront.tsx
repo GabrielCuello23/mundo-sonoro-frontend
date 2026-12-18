@@ -421,6 +421,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
   }
 
   function addToCart(beat: PublicBeat, license: PublicLicense) {
+    if (!isReadyProd) return;
     setCartItems((current) => [
       ...current.filter((item) => item.beatId !== beat.id),
       {
@@ -990,7 +991,18 @@ function PublicBeatCard({
             <button type="button" aria-label={`${t("downloadTrack")} ${beat.title}`} onClick={() => beat.freeDownloadEnabled ? setFreeDownloadOpen(true) : setShowLicenses((current) => !current)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#151515] text-white transition hover:bg-[#242424] sm:h-11 sm:w-11"><Download size={18} /></button>
             <button type="button" aria-label={`${t("shareTrack")} ${beat.title}`} onClick={onShare} className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#151515] text-white transition hover:bg-[#242424] sm:flex sm:h-11 sm:w-11"><Share2 size={18} /></button>
             {firstLicense && <OfferTrigger beat={beat} license={firstLicense} iconOnly />}
-            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} style={buttonColor ? { backgroundColor: buttonColor, color: colorContrast(buttonColor) } : undefined} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents, language) : "—"}</span></button>
+            {isReadyProd ? (
+              <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} style={buttonColor ? { backgroundColor: buttonColor, color: colorContrast(buttonColor) } : undefined} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents, language) : "—"}</span></button>
+            ) : (
+              <LaunchDisabledAction
+                label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`}
+                className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"
+                noteClassName="sr-only"
+                style={buttonColor ? { backgroundColor: buttonColor, color: colorContrast(buttonColor) } : undefined}
+              >
+                <ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents, language) : "—"}</span>
+              </LaunchDisabledAction>
+            )}
           </div>
         </div>
         {beat.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5 pl-14 md:hidden">{beat.tags.slice(0, 3).map((tag) => <span key={tag} className="rounded-full bg-[#151515] px-2.5 py-1 text-[10px] text-white/75">{tag}</span>)}</div>}

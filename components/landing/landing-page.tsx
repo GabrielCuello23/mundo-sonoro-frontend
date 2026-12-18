@@ -797,6 +797,7 @@ export function LandingPage({
     void audio.play().catch(handleError);
   };
   const addToCart = (beat: PublicCatalogBeat) => {
+    if (!isReadyProd) return;
     const license = beat.licenses.find((item) => item.enabled);
     if (!license) return;
     setCartItems((current) =>
