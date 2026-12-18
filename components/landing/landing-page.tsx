@@ -1958,6 +1958,17 @@ export function LandingPage({
               <Linkedin size={17} aria-hidden="true" />
             </a>
             <a
+              href="https://x.com/MundoSonoro_"
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("socialX")}
+              className="transition hover:text-white"
+            >
+              <svg viewBox="0 0 24 24" className="h-[17px] w-[17px] fill-current" aria-hidden="true">
+                <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.474l8.6-9.83L0 1.153h7.594l5.243 6.932zm-1.293 19.49h2.039L6.486 3.24H4.298z" />
+              </svg>
+            </a>
+            <a
               href="https://www.instagram.com/mundosonoro._/"
               target="_blank"
               rel="noreferrer"
@@ -1965,6 +1976,39 @@ export function LandingPage({
               className="transition hover:text-white"
             >
               <Instagram size={17} aria-hidden="true" />
+            </a>
+            <a
+              href="https://www.facebook.com/profile.php?id=61597108604872"
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("socialFacebook")}
+              className="transition hover:text-white"
+            >
+              <svg viewBox="0 0 24 24" className="h-[17px] w-[17px] fill-current" aria-hidden="true">
+                <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.313 0 2.686.236 2.686.236v2.973h-1.513c-1.49 0-1.955.93-1.955 1.884v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073Z" />
+              </svg>
+            </a>
+            <a
+              href="https://www.tiktok.com/@mundosonorok"
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("socialTikTok")}
+              className="transition hover:text-white"
+            >
+              <svg viewBox="0 0 24 24" className="h-[17px] w-[17px] fill-current" aria-hidden="true">
+                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.76 4.17 1.12 1.09 2.67 1.61 4.19 1.71v4.02c-1.42-.05-2.86-.35-4.14-.96-.56-.26-1.07-.59-1.58-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.07-1.07-2.01-1.25-3.38-3.52-3.42-5.9-.03-.5-.04-1 .02-1.49.21-2.1 1.3-4.11 3.03-5.34 1.94-1.43 4.54-1.94 6.88-1.4.02 1.48-.04 2.96-.04 4.44-1.01-.33-2.19-.24-3.07.37-.64.41-1.13 1.05-1.38 1.77-.21.5-.15 1.05-.14 1.58.24 1.64 1.81 3.01 3.48 2.86 1.11-.01 2.18-.66 2.77-1.6.19-.33.4-.67.41-1.06.1-1.78.06-3.57.07-5.35.01-4.02-.01-8.03.02-12.05Z" />
+              </svg>
+            </a>
+            <a
+              href="https://www.youtube.com/@mundosonorok"
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("socialYouTube")}
+              className="transition hover:text-white"
+            >
+              <svg viewBox="0 0 24 24" className="h-[17px] w-[17px] fill-current" aria-hidden="true">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.377.55A3.016 3.016 0 0 0 .501 6.186C0 8.07 0 12 0 12s0 3.93.501 5.814a3.016 3.016 0 0 0 2.122 2.136C4.495 20.5 12 20.5 12 20.5s7.505 0 9.376-.55a3.016 3.016 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814ZM9.6 15.5v-7l6.3 3.5-6.3 3.5Z" />
+              </svg>
             </a>
             <span className="ml-3 text-[11px]">© {new Date().getFullYear()} Mundo Sonoro</span>
           </div>

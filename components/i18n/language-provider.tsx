@@ -1583,7 +1583,11 @@ Object.assign(translations.es, {
   viewCart: "Ver carrito",
   listenMusic: "Escuchar música",
   socialLinkedin: "LinkedIn de Mundo Sonoro",
+  socialX: "Mundo Sonoro en X (Twitter)",
   socialInstagram: "Instagram de Mundo Sonoro",
+  socialFacebook: "Facebook de Mundo Sonoro",
+  socialTikTok: "TikTok de Mundo Sonoro",
+  socialYouTube: "YouTube de Mundo Sonoro",
   closePanel: "Cerrar panel",
 });
 Object.assign(translations.en, {
@@ -1591,7 +1595,11 @@ Object.assign(translations.en, {
   viewCart: "View cart",
   listenMusic: "Listen to music",
   socialLinkedin: "Mundo Sonoro on LinkedIn",
+  socialX: "Mundo Sonoro on X (Twitter)",
   socialInstagram: "Mundo Sonoro on Instagram",
+  socialFacebook: "Mundo Sonoro on Facebook",
+  socialTikTok: "Mundo Sonoro on TikTok",
+  socialYouTube: "Mundo Sonoro on YouTube",
   closePanel: "Close panel",
 });
 Object.assign(translations.pt, {
@@ -1599,7 +1607,11 @@ Object.assign(translations.pt, {
   viewCart: "Ver carrinho",
   listenMusic: "Ouvir música",
   socialLinkedin: "LinkedIn do Mundo Sonoro",
+  socialX: "Mundo Sonoro no X (Twitter)",
   socialInstagram: "Mundo Sonoro no Instagram",
+  socialFacebook: "Mundo Sonoro no Facebook",
+  socialTikTok: "Mundo Sonoro no TikTok",
+  socialYouTube: "Mundo Sonoro no YouTube",
   closePanel: "Fechar painel",
 });
 Object.assign(translations.it, {
@@ -1607,7 +1619,11 @@ Object.assign(translations.it, {
   viewCart: "Vedi carrello",
   listenMusic: "Ascolta musica",
   socialLinkedin: "Mundo Sonoro su LinkedIn",
+  socialX: "Mundo Sonoro su X (Twitter)",
   socialInstagram: "Mundo Sonoro su Instagram",
+  socialFacebook: "Mundo Sonoro su Facebook",
+  socialTikTok: "Mundo Sonoro su TikTok",
+  socialYouTube: "Mundo Sonoro su YouTube",
   closePanel: "Chiudi pannello",
 });
 Object.assign(translations.de, {
@@ -1615,7 +1631,11 @@ Object.assign(translations.de, {
   viewCart: "Warenkorb ansehen",
   listenMusic: "Musik hören",
   socialLinkedin: "Mundo Sonoro auf LinkedIn",
+  socialX: "Mundo Sonoro auf X (Twitter)",
   socialInstagram: "Mundo Sonoro auf Instagram",
+  socialFacebook: "Mundo Sonoro auf Facebook",
+  socialTikTok: "Mundo Sonoro auf TikTok",
+  socialYouTube: "Mundo Sonoro auf YouTube",
   closePanel: "Panel schließen",
 });
 Object.assign(translations.fr, {
@@ -1623,7 +1643,11 @@ Object.assign(translations.fr, {
   viewCart: "Voir le panier",
   listenMusic: "Écouter la musique",
   socialLinkedin: "Mundo Sonoro sur LinkedIn",
+  socialX: "Mundo Sonoro sur X (Twitter)",
   socialInstagram: "Mundo Sonoro sur Instagram",
+  socialFacebook: "Mundo Sonoro sur Facebook",
+  socialTikTok: "Mundo Sonoro sur TikTok",
+  socialYouTube: "Mundo Sonoro sur YouTube",
   closePanel: "Fermer le panneau",
 });
 
