@@ -969,10 +969,10 @@ function PublicBeatCard({
   const [duration, setDuration] = useState("--:--");
   if (compact) {
     return (
-      <article id={`beat-${beat.id}`} data-custom-beat={cardColor ? "true" : undefined} style={cardColor ? { backgroundColor: cardColor, color: colorContrast(cardColor) } : undefined} className="storefront-track-row group border-b border-white/[0.14] py-2.5 transition-colors hover:bg-white/[0.025] sm:py-3">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:grid-cols-[minmax(0,1.7fr)_76px_72px_minmax(0,1fr)_240px] md:gap-4">
+      <article id={`beat-${beat.id}`} data-custom-beat={cardColor ? "true" : undefined} style={cardColor ? { backgroundColor: cardColor, color: colorContrast(cardColor) } : undefined} className="storefront-track-row group mx-1 rounded-2xl border border-white/10 bg-white/[0.025] px-3 py-3 transition-colors hover:border-white/20 hover:bg-white/[0.045] sm:mx-0 sm:px-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:grid-cols-[minmax(0,1.5fr)_56px_56px_minmax(0,1fr)_288px] md:gap-3 lg:grid-cols-[minmax(0,1.7fr)_76px_72px_minmax(0,1fr)_344px] lg:gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={onPlay} aria-label={`${t(active ? "pauseTrack" : "playTrack")} ${beat.title}`} className="group/art relative h-11 w-11 shrink-0 overflow-hidden bg-[#161616] sm:h-12 sm:w-12">
+            <button type="button" onClick={onPlay} aria-label={`${t(active ? "pauseTrack" : "playTrack")} ${beat.title}`} className="group/art relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#161616] sm:h-12 sm:w-12">
               {beat.cover ? <Image src={beat.cover.imageUrl} alt={`${t("coverFor")} ${beat.title}`} fill unoptimized className="object-cover" /> : <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#555,transparent_35%),linear-gradient(135deg,#292929,#090909)]" />}
               <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-100 transition group-hover/art:bg-black/60 md:opacity-0 md:group-hover/art:opacity-100">{active ? <span className="text-xs font-black">Ⅱ</span> : <Play size={16} fill="currentColor" />}</span>
             </button>
@@ -987,10 +987,10 @@ function PublicBeatCard({
             {beat.tags.slice(0, 3).map((tag) => <span key={tag} className="max-w-24 truncate rounded-full bg-[#151515] px-3 py-2 text-xs text-white">{tag}</span>)}
           </div>
           <div className="flex items-center justify-end gap-1.5 sm:gap-2">
-            <button type="button" aria-label={`${t("downloadTrack")} ${beat.title}`} onClick={() => beat.freeDownloadEnabled ? setFreeDownloadOpen(true) : setShowLicenses((current) => !current)} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:h-11 sm:w-11"><Download size={18} /></button>
-            <button type="button" aria-label={`${t("shareTrack")} ${beat.title}`} onClick={onShare} className="hidden h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:flex sm:h-11 sm:w-11"><Share2 size={18} /></button>
+            <button type="button" aria-label={`${t("downloadTrack")} ${beat.title}`} onClick={() => beat.freeDownloadEnabled ? setFreeDownloadOpen(true) : setShowLicenses((current) => !current)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#151515] text-white transition hover:bg-[#242424] sm:h-11 sm:w-11"><Download size={18} /></button>
+            <button type="button" aria-label={`${t("shareTrack")} ${beat.title}`} onClick={onShare} className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#151515] text-white transition hover:bg-[#242424] sm:flex sm:h-11 sm:w-11"><Share2 size={18} /></button>
             {firstLicense && <OfferTrigger beat={beat} license={firstLicense} iconOnly />}
-            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} style={buttonColor ? { backgroundColor: buttonColor, color: colorContrast(buttonColor) } : undefined} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents, language) : "—"}</span></button>
+            <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} style={buttonColor ? { backgroundColor: buttonColor, color: colorContrast(buttonColor) } : undefined} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents, language) : "—"}</span></button>
           </div>
         </div>
         {beat.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5 pl-14 md:hidden">{beat.tags.slice(0, 3).map((tag) => <span key={tag} className="rounded-full bg-[#151515] px-2.5 py-1 text-[10px] text-white/75">{tag}</span>)}</div>}
@@ -1199,8 +1199,9 @@ export function OfferTrigger({
     return (
       <LaunchDisabledAction
         label={t("negotiate")}
-        className={iconOnly ? "flex h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white" : "inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.12em] text-white/75"}
-        noteClassName="mt-2 text-[10px] leading-4 text-white/45"
+        wrapperClassName={iconOnly ? "flex w-24 shrink-0 flex-col items-stretch" : ""}
+        className={iconOnly ? "flex min-h-10 w-full items-center justify-center rounded-xl bg-[#151515] px-2 text-[11px] font-bold text-white" : "inline-flex items-center gap-1.5 rounded-full px-3 py-2 font-bold uppercase tracking-[0.12em] text-white/75"}
+        noteClassName={iconOnly ? "mt-2 w-full text-center text-[10px] leading-4 text-white/50" : "mt-2 text-[10px] leading-4 text-white/45"}
       />
     );
   return (
