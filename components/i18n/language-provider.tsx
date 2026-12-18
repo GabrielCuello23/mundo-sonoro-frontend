@@ -1588,6 +1588,7 @@ Object.assign(translations.es, {
   socialFacebook: "Facebook de Mundo Sonoro",
   socialTikTok: "TikTok de Mundo Sonoro",
   socialYouTube: "YouTube de Mundo Sonoro",
+  paymentsUnavailableUntilLaunch: "Las compras y la configuración de pagos estarán disponibles cuando lancemos oficialmente la plataforma.",
   closePanel: "Cerrar panel",
 });
 Object.assign(translations.en, {
@@ -1600,6 +1601,7 @@ Object.assign(translations.en, {
   socialFacebook: "Mundo Sonoro on Facebook",
   socialTikTok: "Mundo Sonoro on TikTok",
   socialYouTube: "Mundo Sonoro on YouTube",
+  paymentsUnavailableUntilLaunch: "Purchases and payment setup will be available after the official platform launch.",
   closePanel: "Close panel",
 });
 Object.assign(translations.pt, {
@@ -1612,6 +1614,7 @@ Object.assign(translations.pt, {
   socialFacebook: "Mundo Sonoro no Facebook",
   socialTikTok: "Mundo Sonoro no TikTok",
   socialYouTube: "Mundo Sonoro no YouTube",
+  paymentsUnavailableUntilLaunch: "As compras e a configuração de pagamentos estarão disponíveis quando lançarmos oficialmente a plataforma.",
   closePanel: "Fechar painel",
 });
 Object.assign(translations.it, {
@@ -1624,6 +1627,7 @@ Object.assign(translations.it, {
   socialFacebook: "Mundo Sonoro su Facebook",
   socialTikTok: "Mundo Sonoro su TikTok",
   socialYouTube: "Mundo Sonoro su YouTube",
+  paymentsUnavailableUntilLaunch: "Gli acquisti e la configurazione dei pagamenti saranno disponibili con il lancio ufficiale della piattaforma.",
   closePanel: "Chiudi pannello",
 });
 Object.assign(translations.de, {
@@ -1636,6 +1640,7 @@ Object.assign(translations.de, {
   socialFacebook: "Mundo Sonoro auf Facebook",
   socialTikTok: "Mundo Sonoro auf TikTok",
   socialYouTube: "Mundo Sonoro auf YouTube",
+  paymentsUnavailableUntilLaunch: "Käufe und Zahlungseinrichtung sind nach dem offiziellen Start der Plattform verfügbar.",
   closePanel: "Panel schließen",
 });
 Object.assign(translations.fr, {
@@ -1648,6 +1653,7 @@ Object.assign(translations.fr, {
   socialFacebook: "Mundo Sonoro sur Facebook",
   socialTikTok: "Mundo Sonoro sur TikTok",
   socialYouTube: "Mundo Sonoro sur YouTube",
+  paymentsUnavailableUntilLaunch: "Les achats et la configuration des paiements seront disponibles après le lancement officiel de la plateforme.",
   closePanel: "Fermer le panneau",
 });
 
@@ -2679,7 +2685,7 @@ Object.assign(translations.es, {
   availableLicenseSingular: "licencia disponible",
   availableLicensesPlural: "licencias disponibles",
   likes: "me gusta",
-  offerSendError: "No se pudo enviar la oferta.", offerSentToProducer: "Oferta enviada al productor.", makeOfferFor: "Oferta para", privateNegotiation: "Negociación privada", makeAnOffer: "Hacer una oferta", checkingSession: "Verificando sesión…", loginRequired: "Necesitás iniciar sesión", offerAccountHint: "Las ofertas y conversaciones quedan asociadas a tu cuenta.", offerSent: "Oferta enviada", offerConversationBackofficeHint: "Podés seguir la conversación desde el módulo Ofertas del backoffice.", viewNegotiation: "Ver negociación", publishedPrice: "Precio publicado", yourOfferArs: "Tu oferta en ARS", messageLabel: "Mensaje", optional: "(opcional)", offerMessagePlaceholder: "Contale al productor qué necesitás…", expiresAt: "Vence el", optionalMaxDays: "(opcional, máximo 30 días)", sending: "Enviando…", sendOffer: "Enviar oferta",
+  offerSendError: "No se pudo enviar la oferta.", offerSentToProducer: "Oferta enviada al productor.", makeOfferFor: "Oferta para", privateNegotiation: "Negociación privada", makeAnOffer: "Hacer una oferta", negotiate: "Negociar", checkingSession: "Verificando sesión…", loginRequired: "Necesitás iniciar sesión", offerAccountHint: "Las ofertas y conversaciones quedan asociadas a tu cuenta.", offerSent: "Oferta enviada", offerConversationBackofficeHint: "Podés seguir la conversación desde el módulo Ofertas del backoffice.", viewNegotiation: "Ver negociación", publishedPrice: "Precio publicado", yourOfferArs: "Tu oferta en ARS", messageLabel: "Mensaje", optional: "(opcional)", offerMessagePlaceholder: "Contale al productor qué necesitás…", expiresAt: "Vence el", optionalMaxDays: "(opcional, máximo 30 días)", sending: "Enviando…", sendOffer: "Enviar oferta",
   instrumental: "Instrumental", add: "Agregar", creditProducer: "Requiere acreditar al productor.",
 });
 Object.assign(translations.en, {
@@ -2689,7 +2695,7 @@ Object.assign(translations.en, {
   availableLicenseSingular: "license available",
   availableLicensesPlural: "licenses available",
   likes: "likes",
-  offerSendError: "We could not send the offer.", offerSentToProducer: "Offer sent to the producer.", makeOfferFor: "Offer for", privateNegotiation: "Private negotiation", makeAnOffer: "Make an offer", checkingSession: "Checking session…", loginRequired: "You need to sign in", offerAccountHint: "Offers and conversations are linked to your account.", offerSent: "Offer sent", offerConversationBackofficeHint: "You can continue the conversation in the Offers section of the back office.", viewNegotiation: "View negotiation", publishedPrice: "Listed price", yourOfferArs: "Your offer in ARS", messageLabel: "Message", optional: "(optional)", offerMessagePlaceholder: "Tell the producer what you need…", expiresAt: "Expires on", optionalMaxDays: "(optional, up to 30 days)", sending: "Sending…", sendOffer: "Send offer",
+  offerSendError: "We could not send the offer.", offerSentToProducer: "Offer sent to the producer.", makeOfferFor: "Offer for", privateNegotiation: "Private negotiation", makeAnOffer: "Make an offer", negotiate: "Negotiate", checkingSession: "Checking session…", loginRequired: "You need to sign in", offerAccountHint: "Offers and conversations are linked to your account.", offerSent: "Offer sent", offerConversationBackofficeHint: "You can continue the conversation in the Offers section of the back office.", viewNegotiation: "View negotiation", publishedPrice: "Listed price", yourOfferArs: "Your offer in ARS", messageLabel: "Message", optional: "(optional)", offerMessagePlaceholder: "Tell the producer what you need…", expiresAt: "Expires on", optionalMaxDays: "(optional, up to 30 days)", sending: "Sending…", sendOffer: "Send offer",
   instrumental: "Instrumental", add: "Add", creditProducer: "Producer credit is required.",
 });
 Object.assign(translations.pt, {
@@ -2699,7 +2705,7 @@ Object.assign(translations.pt, {
   availableLicenseSingular: "licença disponível",
   availableLicensesPlural: "licenças disponíveis",
   likes: "curtidas",
-  offerSendError: "Não foi possível enviar a oferta.", offerSentToProducer: "Oferta enviada ao produtor.", makeOfferFor: "Oferta para", privateNegotiation: "Negociação privada", makeAnOffer: "Fazer uma oferta", checkingSession: "Verificando sessão…", loginRequired: "Você precisa entrar na sua conta", offerAccountHint: "As ofertas e conversas ficam vinculadas à sua conta.", offerSent: "Oferta enviada", offerConversationBackofficeHint: "Você pode continuar a conversa na seção Ofertas do backoffice.", viewNegotiation: "Ver negociação", publishedPrice: "Preço anunciado", yourOfferArs: "Sua oferta em ARS", messageLabel: "Mensagem", optional: "(opcional)", offerMessagePlaceholder: "Conte ao produtor o que você precisa…", expiresAt: "Vence em", optionalMaxDays: "(opcional, máximo de 30 dias)", sending: "Enviando…", sendOffer: "Enviar oferta",
+  offerSendError: "Não foi possível enviar a oferta.", offerSentToProducer: "Oferta enviada ao produtor.", makeOfferFor: "Oferta para", privateNegotiation: "Negociação privada", makeAnOffer: "Fazer uma oferta", negotiate: "Negociar", checkingSession: "Verificando sessão…", loginRequired: "Você precisa entrar na sua conta", offerAccountHint: "As ofertas e conversas ficam vinculadas à sua conta.", offerSent: "Oferta enviada", offerConversationBackofficeHint: "Você pode continuar a conversa na seção Ofertas do backoffice.", viewNegotiation: "Ver negociação", publishedPrice: "Preço anunciado", yourOfferArs: "Sua oferta em ARS", messageLabel: "Mensagem", optional: "(opcional)", offerMessagePlaceholder: "Conte ao produtor o que você precisa…", expiresAt: "Vence em", optionalMaxDays: "(opcional, máximo de 30 dias)", sending: "Enviando…", sendOffer: "Enviar oferta",
   instrumental: "Instrumental", add: "Adicionar", creditProducer: "É necessário creditar o produtor.",
 });
 Object.assign(translations.it, {
@@ -2709,7 +2715,7 @@ Object.assign(translations.it, {
   availableLicenseSingular: "licenza disponibile",
   availableLicensesPlural: "licenze disponibili",
   likes: "mi piace",
-  offerSendError: "Impossibile inviare l’offerta.", offerSentToProducer: "Offerta inviata al produttore.", makeOfferFor: "Offerta per", privateNegotiation: "Trattativa privata", makeAnOffer: "Fai un’offerta", checkingSession: "Verifica della sessione…", loginRequired: "Devi accedere", offerAccountHint: "Le offerte e le conversazioni sono associate al tuo account.", offerSent: "Offerta inviata", offerConversationBackofficeHint: "Puoi continuare la conversazione nella sezione Offerte del backoffice.", viewNegotiation: "Vedi trattativa", publishedPrice: "Prezzo pubblicato", yourOfferArs: "La tua offerta in ARS", messageLabel: "Messaggio", optional: "(facoltativo)", offerMessagePlaceholder: "Spiega al produttore cosa ti serve…", expiresAt: "Scade il", optionalMaxDays: "(facoltativo, massimo 30 giorni)", sending: "Invio…", sendOffer: "Invia offerta",
+  offerSendError: "Impossibile inviare l’offerta.", offerSentToProducer: "Offerta inviata al produttore.", makeOfferFor: "Offerta per", privateNegotiation: "Trattativa privata", makeAnOffer: "Fai un’offerta", negotiate: "Tratta", checkingSession: "Verifica della sessione…", loginRequired: "Devi accedere", offerAccountHint: "Le offerte e le conversazioni sono associate al tuo account.", offerSent: "Offerta inviata", offerConversationBackofficeHint: "Puoi continuare la conversazione nella sezione Offerte del backoffice.", viewNegotiation: "Vedi trattativa", publishedPrice: "Prezzo pubblicato", yourOfferArs: "La tua offerta in ARS", messageLabel: "Messaggio", optional: "(facoltativo)", offerMessagePlaceholder: "Spiega al produttore cosa ti serve…", expiresAt: "Scade il", optionalMaxDays: "(facoltativo, massimo 30 giorni)", sending: "Invio…", sendOffer: "Invia offerta",
   instrumental: "Strumentale", add: "Aggiungi", creditProducer: "È obbligatorio indicare il produttore.",
 });
 Object.assign(translations.de, {
@@ -2719,7 +2725,7 @@ Object.assign(translations.de, {
   availableLicenseSingular: "Lizenz verfügbar",
   availableLicensesPlural: "Lizenzen verfügbar",
   likes: "Likes",
-  offerSendError: "Das Angebot konnte nicht gesendet werden.", offerSentToProducer: "Angebot an den Produzenten gesendet.", makeOfferFor: "Angebot für", privateNegotiation: "Private Verhandlung", makeAnOffer: "Angebot machen", checkingSession: "Sitzung wird geprüft…", loginRequired: "Bitte melde dich an", offerAccountHint: "Angebote und Gespräche sind mit deinem Konto verknüpft.", offerSent: "Angebot gesendet", offerConversationBackofficeHint: "Du kannst das Gespräch im Bereich Angebote des Backoffice fortsetzen.", viewNegotiation: "Verhandlung ansehen", publishedPrice: "Angebotener Preis", yourOfferArs: "Dein Angebot in ARS", messageLabel: "Nachricht", optional: "(optional)", offerMessagePlaceholder: "Sag dem Produzenten, was du brauchst…", expiresAt: "Läuft ab am", optionalMaxDays: "(optional, höchstens 30 Tage)", sending: "Wird gesendet…", sendOffer: "Angebot senden",
+  offerSendError: "Das Angebot konnte nicht gesendet werden.", offerSentToProducer: "Angebot an den Produzenten gesendet.", makeOfferFor: "Angebot für", privateNegotiation: "Private Verhandlung", makeAnOffer: "Angebot machen", negotiate: "Verhandeln", checkingSession: "Sitzung wird geprüft…", loginRequired: "Bitte melde dich an", offerAccountHint: "Angebote und Gespräche sind mit deinem Konto verknüpft.", offerSent: "Angebot gesendet", offerConversationBackofficeHint: "Du kannst das Gespräch im Bereich Angebote des Backoffice fortsetzen.", viewNegotiation: "Verhandlung ansehen", publishedPrice: "Angebotener Preis", yourOfferArs: "Dein Angebot in ARS", messageLabel: "Nachricht", optional: "(optional)", offerMessagePlaceholder: "Sag dem Produzenten, was du brauchst…", expiresAt: "Läuft ab am", optionalMaxDays: "(optional, höchstens 30 Tage)", sending: "Wird gesendet…", sendOffer: "Angebot senden",
   instrumental: "Instrumental", add: "Hinzufügen", creditProducer: "Der Produzent muss genannt werden.",
 });
 Object.assign(translations.fr, {
@@ -2729,7 +2735,7 @@ Object.assign(translations.fr, {
   availableLicenseSingular: "licence disponible",
   availableLicensesPlural: "licences disponibles",
   likes: "mentions J’aime",
-  offerSendError: "Impossible d’envoyer l’offre.", offerSentToProducer: "Offre envoyée au producteur.", makeOfferFor: "Offre pour", privateNegotiation: "Négociation privée", makeAnOffer: "Faire une offre", checkingSession: "Vérification de la session…", loginRequired: "Vous devez vous connecter", offerAccountHint: "Les offres et les conversations sont associées à votre compte.", offerSent: "Offre envoyée", offerConversationBackofficeHint: "Vous pouvez poursuivre la conversation dans la section Offres du backoffice.", viewNegotiation: "Voir la négociation", publishedPrice: "Prix affiché", yourOfferArs: "Votre offre en ARS", messageLabel: "Message", optional: "(facultatif)", offerMessagePlaceholder: "Indiquez au producteur ce dont vous avez besoin…", expiresAt: "Expire le", optionalMaxDays: "(facultatif, 30 jours maximum)", sending: "Envoi…", sendOffer: "Envoyer l’offre",
+  offerSendError: "Impossible d’envoyer l’offre.", offerSentToProducer: "Offre envoyée au producteur.", makeOfferFor: "Offre pour", privateNegotiation: "Négociation privée", makeAnOffer: "Faire une offre", negotiate: "Négocier", checkingSession: "Vérification de la session…", loginRequired: "Vous devez vous connecter", offerAccountHint: "Les offres et les conversations sont associées à votre compte.", offerSent: "Offre envoyée", offerConversationBackofficeHint: "Vous pouvez poursuivre la conversation dans la section Offres du backoffice.", viewNegotiation: "Voir la négociation", publishedPrice: "Prix affiché", yourOfferArs: "Votre offre en ARS", messageLabel: "Message", optional: "(facultatif)", offerMessagePlaceholder: "Indiquez au producteur ce dont vous avez besoin…", expiresAt: "Expire le", optionalMaxDays: "(facultatif, 30 jours maximum)", sending: "Envoi…", sendOffer: "Envoyer l’offre",
   instrumental: "Instrumental", add: "Ajouter", creditProducer: "Le producteur doit être crédité.",
 });
 

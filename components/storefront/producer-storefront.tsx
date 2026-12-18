@@ -10,6 +10,8 @@ import {
   mercadoPagoLocale,
   useLanguage,
 } from "@/components/i18n/language-provider";
+import { LaunchDisabledAction } from "@/components/launch/launch-disabled-action";
+import { isReadyProd } from "@/lib/platform-readiness";
 import { CardPayment, initMercadoPago } from "@mercadopago/sdk-react";
 import { toast } from "sonner";
 import {
@@ -778,7 +780,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
                         <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/45">{product.description ?? product.licenseName}</p>
                         {product.preview?.audioUrl && <audio className="mt-3 h-8 w-full" controls preload="none" src={product.preview.audioUrl}>{t("audioUnsupported")}</audio>}
                         {product.soundCount ? <p className="mt-2 text-xs text-white/35">{product.soundCount.toLocaleString(language)} {t("soundsLabel")} · {(product.licenses?.length ?? 0).toLocaleString(language)} {t("licensesLabel")}</p> : null}
-                        <button type="button" onClick={() => setSelectedDigitalProduct(product)} className="mt-4 w-full rounded-full bg-[var(--store-primary,#d8fa6d)] px-4 py-2.5 text-xs font-bold text-[var(--store-on-primary,#0b0d0b)]">{t("buyKit")}</button>
+                        {isReadyProd ? <button type="button" onClick={() => setSelectedDigitalProduct(product)} className="mt-4 w-full rounded-full bg-[var(--store-primary,#d8fa6d)] px-4 py-2.5 text-xs font-bold text-[var(--store-on-primary,#0b0d0b)]">{t("buyKit")}</button> : <LaunchDisabledAction label={t("buyKit")} className="mt-4 w-full rounded-full bg-[var(--store-primary,#d8fa6d)] px-4 py-2.5 text-xs font-bold text-[var(--store-on-primary,#0b0d0b)]" noteClassName="mt-2 text-[11px] leading-5 text-white/50" />}
                       </div>
                     </article>
                   ))}
@@ -797,7 +799,7 @@ export function ProducerStorefront({ store, preview = false }: { store: PublicPr
                       <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-white"><Link href={`/service/${service.slug ?? service.id}`} className="hover:text-[var(--store-primary,#a5d94a)]">{service.title}</Link></h3><p className="mt-1 text-xs uppercase tracking-widest text-white/35">{service.category.replaceAll("_", " ")}</p></div><span className="text-sm font-bold text-[var(--store-primary,#a5d94a)]">{t("startingAt")} {formatPrice(service.priceCents, language)}</span></div>
                       <p className="mt-3 text-sm leading-6 text-white/45">{service.description}</p>
                       <p className="mt-3 text-xs text-white/40">{t("deliveryInDays").replace("{days}", service.deliveryDays.toLocaleString(language))} · {service.revisionsIncluded.toLocaleString(language)} {t(service.revisionsIncluded === 1 ? "revisionSingular" : "revisionPlural")}</p>
-                      <button type="button" onClick={() => setSelectedService(service)} className="mt-4 w-full rounded-full border border-[rgb(var(--store-primary-rgb)/0.5)] px-4 py-2.5 text-xs font-bold text-[var(--store-primary,#a5d94a)]">{t("requestService")}</button>
+                      {isReadyProd ? <button type="button" onClick={() => setSelectedService(service)} className="mt-4 w-full rounded-full border border-[rgb(var(--store-primary-rgb)/0.5)] px-4 py-2.5 text-xs font-bold text-[var(--store-primary,#a5d94a)]">{t("requestService")}</button> : <LaunchDisabledAction label={t("requestService")} className="mt-4 w-full rounded-full border border-[rgb(var(--store-primary-rgb)/0.5)] px-4 py-2.5 text-xs font-bold text-[var(--store-primary,#a5d94a)]" noteClassName="mt-2 text-[11px] leading-5 text-white/50" />}
                     </article>
                   ))}
                 </div>
@@ -908,13 +910,13 @@ function BundleCard({
             </span>
           ))}
         </div>
-        <button
+        {isReadyProd ? <button
           type="button"
           onClick={() => setCheckoutOpen(true)}
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--store-primary,#d8fa6d)] px-5 py-3 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)] transition hover:bg-white hover:text-[#0b0d0b]"
         >
           <ShoppingBag size={16} /> {t("buyBundle")}
-        </button>
+        </button> : <LaunchDisabledAction label={t("buyBundle")} wrapperClassName="mt-6" className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--store-primary,#d8fa6d)] px-5 py-3 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)]" noteClassName="mt-2 text-xs leading-5 text-white/50" />}
       </article>
       {checkoutOpen && (
         <CheckoutModal
@@ -987,6 +989,7 @@ function PublicBeatCard({
           <div className="flex items-center justify-end gap-1.5 sm:gap-2">
             <button type="button" aria-label={`${t("downloadTrack")} ${beat.title}`} onClick={() => beat.freeDownloadEnabled ? setFreeDownloadOpen(true) : setShowLicenses((current) => !current)} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:h-11 sm:w-11"><Download size={18} /></button>
             <button type="button" aria-label={`${t("shareTrack")} ${beat.title}`} onClick={onShare} className="hidden h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[#242424] sm:flex sm:h-11 sm:w-11"><Share2 size={18} /></button>
+            {firstLicense && <OfferTrigger beat={beat} license={firstLicense} iconOnly />}
             <button type="button" aria-label={`${t("addLicenseToCart")} ${firstLicense?.name ?? beat.title}`} onClick={() => firstLicense && onAddToCart(firstLicense)} style={buttonColor ? { backgroundColor: buttonColor, color: colorContrast(buttonColor) } : undefined} className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 bg-[var(--store-primary,#a5d94a)] px-3 text-xs font-black text-[var(--store-on-primary,#0b0d0b)] transition hover:brightness-95 sm:min-h-11 sm:min-w-[128px] sm:gap-2 sm:px-4 sm:text-sm"><ShoppingBag size={16} /><span>+</span><span className="whitespace-nowrap">{firstLicense ? formatPrice(firstLicense.priceCents, language) : "—"}</span></button>
           </div>
         </div>
@@ -1131,13 +1134,16 @@ function PublicBeatCard({
               ? t("availableLicenseSingular")
               : t("availableLicensesPlural")}
           </span>
-          <button
-            type="button"
-            onClick={() => setShowLicenses((current) => !current)}
-            className={`shrink-0 font-bold uppercase tracking-[0.12em] text-white/75 transition hover:text-white ${compact ? "text-[10px]" : "text-xs text-[var(--store-primary,#d8fa6d)] tracking-[0.14em]"}`}
-          >
-            {showLicenses ? t("hide") : t("seeLicenses")}
-          </button>
+          <div className="flex shrink-0 items-center gap-3">
+            {firstLicense && <OfferTrigger beat={beat} license={firstLicense} />}
+            <button
+              type="button"
+              onClick={() => setShowLicenses((current) => !current)}
+              className={`font-bold uppercase tracking-[0.12em] text-white/75 transition hover:text-white ${compact ? "text-[10px]" : "text-xs text-[var(--store-primary,#d8fa6d)] tracking-[0.14em]"}`}
+            >
+              {showLicenses ? t("hide") : t("seeLicenses")}
+            </button>
+          </div>
         </div>
         {beat.freeDownloadEnabled && (
           <button
@@ -1175,6 +1181,44 @@ function PublicBeatCard({
         <BeatComments beatId={beat.id} />
       </div>
     </article>
+  );
+}
+
+export function OfferTrigger({
+  beat,
+  license,
+  iconOnly = false,
+}: {
+  beat: PublicBeat;
+  license: PublicLicense;
+  iconOnly?: boolean;
+}) {
+  const { t } = useLanguage();
+  const [offerOpen, setOfferOpen] = useState(false);
+  if (!isReadyProd)
+    return (
+      <LaunchDisabledAction
+        label={t("negotiate")}
+        className={iconOnly ? "flex h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white" : "inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.12em] text-white/75"}
+        noteClassName="mt-2 text-[10px] leading-4 text-white/45"
+      />
+    );
+  return (
+    <>
+      <button
+        type="button"
+        title={iconOnly ? t("negotiate") : undefined}
+        aria-label={iconOnly ? `${t("negotiate")} ${beat.title}` : undefined}
+        onClick={() => setOfferOpen(true)}
+        className={iconOnly
+          ? "flex h-10 w-10 shrink-0 items-center justify-center bg-[#151515] text-white transition hover:bg-[var(--store-primary,#d8fa6d)] hover:text-[var(--store-on-primary,#0b0d0b)] sm:h-11 sm:w-11"
+          : "inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.12em] text-white/75 transition hover:text-[var(--store-primary,#d8fa6d)]"}
+      >
+        <MessageCircle size={iconOnly ? 17 : 14} />
+        {!iconOnly && t("negotiate")}
+      </button>
+      {offerOpen && <OfferModal beat={beat} license={license} onClose={() => setOfferOpen(false)} />}
+    </>
   );
 }
 
@@ -1218,7 +1262,11 @@ function LicenseOption({
               {formatPrice(license.priceCents, language)}
             </span>
           </div>
-          <div className="flex min-w-0 flex-[2_1_24rem] flex-wrap items-center gap-2">
+          <fieldset
+            disabled={!isReadyProd}
+            title={!isReadyProd ? t("paymentsUnavailableUntilLaunch") : undefined}
+            className="flex min-w-0 flex-[2_1_24rem] flex-wrap items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
+          >
             <button
               type="button"
               onClick={() => onAddToCart(license)}
@@ -1241,8 +1289,9 @@ function LicenseOption({
               <MessageCircle className="mr-1 inline" size={13} />
               {t("makeAnOffer")}
             </button>
-        </div>
+          </fieldset>
       </div>
+        {!isReadyProd && <p className="mt-2 w-full text-xs leading-5 text-white/50">{t("paymentsUnavailableUntilLaunch")}</p>}
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-white/50 xl:grid-cols-4">
         <span className="min-w-0 break-normal rounded-lg bg-black/10 px-3 py-2 leading-snug">
@@ -1604,9 +1653,9 @@ function CartModal({
               <span className="text-sm text-white/50">{t("subtotal")}</span>
               <span className="text-2xl font-black text-white">{formatPrice(totalCents, language)}</span>
             </div>
-            <button type="button" onClick={() => setCheckoutOpen(true)} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--store-primary,#d8fa6d)] px-5 py-3.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)] transition hover:bg-white hover:text-[#0b0d0b]">
+            {isReadyProd ? <button type="button" onClick={() => setCheckoutOpen(true)} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--store-primary,#d8fa6d)] px-5 py-3.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)] transition hover:bg-white hover:text-[#0b0d0b]">
               <ShoppingCart size={16} /> {t("continueToPayment")}
-            </button>
+            </button> : <LaunchDisabledAction label={t("continueToPayment")} wrapperClassName="mt-6" className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--store-primary,#d8fa6d)] px-5 py-3.5 text-sm font-bold text-[var(--store-on-primary,#0b0d0b)]" noteClassName="mt-2 text-xs leading-5 text-white/50" />}
           </>
         )}
       </div>

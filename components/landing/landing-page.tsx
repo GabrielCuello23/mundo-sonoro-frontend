@@ -8,6 +8,8 @@ import {
   LanguageSwitcher,
   useLanguage,
 } from "@/components/i18n/language-provider";
+import { LaunchDisabledAction } from "@/components/launch/launch-disabled-action";
+import { isReadyProd } from "@/lib/platform-readiness";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -461,14 +463,23 @@ function BeatCard({
         >
           <ListPlus size={17} />
         </button>}
-        <button
-          type="button"
-          onClick={onAddToCart}
-          disabled={!license}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-white/[0.08] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <ShoppingCart size={15} /> {t("addCart")}
-        </button>
+        {isReadyProd ? (
+          <button
+            type="button"
+            onClick={onAddToCart}
+            disabled={!license}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-white/[0.08] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#d8fa6d] hover:text-[#0b0d0b] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ShoppingCart size={15} /> {t("addCart")}
+          </button>
+        ) : (
+          <LaunchDisabledAction
+            label={t("addCart")}
+            wrapperClassName="flex-1"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/[0.08] px-4 py-3 text-xs font-bold text-white"
+            noteClassName="mt-2 text-[10px] leading-4 text-white/50"
+          />
+        )}
       </div>
     </article>
   );
@@ -1513,7 +1524,7 @@ export function LandingPage({
                       <div className="p-4">
                         <h4 className="truncate font-bold text-white"><Link href={`/kit/${kit.slug}`} className="hover:text-[#d8fa6d]">{kit.title}</Link></h4>
                         <p className="mt-1 text-xs text-white/65">{t("byProducer")} {kit.producer.displayName}</p>
-                        <div className="mt-4 flex flex-wrap gap-4"><Link href={`/kit/${kit.slug}`} className="inline-flex items-center text-xs font-bold text-[#d8fa6d]">{t("buy")} <ArrowRight className="ml-2" size={14} /></Link><Link href={`/${kit.producer.username}`} className="inline-flex items-center text-xs font-bold text-white/60">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link></div>
+                        <div className="mt-4 flex flex-wrap gap-4">{isReadyProd ? <Link href={`/kit/${kit.slug}`} className="inline-flex items-center text-xs font-bold text-[#d8fa6d]">{t("buy")} <ArrowRight className="ml-2" size={14} /></Link> : <LaunchDisabledAction label={t("buy")} className="inline-flex items-center text-xs font-bold text-[#d8fa6d]" noteClassName="mt-2 text-[10px] leading-4 text-white/50" />}<Link href={`/${kit.producer.username}`} className="inline-flex items-center text-xs font-bold text-white/60">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link></div>
                       </div>
                     </article>
                   ))}
@@ -1546,7 +1557,7 @@ export function LandingPage({
                       <span className="shrink-0 text-sm font-bold text-[#ff846c]">{formatPrice(service.priceCents, language)}</span>
                     </div>
                     <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/65">{service.description}</p>
-                    <div className="mt-4 flex flex-wrap gap-4"><Link href={`/service/${service.slug}`} className="inline-flex text-xs font-bold text-[#ffb2a3]">{t("requestService")} <ArrowRight className="ml-2" size={14} /></Link><Link href={`/${service.producer.username}#kits-services`} className="inline-flex text-xs font-bold text-white/60">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link></div>
+                    <div className="mt-4 flex flex-wrap gap-4">{isReadyProd ? <Link href={`/service/${service.slug}`} className="inline-flex text-xs font-bold text-[#ffb2a3]">{t("requestService")} <ArrowRight className="ml-2" size={14} /></Link> : <LaunchDisabledAction label={t("requestService")} className="inline-flex text-xs font-bold text-[#ffb2a3]" noteClassName="mt-2 text-[10px] leading-4 text-white/50" />}<Link href={`/${service.producer.username}#kits-services`} className="inline-flex text-xs font-bold text-white/60">{t("viewStore")} <ArrowRight className="ml-2" size={14} /></Link></div>
                   </article>
                 )) : (
                   <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/65">{unavailable.services ? t("catalogLoadError") : t("servicesComing")}</div>
@@ -1872,9 +1883,18 @@ export function LandingPage({
                 <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> {t("proIdentity")}</li>
                 <li><Check className="mr-2 inline text-[#9eece0]" size={16} /> {t("proCatalog")}</li>
               </ul>
-              <Link href="/register?type=producer&plan=PRO" className="relative mt-9 inline-flex w-full items-center justify-center rounded-full bg-[#9eece0] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">
-                {t("createProWeb")} <ArrowRight className="ml-3" size={16} />
-              </Link>
+              {isReadyProd ? (
+                <Link href="/register?type=producer&plan=PRO" className="relative mt-9 inline-flex w-full items-center justify-center rounded-full bg-[#9eece0] px-5 py-3.5 text-sm font-bold text-[#0b0d0b] transition hover:bg-white">
+                  {t("createProWeb")} <ArrowRight className="ml-3" size={16} />
+                </Link>
+              ) : (
+                <LaunchDisabledAction
+                  label={t("createProWeb")}
+                  wrapperClassName="relative mt-9"
+                  className="inline-flex w-full items-center justify-center rounded-full bg-[#9eece0] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]"
+                  noteClassName="mt-2 text-xs leading-5 text-white/55"
+                />
+              )}
             </div>
           </div>
         </div>

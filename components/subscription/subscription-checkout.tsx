@@ -11,6 +11,7 @@ import {
   mercadoPagoLocale,
   useLanguage,
 } from "@/components/i18n/language-provider";
+import { isReadyProd } from "@/lib/platform-readiness";
 
 type SubscriptionStatus = {
   status: "TRIAL" | "ACTIVE" | "EXPIRED" | "PAST_DUE" | "CANCELLED";
@@ -448,7 +449,7 @@ export function SubscriptionCheckout() {
                   </button>
                 </div>
               </form>
-              <>
+              {isReadyProd ? <>
                 {publicKey ? (
                   <CardPayment
                     initialization={cardPaymentInitialization}
@@ -478,7 +479,7 @@ export function SubscriptionCheckout() {
                 <p className="mt-3 text-center text-xs leading-5 text-white/40">
                   {t("mercadoPagoCheckoutHint")}
                 </p>
-              </>
+              </> : <p role="note" className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 text-white/60">{t("paymentsUnavailableUntilLaunch")}</p>}
             </div>
           )}
         </div>

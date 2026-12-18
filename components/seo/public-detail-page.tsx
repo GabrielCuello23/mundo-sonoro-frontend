@@ -4,11 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Clock3, Disc3, Headphones, Music2, ShoppingBag } from "lucide-react";
 import { useLanguage } from "@/components/i18n/language-provider";
+import { LaunchDisabledAction } from "@/components/launch/launch-disabled-action";
+import { isReadyProd } from "@/lib/platform-readiness";
 import type {
   PublicBeat,
   PublicDigitalProduct,
   PublicServiceOffering,
 } from "@/components/storefront/producer-storefront";
+import { OfferTrigger } from "@/components/storefront/producer-storefront";
 import { BeatComments } from "@/components/storefront/beat-comments";
 
 type Producer = { username: string; displayName: string };
@@ -79,9 +82,9 @@ export function BeatDetailPage({ beat }: { beat: BeatDetail }) {
           <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
             <h2 className="text-xl font-black text-white">{t("licenses")}</h2>
             <div className="mt-4 space-y-3">
-              {beat.licenses.map((license) => <div key={license.id} className="flex items-center justify-between gap-4 rounded-xl border border-white/10 p-4"><div><h3 className="font-bold text-white">{license.name}</h3><p className="mt-1 text-xs text-white/45">{license.deliveryFormat}</p></div><strong className="text-[#d8fa6d]">{formatPrice(license.priceCents, language)}</strong></div>)}
+              {beat.licenses.map((license) => <div key={license.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 p-4"><div><h3 className="font-bold text-white">{license.name}</h3><p className="mt-1 text-xs text-white/45">{license.deliveryFormat}</p></div><div className="flex items-center gap-4"><strong className="text-[#d8fa6d]">{formatPrice(license.priceCents, language)}</strong>{isReadyProd && <OfferTrigger beat={beat} license={license} />}</div></div>)}
             </div>
-            {firstLicense && <Link href={`/${beat.producer.username}#beat-${beat.id}`} className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]"><ShoppingBag size={16} /> {t("buy")}</Link>}
+            {firstLicense && (isReadyProd ? <Link href={`/${beat.producer.username}#beat-${beat.id}`} className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]"><ShoppingBag size={16} /> {t("buy")}</Link> : <LaunchDisabledAction label={t("buy")} wrapperClassName="mt-5" className="flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]" />)}
           </section>
           <BeatComments beatId={beat.id} />
         </div>
@@ -104,7 +107,7 @@ export function ProductDetailPage({ product }: { product: ProductDetail }) {
           <h1 className="mt-4 text-5xl font-black leading-none tracking-[-0.07em] text-white sm:text-7xl">{product.title}</h1>
           <p className="mt-4 text-sm text-white/50">{t("byProducer")} <Link href={`/${product.producer.username}`} className="font-bold text-white hover:text-[#d8fa6d]">{product.producer.displayName}</Link></p>
           {product.description && <p className="mt-6 text-base leading-8 text-white/65">{product.description}</p>}
-          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5"><div className="flex items-center justify-between gap-4"><span className="text-sm text-white/55">{t("startingAt")}</span><strong className="text-2xl text-[#d8fa6d]">{formatPrice(price, language, product.currency)}</strong></div>{product.soundCount ? <p className="mt-3 text-sm text-white/50">{product.soundCount} {t("sounds")}</p> : null}<Link href={`/${product.producer.username}#store-extras`} className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]"><Headphones size={16} /> {t("buy")}</Link></div>
+          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5"><div className="flex items-center justify-between gap-4"><span className="text-sm text-white/55">{t("startingAt")}</span><strong className="text-2xl text-[#d8fa6d]">{formatPrice(price, language, product.currency)}</strong></div>{product.soundCount ? <p className="mt-3 text-sm text-white/50">{product.soundCount} {t("sounds")}</p> : null}{isReadyProd ? <Link href={`/${product.producer.username}#store-extras`} className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]"><Headphones size={16} /> {t("buy")}</Link> : <LaunchDisabledAction label={t("buy")} wrapperClassName="mt-5" className="flex w-full items-center justify-center gap-2 rounded-full bg-[#d8fa6d] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]" />}</div>
         </div>
       </article>
     </Shell>
@@ -122,7 +125,7 @@ export function ServiceDetailPage({ service }: { service: ServiceDetail }) {
         <p className="mt-8 text-lg leading-8 text-white/65">{service.description}</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-3"><div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"><p className="text-xs uppercase tracking-widest text-white/40">{t("startingAt")}</p><strong className="mt-2 block text-2xl text-[#ff846c]">{formatPrice(service.priceCents, language, service.currency)}</strong></div><div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"><p className="text-xs uppercase tracking-widest text-white/40">{t("delivery")}</p><strong className="mt-2 block text-2xl text-white">{service.deliveryDays} {t("days")}</strong></div><div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"><p className="text-xs uppercase tracking-widest text-white/40">{t("revisions")}</p><strong className="mt-2 block text-2xl text-white">{service.revisionsIncluded}</strong></div></div>
         {service.includes.length > 0 && <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5"><h2 className="text-xl font-black text-white">{t("includes")}</h2><ul className="mt-4 grid gap-2 sm:grid-cols-2">{service.includes.map((item) => <li key={item} className="rounded-xl bg-white/[0.06] px-4 py-3 text-sm text-white/70">✓ {item}</li>)}</ul></section>}
-        <Link href={`/${service.producer.username}#store-extras`} className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#ff846c] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]"><Clock3 size={16} /> {t("requestService")}</Link>
+        {isReadyProd ? <Link href={`/${service.producer.username}#store-extras`} className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#ff846c] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]"><Clock3 size={16} /> {t("requestService")}</Link> : <LaunchDisabledAction label={t("requestService")} wrapperClassName="mt-8" className="inline-flex items-center gap-2 rounded-full bg-[#ff846c] px-5 py-3.5 text-sm font-bold text-[#0b0d0b]" />}
       </article>
     </Shell>
   );
